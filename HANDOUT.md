@@ -50,6 +50,18 @@ cause and consequence with «: per tant,»; keep it short; no article before num
 per −1»); use the «membre» markers (`[membre]`, `[al membre]`, `[Al membre]`, `[del membre]`, `[l'altre membre]`…),
 never the word «membre» itself.
 
+**How David writes distractors** (artifact «Textos de l'etapa 3b», B1–B4, 28/11/2026): each false sentence is what a
+pupil with a real misconception would believe, with the line's numbers: a false rule stated as a rule («les restes
+*sempre* van abans que les sumes»); an irrelevant criterion (the biggest number, the one that comes first, the division
+being exact); a confusion of operations (3² = 3 + 3); a false account of what was done («Ha dividit 36 : 3
+correctament. Després, s'ha equivocat…»); even «És correcte, perquè…», but only when the misconception explains exactly
+what is written (3² = 3 + 3 = 6). False sentences start like the true one («S'ha equivocat perquè…», «Ha fet…, però…»)
+so the form gives nothing away; never a bare «ha fet bé». About five per situation; 2 are shown at random. A sentence
+must never state something false about the numbers themselves (add a condition instead).
+
+**Correct lines** (David, P7): short. «Aquesta línia ja és correcta.» or «En aquesta línia no hi ha cap errada.»; say
+what was done only where he chose to (distributive, denominators, sign change, brackets, powers).
+
 **New error rule:** generator rule + `expl`, a situation in the editor catalogue and `situacio()` in
 `js/equacions/frases.js` (equations) or a `PERQUE` entry (order of operations), the taxonomy JSON, README and SPEC
 rows, tests. Only rules David asked for or real pupils' errors.

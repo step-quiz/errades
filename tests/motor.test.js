@@ -2,7 +2,7 @@
 import { ok, informe } from './lib.js';
 import { esc, menys, llista } from '../js/motor/util.js';
 import { NIVELLS, capcalera } from '../js/motor/nivells.js';
-import { termesEquivocats, triaPerTipus, tipusSessio, frasaCorrecta, notaCompensades, problemesErrada } from '../js/motor/exemple.js';
+import { termesEquivocats, triaPerTipus, tipusSessio, notaCompensades, problemesErrada } from '../js/motor/exemple.js';
 import { llavorExercici } from '../js/motor/activitat.js';
 import { creaAtzar } from '../js/motor/atzar.js';
 
@@ -36,8 +36,6 @@ ok(triaPerTipus(r, cs, ['c', 'b']).id === 'b', 'triaPerTipus: el primer preferit
 const baralla = ['A', 'B', 'C', 'D', 'E'];
 ok([0, 1, 2].every(v => new Set(baralla.map((t, k) => tipusSessio(99, v * 5 + k, baralla))).size === 5), 'tipusSessio: cada volta, tots els tipus un cop');
 ok(tipusSessio(99, 3, []) === null, 'tipusSessio sense tipus');
-ok(frasaCorrecta(['$2$', '$3$']) === 'Aquesta línia és correcta, perquè és correcte haver escrit $2$ i també és correcte haver escrit $3$.', 'frasaCorrecta');
-ok(frasaCorrecta([]) === 'Aquesta línia és correcta, perquè tot és correcte.', 'frasaCorrecta sense res');
 ok(/^El resultat \$7\$ és correcte, .* el càlcul és incorrecte, encara que doni el resultat correcte per casualitat\.$/.test(notaCompensades(7, { art: 'el resultat', adj: 'correcte' }, { art: 'el càlcul', adj: 'incorrecte' })), 'notaCompensades');
 ok(problemesErrada(1, { perque: [['a', true], ['b', false], ['c', false]], opcions: [['x', true], ['y', false], ['z', false]], bona: 'x' }).length === 0, 'problemesErrada: bo');
 ok(problemesErrada(1, { perque: [['a', true], ['a', false], ['c', false]], opcions: [['x', true], ['y', false]], bona: 'y' }).length === 4, 'problemesErrada: quatre problemes');

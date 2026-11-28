@@ -27,7 +27,7 @@
  * ============================================================================
  */
 import { creaAtzar, enter, tria, barreja } from '../motor/atzar.js';
-import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, frasaCorrecta, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
+import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
 import { menys } from '../motor/util.js';
 
 export { perPagina };
@@ -239,7 +239,8 @@ function aLlista(E, r, f) {
     const et = etapa(E);
     if (et === 'md' || et === 'as') {
         const res = f(E);
-        return res && { E: res.L, dades: res.dades };
+        // principi: la llista és la línia sencera (no el que hi ha dins d'un parèntesi); ho fan servir les frases
+        return res && { E: res.L, dades: { ...res.dades, principi: true } };
     }
     if (et !== 'par') return null;
     const ps = E.map((t, i) => i).filter(i => E[i].x.k === 'p');
@@ -406,7 +407,11 @@ export const REGLES = {
                     return r;
                 },
             });
-            return p && d && { E: p.E, dades: d };
+            if (!p || !d) return null;
+            // el terme que ve després del producte, si la línia és plana (per a les frases de «Per què?», B8)
+            const k = E.findIndex((t, i) => i + 1 < E.length && t.x.k === 'n' && t.x.v === d.a && E[i + 1].o === d.o && E[i + 1].x.k === 'n' && E[i + 1].x.v === d.b);
+            const seg = k >= 0 && E[k + 2] && ADD.includes(E[k + 2].o) && E[k + 2].x.k === 'n' ? { o: E[k + 2].o, v: E[k + 2].x.v } : null;
+            return { E: p.E, dades: { ...d, seg } };
         },
         expl: d => `$${opTxt(d.a, d.o, d.b)}$ no fa $${d.r}$: si els dos nombres tenen signes diferents, el resultat és negatiu.`,
     },
@@ -415,6 +420,10 @@ export const REGLES = {
 // ---------- «Per què és una errada?» ----------
 const nomOp = o => ({ '·': 'la multiplicació', ':': 'la divisió', '+': 'la suma', '−': 'la resta' })[o];
 const PERQUE = {
+    // Distractors: el que podria pensar un alumne amb una concepció errònia (el David, artifact de l'etapa 3b, B1–B3,
+    // 28/11/2026): una regla falsa dita com a regla, un criteri que no hi té res a veure (el nombre més gran, el que va
+    // primer, la divisió exacta), un relat fals del que ha fet, amb els nombres de la línia. Cap no diu «ha fet bé» si no
+    // hi ha una concepció errònia de debò al darrere; se'n mostren 2 a l'atzar (opcionsPerque).
     ESQUERRA_DRETA(d) {
         const fet = opTxt(d.a, d.o, d.b),
             calia = opTxt(d.b, d.m, d.c);
@@ -423,8 +432,10 @@ const PERQUE = {
             dolentes: [
                 `Ha fet $${calia}$ abans que $${fet}$, i havia d'anar d'esquerra a dreta.`,
                 `S'ha equivocat calculant $${fet}$.`,
-                `Havia de començar per l'última operació de la línia.`,
-                `Ha copiat malament un dels nombres.`,
+                `Ha fet $${fet}$ abans que $${calia}$, i les operacions es fan de dreta a esquerra.`,
+                `Ha fet $${fet}$, i havia de fer primer $${opTxt(d.a, d.m, d.c)}$.`,
+                // només si de debò és el nombre més gran: la frase no ha de dir res fals dels nombres
+                ...(d.a > d.b && d.a > d.c ? [`Ha fet $${fet}$ abans que $${calia}$ perquè $${menys(d.a)}$ és el nombre més gran.`] : []),
             ],
         };
     },
@@ -433,7 +444,14 @@ const PERQUE = {
             calia = opTxt(d.a, '−', d.b);
         return {
             bona: `Ha fet $${fet}$ abans que $${calia}$, i les sumes i les restes es fan d'esquerra a dreta.`,
-            dolentes: [`Havia de fer totes les sumes abans que les restes.`, `S'ha equivocat calculant $${fet}$.`, `Ha copiat malament un dels nombres.`, `Havia de començar per l'última operació de la línia.`],
+            dolentes: [
+                `S'ha equivocat calculant $${fet}$.`,
+                `Ha fet $${fet}$ abans que $${calia}$, i les restes sempre van abans que les sumes.`,
+                // només si el primer nombre de la resta és el primer de la línia
+                ...(d.primer ? [`Ha fet $${fet}$ abans que $${calia}$, però havia de començar per la resta perquè el $${menys(d.a)}$ va en primer lloc.`] : []),
+                `Ha fet $${fet}$, però hauria d'haver fet $${opTxt(d.b, '−', d.c)}$.`,
+                `Ha restat $${calia}$, però després s'ha equivocat sumant el $${menys(d.c)}$.`,
+            ],
         };
     },
     PRODUCTE_ABANS_DIVISIO(d) {
@@ -441,7 +459,13 @@ const PERQUE = {
             calia = opTxt(d.a, ':', d.b);
         return {
             bona: `Ha fet $${fet}$ abans que $${calia}$, i les multiplicacions i les divisions es fan d'esquerra a dreta.`,
-            dolentes: [`Havia de fer totes les multiplicacions abans que les divisions.`, `S'ha equivocat calculant $${fet}$.`, `Ha copiat malament un dels nombres.`, `Havia de començar per l'última operació de la línia.`],
+            dolentes: [
+                `S'ha equivocat calculant $${fet}$.`,
+                `S'ha equivocat perquè les divisions sempre van abans que les multiplicacions.`,
+                `Ha fet $${fet}$, però ha de començar per $${calia}$, perquè la divisió dona exacta.`,
+                `S'ha equivocat perquè havia de fer $${opTxt(d.a, ':', d.c)}$.`,
+                `Ha dividit $${calia}$ correctament. Després, s'ha equivocat quan ha multiplicat per $${menys(d.c)}$.`,
+            ],
         };
     },
     PARENTESI_IGNORAT(d) {
@@ -455,33 +479,71 @@ const PERQUE = {
         };
     },
     POTENCIA_PER_EXPONENT(d) {
+        const { b, e } = d.ws && d.ws.length ? d.ws[0] : d;
+        const base = b < 0 ? `(${menys(b)})` : menys(b);
         return {
             bona: d.ws && d.ws.length > 1 ? `Ha multiplicat la base per l'exponent: ha fet ${d.ws.map(w => `$${w.b} · ${w.e}$`).join(' i ')}.` : `Ha multiplicat la base per l'exponent: ha fet $${d.b} · ${d.e}$.`,
-            dolentes: [`Ha sumat la base i l'exponent.`, `Havia de fer la potència després de les multiplicacions.`, `Ha fet bé la potència, però s'ha equivocat en una altra operació.`],
+            // les tres frases del David (artifact de l'etapa 3b, B4)
+            dolentes: [
+                `És correcte, perquè $${base}^${e} = ${Array(e).fill(base).join(' + ')} = ${menys(b * e)}$.`,
+                // només si fer-ho al revés no dona el mateix (2^4 = 4^2)
+                ...(b >= 2 && b <= 5 && e ** b !== b ** e ? [`S'ha equivocat perquè hauria de fer $${Array(b).fill(e).join(' · ')}$.`] : []),
+                `S'ha equivocat en una altra operació de la línia, però aquí no hi ha cap errada.`,
+            ],
         };
     },
     POTENCIA_DESPRES(d) {
+        const e = d.e || 2;
         return {
             bona: `Ha multiplicat $${d.a} · ${d.b}$ abans de fer la potència, i l'exponent només és del $${d.b}$.`,
-            dolentes: [`Havia de fer la multiplicació abans que la potència.`, `Ha multiplicat la base per l'exponent.`, `S'ha equivocat calculant $${d.a} · ${d.b}$.`],
+            // B5: la frase marcada i les dues del David; cap no ha de dir un resultat que sigui cert
+            dolentes: [
+                `És correcte, perquè l'exponent és de tot el producte $${d.a} · ${d.b}$.`,
+                ...(d.b * e !== d.b ** e ? [`S'ha equivocat perquè el resultat és $${d.a} · ${d.b * e}$, o sigui, $${d.a * d.b * e}$.`] : []),
+                ...(d.a !== 1 ? [`S'ha equivocat perquè el resultat és $${d.b}^${e}$, o sigui, $${d.b ** e}$.`] : []),
+            ],
         };
     },
     RESTA_NEGATIVA(d) {
+        const b = d.b < 0 ? '(' + menys(d.b) + ')' : menys(d.b);
         return {
             bona: `Ha fet $${opTxt(d.b, '−', d.a)}$ en lloc de $${opTxt(d.a, '−', d.b)}$: el resultat havia de ser negatiu.`,
-            dolentes: [`Havia de sumar $${d.a} + ${d.b < 0 ? '(' + menys(d.b) + ')' : d.b}$.`, `Ha fet les operacions en un ordre equivocat.`, `Ha copiat malament un dels nombres.`],
+            // B6, amb els textos del David
+            dolentes: [
+                `És correcte: mai podem restar un nombre petit menys un nombre gran.`,
+                `S'ha equivocat perquè havia de fer $${menys(d.a)} + ${b}$.`,
+                ...(d.a > 0 && d.b > 0 ? [`S'ha equivocat perquè el resultat havia de ser $${menys(-(d.a + d.b))}$.`] : []),
+                `Ha fet $${opTxt(d.b, '−', d.a)}$, i dona el mateix perquè la resta és commutativa.`,
+            ],
         };
     },
     RESTA_GIRADA(d) {
+        const op = opTxt(d.b, d.m, d.c),
+            nomPl = { '·': 'les multiplicacions', ':': 'les divisions' }[d.m];
         return {
             bona: `És una errada escriure $${d.p} − ${d.a}$: havia de ser $${d.a} − ${d.p}$, perquè el $${d.p}$ és el que es resta.`,
-            dolentes: [`Ha fet la resta abans que la multiplicació.`, `S'ha equivocat calculant $${opTxt(d.b, d.m, d.c)}$.`, `Ha copiat malament un dels nombres.`],
+            // B7, amb els textos del David
+            dolentes: [
+                `És correcte, perquè en una resta es pot canviar l'ordre dels nombres, com en una suma.`,
+                `S'ha equivocat quan ha calculat ${nomOp(d.m)} $${op}$.`,
+                `S'ha equivocat: les restes sempre van abans que ${nomPl}.`,
+                // «al principi de tot»: només si el nombre és el primer de la línia
+                ...(d.principi ? [`Hauria de ser $${d.p} + ${d.a}$, perquè el $${d.a}$ és positiu al principi de tot.`] : []),
+                `S'ha equivocat perquè la primera cosa que s'ha de fer és $${opTxt(d.a, '−', d.b)}$.`,
+            ],
         };
     },
     SIGNE_PRODUCTE(d) {
+        const abs = opTxt(Math.abs(d.a), d.o, Math.abs(d.b));
+        const seg = d.seg && `${d.seg.o === '+' ? 'sumar' : 'restar'} $${menys(d.seg.v)}$`;
         return {
             bona: `S'ha equivocat en el signe del resultat de $${opTxt(d.a, d.o, d.b)}$.`,
-            dolentes: [`Ha fet les operacions en un ordre equivocat.`, `Havia de sumar els dos nombres.`, `Ha copiat malament un dels nombres.`],
+            // B8, amb els textos del David (el que parla del terme següent, només si n'hi ha)
+            dolentes: [
+                `És correcte, perquè $${abs} = ${d.r}$${seg ? `, i després cal ${seg}` : ''}.`,
+                `S'ha equivocat perquè havia de fer $${menys(d.a)} + ${d.b < 0 ? '(' + menys(d.b) + ')' : d.b}$.`,
+                ...(d.seg ? [`S'ha equivocat perquè havia d'escriure $${menys(-d.r)} ${d.seg.o === '+' ? '−' : '+'} ${menys(d.seg.v)}$.`] : []),
+            ],
         };
     },
 };
@@ -494,7 +556,13 @@ function perQueBona(abans, despres) {
         const f = e.fets[0];
         return `Aquesta línia és correcta: ha ${f.o === '+' ? 'sumat' : 'restat'} primer $${opTxt(f.a, f.o, f.b)}$, i el valor no canvia.`;
     }
-    return frasaCorrecta(pas(abans).fets.map(f => `$${menys(f.r)}$`));
+    // P7 (el David, artifact de l'etapa 3b, L6)
+    const p = pas(abans);
+    const fet = f => (f.o === '^' ? `${f.a < 0 ? '(' + menys(f.a) + ')' : menys(f.a)}^${f.b}` : opTxt(f.a, f.o, f.b)) + ` = ${menys(f.r)}`;
+    if (p.etapa === 'par') return `Aquesta línia és correcta: ha fet primer el parèntesi, ${p.fets.map(f => `$${fet(f)}$`).join(' i ')}.`;
+    if (p.etapa === 'pot') return `Aquesta línia és correcta: ha fet primer la potència, ${p.fets.map(f => `$${fet(f)}$`).join(' i ')}.`;
+    if (p.etapa === 'md') return 'En aquesta línia tots els càlculs són correctes.';
+    return 'En aquesta línia no hi ha cap errada.';
 }
 
 // ---------- Enunciats ----------

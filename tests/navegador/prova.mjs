@@ -137,7 +137,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     else ok((await pg.locator(`#llibreta .fila[data-i="${bona}"] .cv [data-a=comprova]`).count()) === 1, '«Comprova» surt a l\'esquerra de la línia triada');
     ok(await pg.evaluate(t => document.documentElement.classList.contains('tacte') === t, tactil), `T1: html.tacte ${tactil ? 'amb el dit' : 'no, amb el ratolí'}`);
     await clica(comprovaSel);
-    ok(/^Aquesta línia és correcta, perquè /.test(await pg.textContent('#llibreta .msg')), 'línia bona: explica per què és correcta (sense salt de línia)');
+    ok(/^(Aquesta línia (ja )?és correcta|En aquesta línia (no hi ha cap errada|tots els càlculs són correctes))/.test(await pg.textContent('#llibreta .msg')), 'línia bona: el text de línia correcta (P7)');
     ok((await pg.locator(tactil ? '#llibreta .barra-msg .msg' : '#llibreta .msg-cv .msg').count()) === 1, `T5: el missatge va ${tactil ? 'a la barra de baix' : "a la columna de l'esquerra"}`);
     ok(JSON.stringify(await posicions()) === JSON.stringify(abans), 'T5: triar i comprovar una línia bona no mou cap línia');
     // E2: recarregar a mig exercici: la línia bona continua revisada (✓) i l'intent gastat
@@ -425,7 +425,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok((await pg.textContent('#llibreta .ln.enunciat .ex')).replace(/\s+/g, '').indexOf('=') < 0, "prioritat: l'enunciat no porta «=»");
         await clica('#llibreta [data-l="1"]');
         await clica('#llibreta [data-a=comprova]');
-        ok(/^Aquesta línia és correcta, perquè/.test(await pg.textContent('#llibreta .msg')), 'prioritat: una línia bona s\'explica');
+        ok(/^(Aquesta línia (ja )?és correcta|En aquesta línia (no hi ha cap errada|tots els càlculs són correctes))/.test(await pg.textContent('#llibreta .msg')), 'prioritat: una línia bona té el seu text (P7)');
         await clica(`#llibreta [data-l="${eP}"]`);
         await clica('#llibreta [data-a=comprova]');
         ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')), 'prioritat: encert');

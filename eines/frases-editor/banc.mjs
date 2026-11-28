@@ -1,12 +1,13 @@
 // Refà les frases de «Per què?» dels exemples de data/banc.json amb les frases de l'editor
-// (js/equacions/frases-dades.js). Les línies, les explicacions i la resta no canvien.
+// (js/equacions/frases-dades.js), i els textos de les línies correctes (perQueBona, P7). Les línies, les explicacions i
+// la resta no canvien.
 //
 //   node eines/frases-editor/banc.mjs
 //
 // Per a cada errada, busca les dades de la regla tornant a aplicar-la a la línia de sobre
 // fins que dona la línia de l'alumne; si no les troba, l'errada es queda amb les frases d'abans.
 import fs from 'node:fs';
-import { REGLES, Q, T, text, aplica, frasesErrada } from '../../js/equacions/generador.js';
+import { REGLES, Q, T, text, aplica, frasesErrada, OPS, perQueBona } from '../../js/equacions/generador.js';
 import { creaAtzar, barreja } from '../../js/motor/atzar.js';
 import { DISTRACTORS_PERQUE, opcionsPerque } from '../../js/motor/exemple.js';
 const FITXER = new URL('../../data/banc.json', import.meta.url);
@@ -70,5 +71,21 @@ for (const ex of banc.exemples) {
         fets++;
     }
 }
+// les línies correctes (P7): el pas que porta de la línia de sobre a aquesta
+let correctes = 0;
+const senseOp = [];
+for (const ex of banc.exemples)
+    for (const j of Object.keys(ex.correctes || {})) {
+        const abans = liniaDe(ex.linies[j - 1]);
+        const op = OPS.find(o => {
+            const l = aplica(o, abans);
+            return l && text(l) === ex.linies[j].join(' ');
+        });
+        if (op) {
+            ex.correctes[j] = perQueBona(op, abans);
+            correctes++;
+        } else senseOp.push(`${ex.banc}:${j}`);
+    }
+console.log(`línies correctes refetes: ${correctes}; sense trobar el pas: ${senseOp.length}`, senseOp);
 fs.writeFileSync(FITXER, JSON.stringify(banc, null, 1) + '\n');
 console.log(`frases refetes: ${fets}; sense trobar les dades: ${no.length}`, no);

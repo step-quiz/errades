@@ -16,7 +16,7 @@
  *   mateix ordre que el codi que substitueix: les mateixes llavors donen els mateixos exemples.
  * - termesEquivocats(malF, bonaF, marca): el terme (i els termes) que s'han d'encerclar.
  * - triaPerTipus(r, cs) i tipusSessio(base, i, tipus): P2, vegeu les funcions.
- * - NOMS, frasaCorrecta(escrits), notaCompensades(…),
+ * - NOMS, notaCompensades(…),
  *   problemesErrada(j, e) (les comprovacions de valida() que són iguals a tot arreu),
  *   perPagina(ex) (l'exemple sense les dades internes).
  * DEPENDÈNCIES: js/motor/atzar.js, js/motor/util.js.
@@ -84,12 +84,6 @@ export function tipusSessio(base, i, tipus) {
     if (!tipus || !tipus.length) return null;
     const volta = Math.floor(i / tipus.length);
     return barreja(creaAtzar(((base ^ 0x1f3a5c7e) + volta * 15485863) >>> 0), tipus)[i % tipus.length];
-}
-
-/** «Aquesta línia és correcta, perquè és correcte haver escrit $a$ i també és correcte haver escrit $b$.» */
-export function frasaCorrecta(escrits) {
-    const parts = escrits.map((e, k) => (k === 0 ? `és correcte haver escrit ${e}` : `també és correcte haver escrit ${e}`));
-    return `Aquesta línia és correcta, perquè ${llista(parts, 'tot és correcte')}.`;
 }
 
 /**

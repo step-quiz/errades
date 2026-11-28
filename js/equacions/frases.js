@@ -66,7 +66,9 @@ export const posaParaula = (text, paraula = 'membre') => String(text).replace(RE
 export function exempleAmbParaula(ex, paraula = 'membre') {
     const errades = {};
     for (const [j, e] of Object.entries(ex.errades || {})) errades[j] = e.perque ? { ...e, perque: e.perque.map(([t, b]) => [posaParaula(t, paraula), b]) } : e;
-    return { ...ex, errades };
+    // els textos de les línies correctes també poden portar [els dos membres] (P7)
+    const correctes = Object.fromEntries(Object.entries(ex.correctes || {}).map(([i, t]) => [i, posaParaula(t, paraula)]));
+    return { ...ex, errades, correctes };
 }
 
 // ---------- Valors ----------

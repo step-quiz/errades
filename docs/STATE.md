@@ -129,7 +129,13 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    - Stage 2 done (README «Audit 2»): C1, C2 + P12 («sense dir-ho», David 28/11/2026), C3, C4, C7, C6. The CI
      workflow change is in `docs/workflows/tests.yml`; David pastes it into `.github/workflows/tests.yml` on GitHub.
    - Stage 3a done (README «Audit 2»): P1, P2, P5 and `tests/estadistica.test.js`.
-   - Stage 3b: P3 (order-of-operations sentences in the editor, distractors with the line's numbers; editor warning when
+   - Stage 3b done (README «Audit 2»). David chose a review artifact, not the editor: artifact «Textos de l'etapa 3b · Localitza l'errada»,
+     slug `a8de492e-a896-4038-981e-3c6ba98a562a`. Since version 5 (David asked for it) one checkbox per sentence: db
+     `frases/<point>-<n>` = `{tick, text}` (text = his rewrite, use it verbatim), `noves/<point>` = `{text}` (his own sentences,
+     one per line), `general/general`, `rep/<point>` = Claude. Points B4–B8 = P3, D1–D3 = P4, L1–L6 = P7; B1–B3 already in
+     the code (old answers in `respostes`). Unticked sentences are not used. Source: `/home/claude/revisio3c/index.html`
+     (not in the repo; the page is self-contained). On «Revisa artifact», apply only what he
+     approved, with his exact wording from the comments. Original plan: P3 (order-of-operations sentences in the editor, distractors with the line's numbers; editor warning when
      the true sentence is much longer), P4 (mark OI, QI, DS in the editor for David to rewrite without the value), P7
      (correct-line texts that say the operation, for David to review). All texts are David's: propose, never apply.
    - Stage 4: W2 («Repassa les que t'han costat»), W1 (verification code stage 3, exercise code `LE`).

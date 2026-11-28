@@ -181,7 +181,13 @@ level 1: 60 %, structurally only lines 1–2; level 4: 55 %); every listed type 
 value only the right «Corregeix-la» option has > 10 %), until David's new sentences are in. Before → after, 200
 sessions: order of operations level 1, error on line 1: 87 % → 56 %; level-1 sessions with a type 3 times: 96 % → 0 %;
 retouched order-of-operations options: 87 % → 43 %. Taps on overlapping 44 px term zones now pick the term under the
-finger (`clic` in `llibreta.js`). Stage 3b (texts for David: P3, P4, P7) and stage 4: `docs/STATE.md` «Open work».
+finger (`clic` in `llibreta.js`). Stage 3b (David's texts, review artifact «Textos de l'etapa 3b», slug `a8de492e-…`): **P3** the order-of-operations
+«Per què?» distractors are David's (B1–B8; how he writes them: HANDOUT «How David writes distractors»), each with the
+conditions that keep it false and true to the numbers (`d.principi`: the list is the whole line, from `aLlista`;
+`SIGNE_PRODUCTE` passes the next term, `seg`); **P4** F53, F63 and F67 rewritten by David without the value
+(`eines/frases-editor/dades.json`, exported, editor republished); **P7** correct-line texts (above). The bank was
+refreshed (`banc.mjs`). Statistics now: the P4 warning is gone; P3 «only one with digits» is gone for order of
+operations. Stage 4: `docs/STATE.md` «Open work».
 
 ## Order of operations (`js/prioritat/generador.js`)
 
@@ -239,8 +245,14 @@ No verification code yet (stage 3).
    drawn by `txt()` in `llibreta.js`. The «membre» markers stay in the example and the page resolves them
    (`exempleAmbParaula`, URL `membre`). Every rule has a situation (deactivated ones too, hidden in the editor);
    a rule without one makes `frasesErrada` throw. 3 «Corregeix-la» options (the
-   correct line and two wrong ones), and, for each correct line, «Aquesta línia és correcta, perquè és
-   correcte haver escrit …» listing what was newly written in it.
+   correct line and two wrong ones), and, for each correct line, a short texts David chose (audit 2, P7, review artifact L1–L6, 28/11/2026): equations: transposing and reducing «Aquesta
+   línia ja és correcta.»; distributive «En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva
+   correctament.»; denominators «Aquesta línia és correcta: ha multiplicat [els dos membres] de l'equació per $m$.» (m =
+   lcm); sign change «Aquesta línia és correcta: ha canviat el signe de tots els termes.»; dividing, simplifying, x in the
+   denominator «Aquesta línia és correcta.» (`perQueBona(op, abans)`, exported; `eines/frases-editor/banc.mjs` rewrites the
+   bank's texts with it). Order of operations: brackets «Aquesta línia és correcta: ha fet primer el parèntesi, $3 + 4 =
+   7$.»; powers «… ha fet primer la potència, $3^2 = 9$.»; products and quotients «En aquesta línia tots els càlculs són
+   correctes.»; sums «En aquesta línia no hi ha cap errada.»; the left-to-right step keeps its P1 text.
 5. `valida()` checks every condition (each unmarked line is equivalent to the one above, each marked one is
    not, last line is `x = value`, numbers in range, options well formed, no `undefined`/`NaN`); the generator
    only returns examples that pass.

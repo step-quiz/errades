@@ -33,7 +33,7 @@
 
 import { perque as frasesPerque } from './frases.js';
 import { creaAtzar, enter, tria, signe, barreja } from '../motor/atzar.js';
-import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, frasaCorrecta, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
+import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
 import { menys, llista } from '../motor/util.js';
 
 export { perPagina };
@@ -767,40 +767,30 @@ export function frasesErrada(id, dades, { op, abans, malF, bonaF, terme }) {
 const opsDe = regla => (Array.isArray(regla.op) ? regla.op : [regla.op]);
 
 // ---------- Per què cada línia bona és bona (F1) ----------
-function perQueBona(op, abans, despres) {
-    // El que s'ha escrit de nou en aquesta línia, tal com hi apareix
-    let escrit = [];
+/**
+ * El text d'una línia correcta (P7; el David, artifact de l'etapa 3b, L1–L5): curt, sense repetir els càlculs, llevat
+ * de la distributiva, els denominadors i el canvi de signe, on diu què ha fet. [els dos membres] es torna la paraula
+ * que tria el paràmetre membre (frases.js).
+ */
+export function perQueBona(op, abans) {
     switch (op) {
         case 'exp':
-            escrit = [...abans.L, ...abans.R]
-                .filter(t => t.k === 'p')
-                .map(t => sumaTx([X(t.c * t.m), N(t.c * t.b)].filter((u, k) => k === 0 || !u.v.zero)));
-            break;
-        case 'red1':
-        case 'red2':
-            for (const c of ['L', 'R'])
-                for (const k of ['x', 'n'])
-                    if (abans[c].filter(t => t.k === k).length > 1) {
-                        const r = despres[c].find(t => t.k === k);
-                        escrit.push(r ? pTx(r) : '0');
-                    }
-            break;
-        case 'tra':
-            escrit = [...abans.R.filter(esX), ...abans.L.filter(t => esN(t) && !t.v.zero)].map(t => ambSigne(negT(t)));
-            break;
-        case 'div':
-            escrit = [cos(despres.R[0])[1]];
-            break;
-        case 'simp':
-            escrit = [termeTxt(despres.R[0], true)];
-            break;
-        case 'den':
+            return 'En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.';
+        case 'den': {
+            // el mínim comú múltiple dels denominadors, com a aplica('den')
+            const m = [...abans.L, ...abans.R].filter(t => t.k === 'd').reduce((x, t) => mcm(x, t.den), 1);
+            return `Aquesta línia és correcta: ha multiplicat [els dos membres] de l'equació per $${m}$.`;
+        }
         case 'neg':
+            return 'Aquesta línia és correcta: ha canviat el signe de tots els termes.';
+        case 'div':
+        case 'simp':
         case 'inv':
-            escrit = [text(despres)];
-            break;
+            return 'Aquesta línia és correcta.';
+        default:
+            // tra, red1, red2 (el David: «Aquesta línia ja és correcta»)
+            return 'Aquesta línia ja és correcta.';
     }
-    return frasaCorrecta(escrit.map(e => `$${e}$`));
 }
 
 // ---------- Enunciats ----------
@@ -1156,7 +1146,7 @@ function construeix(r, llavor, nivell, e0, linies, ops, marques, compensades) {
             opcions,
         };
     }
-    for (let i = 1; i < linies.length; i++) if (!ex.errades[i]) ex.correctes[i] = perQueBona(ops[i], linies[i - 1], linies[i]);
+    for (let i = 1; i < linies.length; i++) if (!ex.errades[i]) ex.correctes[i] = perQueBona(ops[i], linies[i - 1]);
     ex.compensades = !!compensades;
     if (compensades) ex.nota = notaCompensades(ex.solucio, { art: 'la solució', adj: 'correcta' }, { art: 'la resolució', adj: 'incorrecta' });
     return ex;
