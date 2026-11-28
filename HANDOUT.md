@@ -68,7 +68,51 @@ rows, tests. Only rules David asked for or real pupils' errors.
 
 ## Where things stand
 
-See `docs/STATE.md` «Open work». In short: David tests the site with pupils; the new editor has four situations
-(SAP, IX, DEN1, DEN2) with sentences written by Claude that David has not reviewed yet; a few open questions are
-listed there for the dialog. Audit 2 (28/11/2026) is in progress: stages 1–2 delivered, stages 3–4 in STATE item 8;
-on «Revisa artifact» for slug `01cf84b6-…`, read db `respostes`, reply in `rep/<id>` (`{ text }`), do what David approved.
+Audit 2 (28/11/2026) is **complete** (stages 1–4; P8 and W3 not done, by David's decision; README «Audit 2»). Its
+review artifacts are closed (audit `01cf84b6-…`, stage-3b texts `a8de492e-…`). Still open from before (STATE «Open
+work»): the editor situations SAP, IX, DEN1, DEN2 with Claude's sentences that David has not reviewed. David tests the
+site with pupils.
+
+## Next task: chapter 3, operations with fractions (PROPOSAL, nothing built yet)
+
+David wants a third activity: «Localitza l'errada» with operations with fractions. **First discuss the proposal below
+with him in a review artifact** (one point per decision; where he picks sentences or error types, one tick per item
+with ✎ to rewrite it and a field for his own; autosave in the artifact db). Build nothing before he answers.
+
+**Where a new activity plugs in.** Model it on the order-of-operations activity (`js/prioritat/`): a line is an
+expression without «=», each correct step computes some operations.
+- `fraccions.html` (copy of `prioritat.html`: same CSS incl. `css/codi.css`; no inline script or style, the CSP in
+  `_headers` forbids them) and `js/fraccions/pagina.js` (`exempleSessio` + `engega({ activitat: 'fraccions',
+  taxonomia: 'data/errors-fraccions.json', exemple })`, ~25 lines; see `js/prioritat/pagina.js`).
+- `js/fraccions/generador.js`: `REGLES` (one per error type: `fes(E, r)` → wrong line or null, `expl`), `PERQUE`
+  (true sentence + ~5 distractors per type), `DESACTIVADES`, `TIPUS_PER_FORMA`, `generaExemple({ llavor, nivell,
+  errades, compensades, e0, filtre, tipus, prefereix })`, `valida`, `perPagina`, correct-line texts. Reuse
+  `js/motor/exemple.js` (`opcionsPerque`, `opcionsCorregeix`, `termesEquivocats`, `NOMS`, `triaPerTipus`,
+  `notaCompensades`, `problemesErrada`) and `js/motor/util.js`. `exempleGenerat` (`js/motor/activitat.js`) already
+  does levels, the session deck of error types and the fallbacks; the review session (W2) comes for free.
+- `data/errors-fraccions.json` (type → `nom`, `explicacio`; `tests/docs.test.js` checks it matches `REGLES`).
+- Registration: `PAGINES` and the `<option>` (`js/index.js`, `index.html`); `NIVELLS.fraccions` (`js/motor/nivells.js`;
+  only level 2's label differs per activity); `CODIS.fraccions` (`js/motor/activitat.js`) and `'errades-fraccions'` in
+  `operacions/js/exercise-codes.js` (separate ZIP for that repo, like `LE`/`LP`; **`LF` is free**); the per-activity
+  texts and keypad in `js/motor/llibreta.js` (`TEXTOS`, keyed by activity: `{ fet, on, ons, teclat, exemple }`; fractions
+  need `/` on the keypad) and the `.prioritat` layout class there (decide if fractions share it).
+- Fractions already render: `{a|b}` inside `$…$` or a line is a fraction (`fm()` in `llibreta.js`).
+- Tests: add the activity to `tests/nivells.test.js`, `tests/estadistica.test.js`, `tests/motor.test.js`,
+  `tests/docs.test.js`, `tests/codi.test.js`, a generator test like `tests/prioritat.test.js`, and a short pass in
+  `tests/navegador/prova.mjs`.
+
+**Design proposal to put to David** (all his decisions; he wants only realistic, documented pupil errors):
+1. Levels, same scheme as the others (`js/motor/nivells.js`: 1–2 announced, 3 unannounced, 4 two errors, 5 one or two
+   unannounced; compensating pairs from 4). Form 1: two fractions, one operation (+, −, ·, :), positive. Form 2: three
+   fractions or a mixed expression with priority and brackets; negative fractions?
+2. Correct steps: lcm and equivalent fractions → add numerators → simplify; product → simplify; quotient → multiply by
+   the inverse → simplify. One line per step, or several operations per line as in the order of operations?
+3. Candidate error types (each needs his yes): adding numerators and denominators; common denominator but numerators
+   copied unchanged; wrong equivalent numerator (multiplied by the other denominator, not by the factor); cross
+   product in a multiplication; quotient without inverting, or inverting the first fraction; simplifying by
+   subtracting, or dividing only the numerator; cancelling across a sum ((a+b)/b → a); sign of a subtracted fraction
+   when the numerator has several terms; a whole number written n/n instead of n/1; adding before multiplying.
+4. «Per què?» sentences in his style (paragraph «How David writes distractors» above) and short correct-line texts
+   (paragraph «Correct lines»). Propose them; he ticks or rewrites each one.
+5. Exercise code `LF`; points → digit as the others (`xifraResultat`).
+6. A bank of hand-checked examples (like `data/banc.json`)? Probably not in the first version.
