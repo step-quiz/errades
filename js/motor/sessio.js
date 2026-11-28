@@ -35,6 +35,7 @@
  */
 import { creaLlibreta, fm } from './llibreta.js';
 import { esc } from './util.js';
+import { posaIconaCodi, generaCodi, avisaCodiLlest, obreFinestraCodi } from './codi-finestra.js';
 import { mostraSeguent, amagaSeguent, textPunts } from '../comu/seguent.js';
 import { PUNTS_MAX } from '../comu/punts.js';
 
@@ -44,6 +45,14 @@ export const notaTxt = v => String(v).replace('.', ',');
 /** Quant de temps val una sessió desada (una jornada d'escola). */
 export const VIGENCIA_MS = 12 * 3600 * 1000;
 /** La clau de la sessió desada: la pàgina (sense «.html», que Cloudflare treu) i els paràmetres de l'adreça. */
+/**
+ * La xifra de cada exercici al codi per al professor (auditoria 2 W1; el David, 28/11/2026). Al codi d'operacions,
+ * 1, 2 o 3 és l'intent de l'encert i 4 una fallada; aquí: 10 punts → 1, 7–9 → 2, 1–6 → 3, 0 (li han ensenyat l'errada) → 4.
+ */
+export const xifraResultat = p => (p >= PUNTS_MAX ? 1 : p >= 7 ? 2 : p >= 1 ? 3 : 4);
+/** Quants exercicis té el repàs «Repassa les que t'han costat» (W2, el David). */
+export const EXERCICIS_REPAS = 4;
+
 export const clauSessio = (loc = location) => 'errades-sessio:' + loc.pathname.replace(/\.html$/, '') + loc.search;
 /** La sessió desada amb aquesta clau, si n'hi ha i encara val; si no, null. */
 export function llegeixDesat(clau, ara = Date.now()) {
@@ -75,8 +84,14 @@ function esborra(clau) {
  * clau: on es desa la sessió (null: no es desa); llavor(): la llavor dels exemples, que també es desa;
  * desat: la sessió desada que s'ha de continuar (llegeixDesat), o null.
  */
-export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, onNova, clau = null, llavor = () => null, desat = null, nomTipus = () => '' }) {
+export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, onNova, clau = null, llavor = () => null, desat = null, nomTipus = () => '', codi = null, onRepas = null, torna = null }) {
     const resultats = desat ? desat.resultats.slice(0, total) : [];
+    // W1: el codi per al professor (js/motor/codi-finestra.js, el d'operacions): es fa un sol cop, en acabar, i es desa
+    let codiFet = (desat && desat.codi) || null;
+    if (codi) {
+        posaIconaCodi(() => (codiFet ? { codi: codiFet } : { falten: total - resultats.length, unitat: ['exercici', 'exercicis'] }));
+        avisaCodiLlest(!!codiFet);
+    }
     let actual = null,
         index = 0;
 
@@ -129,18 +144,44 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
 
     /** «Tornar a jugar», com a operacions: amb confirmació (la sessió desada s'esborra). */
     function tornaAJugar() {
+        // al repàs, «Tornar a jugar» torna a començar la sessió de l'enllaç (torna)
+        if (torna) {
+            if (actual) actual.destrueix();
+            actual = null;
+            amagaSeguent();
+            return torna();
+        }
         if (typeof confirm === 'function' && !confirm('Segur que vols tornar a començar?')) return;
+        codiFet = null;
+        if (codi) avisaCodiLlest(false);
         resultats.length = 0;
         esborra(clau);
         if (typeof onNova === 'function') onNova();
         obre(0);
     }
+    /** Els tipus d'errada dels exercicis que no han tingut 10 punts, sense repetir (W2). */
+    const tipusCostats = () => [...new Set(resultats.flatMap((p, i) => (p < PUNTS_MAX ? Object.values(exemple(i).errades || {}).map(e => e.tipus) : [])))];
     const botons = (ambInforme = true) =>
-        `<div class="acc final-acc">${ambInforme ? '<button type="button" class="b pri" id="informe">📋 Informe</button>' : ''}<button type="button" class="b" id="torna">🔄 Tornar a jugar</button></div>`;
+        `<div class="acc final-acc">${ambInforme ? '<button type="button" class="b pri" id="informe">📋 Informe</button>' : ''}${
+            onRepas && tipusCostats().length ? '<button type="button" class="b" id="repassa">🎯 Repassa les que t\'han costat</button>' : ''
+        }${codi ? '<button type="button" class="b" id="copia-codi">📝 Copiar codi</button>' : ''}<button type="button" class="b" id="torna">🔄 Tornar a jugar</button></div>`;
     function lligaBotons() {
         const inf = final.querySelector('#informe');
         if (inf) inf.addEventListener('click', informe);
+        const rep = final.querySelector('#repassa');
+        if (rep) rep.addEventListener('click', repassa);
+        const cc = final.querySelector('#copia-codi');
+        if (cc) cc.addEventListener('click', obreFinestraCodi);
         final.querySelector('#torna').addEventListener('click', tornaAJugar);
+    }
+
+    /**
+     * W2: una sessió curta (EXERCICIS_REPAS) amb els tipus d'errada dels exercicis que han costat. No es desa, no dona
+     * codi i no proposa un altre repàs; «Tornar a jugar» torna a començar la sessió de l'enllaç.
+     */
+    function repassa() {
+        const r = onRepas(tipusCostats());
+        iniciaSessio({ llibreta, progres, final, total: r.total, exemple: r.exemple, cfg, onNova, nomTipus, torna: tornaAJugar });
     }
 
     /** Un exercici a l'informe: l'enunciat i, de cada errada, el tipus, la línia equivocada i la bona. */
@@ -186,7 +227,11 @@ ${botons(false)}</div>`;
         const fets = resultats.reduce((s, r) => s + r, 0);
         const v = nota(fets, total);
         posaProgres(true);
-        desa(clau, { llavor: llavor(), fi: true, resultats });
+        if (codi && !codiFet) {
+            codiFet = generaCodi({ ...codi, sessions: 1, questions: total, nota10: v, resultats: resultats.map(xifraResultat) });
+            avisaCodiLlest(true);
+        }
+        desa(clau, { llavor: llavor(), fi: true, resultats, codi: codiFet });
         final.hidden = false;
         final.innerHTML = `<div class="resum-final"><h2>Resum</h2>
 <div class="final-layout"><div class="final-summary"><ol class="resum">${resultats

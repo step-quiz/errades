@@ -67,7 +67,7 @@ de l'anterior, encercla-la; si no n'hi ha cap, indica-ho.» (`js/motor/llibreta.
 | C4 | One error taxonomy file (`data/errors.json`, like `cb/errors.json`) before the pilot. |
 | I1 | David prefers a **new repository `step-quiz/errades`** → R7 (agent agrees). |
 | I2 | Pilot: first-degree equations; then fractions, then order of operations. |
-| I3 | Verification code v2 with a new exercise code (proposed `LE`, free in `operacions/js/exercise-codes.js`). |
+| I3 | Done (audit 2, W1, README «Audit 2», stage 4): verification code v2 with exercise codes `LE` / `LP`. Original plan: a new exercise code (proposed `LE`, free in `operacions/js/exercise-codes.js`). |
 | I4 | Projector mode (teacher projects, class discusses, teacher taps), later (stage 4). |
 
 ## 3. Round 2 decisions (2026-11-25)

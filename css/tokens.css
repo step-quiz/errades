@@ -70,6 +70,12 @@ DEPENDÈNCIES: Cap. S'ha de carregar abans de cap altre CSS.
     --danger: var(--noencert);
     --danger-light: var(--noencert-fons);
     --primary: var(--blau);
+    /* noms d'operacions per a css/codi.css (còpia idèntica de la d'operacions, auditoria 2 W1) */
+    --bg-color: var(--fons);
+    --panel-bg: var(--paper);
+    --text-main: var(--text);
+    --text-muted: var(--text-suau);
+    --border-heavy: var(--vora);
     --primary-dark: #14205e;
     --primary-hover: #14205e;
 

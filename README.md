@@ -47,6 +47,7 @@ errors, announced or not, compensating pairs, error-free examples with `noerrors
 | `js/motor/estat.js` | Pure state machine of one example (select, check, attempts ladder, term phase, «Per què?», «Corregeix-la» by choice or typing, points). |
 | `js/motor/escriure.js` | Pure: is a correction typeable (`escrivible`), reading what the student typed (`llegeix`), comparing values (`correcte`). |
 | `js/motor/llibreta.js` | DOM: draws the notebook, handles mouse, touch, lasso strokes and keyboard; texts per activity (`cfg.activitat`, `TEXTOS`); `parts()` splits a line («A = B», «= expr» or a statement without «=»); `^n` is drawn as an exponent. `alinea()` gives every line the widest member width (`--ma`, `--mb`) so «=» stays on one vertical even when a line overflows. |
+| `js/motor/codi-verificacio.js`, `js/motor/codi-finestra.js`, `css/codi.css` | Identical copies of `operacions` (audit 2, W1): the v2 verification code (`construeixCodiV2`, control letter) and the fixed «Codi» icon with its window (`posaIconaCodi`, `generaCodi`, `obreFinestraCodi`). Keep them identical to operacions (and cb); `tests/codi.test.js` checks the fixed vectors. The variables `css/codi.css` needs (`--panel-bg`, `--text-main`…) are aliases in `css/tokens.css`; the header leaves room for the icon (`css/pagina.css`). |
 | `js/motor/sessio.js` | A session of N examples: progress dots in the header (one per example; the text «Exercici n de N · p punts» only for screen readers), «Següent» band, final screen like the one of `operacions` (audit E3): «Resum», one line per example with its points, «La nota és: 7,5 / 10», a trophy, «📋 Informe» (correct examples = 10 points, and the rest; each with its statement and, for each error, its type — `nomTipus`, from `data/errors.json` / `data/errors-prioritat.json` — the wrong line struck and the right one in the teacher's pen; R1 colours, no green or red) and «🔄 Tornar a jugar» (with a confirmation, as in `operacions`; no «Copiar codi» until the verification code, project stage 3). Saves the session in `localStorage` (`clauSessio()`: page + URL parameters; valid 12 h, `VIGENCIA_MS`): seed, example, results and the state of the example in progress (`onCanvi` of `creaLlibreta`, which restores it with `estat`); reopening the same address continues, also the final screen; «Torna a començar» deletes it. No personal data. |
 | `css/tokens.css` | Colours with meaning (two layers, R1) and the self-hosted fonts. |
 | `css/pagina.css`, `css/llibreta.css` | Page structure and buttons; the notebook. |
@@ -187,7 +188,20 @@ conditions that keep it false and true to the numbers (`d.principi`: the list is
 `SIGNE_PRODUCTE` passes the next term, `seg`); **P4** F53, F63 and F67 rewritten by David without the value
 (`eines/frases-editor/dades.json`, exported, editor republished); **P7** correct-line texts (above). The bank was
 refreshed (`banc.mjs`). Statistics now: the P4 warning is gone; P3 «only one with digits» is gone for order of
-operations. Stage 4: `docs/STATE.md` «Open work».
+operations.
+
+Stage 4 (W1, W2; David's answers 28/11/2026): **W1** the teacher code, format v2 of `operacions`, made once when the
+session ends, saved with the session (same code after reloading) and shown by the «Codi» icon (top right; before the
+end it says how many exercises are left) and the final button «📝 Copiar codi». Fields: exercise code `LE` (equations)
+or `LP` (order of operations) (`CODIS` in `js/motor/activitat.js`; also in `operacions/js/exercise-codes.js`, so its
+analyser reads them as «errades-equacions» / «errades-prioritat»), D = level, 1 session, QQ = number of exercises, the
+mark ×10, and one digit per exercise (`xifraResultat`: 10 points → 1, 7–9 → 2, 1–6 → 3, 0 → 4), padded to 30.
+**W2** the final button «🎯 Repassa les que t'han costat», only if some exercise had fewer than 10 points: a session of
+`EXERCICIS_REPAS` = 4 examples from the generator (never the bank), whose deck only has the error types of those
+exercises (`exempleGenerat(…, nomesTipus)`; if none fits the level, the normal deck), always with errors. It is not
+saved, gives no code and offers no further review; its «Tornar a jugar» starts the link's session again (with the
+usual confirmation). Tests: `tests/codi.test.js`, browser test (code format and control letter, same code after
+reloading, the review from a saved session).
 
 ## Order of operations (`js/prioritat/generador.js`)
 

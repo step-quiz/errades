@@ -11,7 +11,7 @@ Authority: the code, then this file and `README.md` (how it works, file table, r
 |---|---|
 | 1 Skeleton, taxonomy, equation generator, notebook page, «Per què?», «Corregeix-la», points | done |
 | 2 Five levels, two errors, compensating pairs, `noerrors`, typed correction (`escriu=1`), curated bank, term phase | done |
-| 3 Verification code `LE` + analyser in `operacions` | pending |
+| 3 Verification code `LE` + analyser in `operacions` | done 28/11/2026 (audit 2, W1: `LE` and `LP`; the operacions ZIP adds them to its table) |
 | 4 Projector mode | pending |
 | 5 Lasso (R3) | done |
 | 6 «Caça l'errada del solucionari» in `step-quiz/sol` | pending |
@@ -138,7 +138,8 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
      approved, with his exact wording from the comments. Original plan: P3 (order-of-operations sentences in the editor, distractors with the line's numbers; editor warning when
      the true sentence is much longer), P4 (mark OI, QI, DS in the editor for David to rewrite without the value), P7
      (correct-line texts that say the operation, for David to review). All texts are David's: propose, never apply.
-   - Stage 4: W2 («Repassa les que t'han costat»), W1 (verification code stage 3, exercise code `LE`).
+   - Stage 4 done (README «Audit 2»): W1 (code `LE` / `LP`; operacions gets them in its own ZIP) and W2. Audit 2 is
+     complete (P8 and W3 not done, by David's decision).
 
 ## Known limits
 

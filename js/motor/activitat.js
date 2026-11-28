@@ -11,7 +11,11 @@
  *   nivell (js/motor/nivells.js), amb llavor llavorExercici(base, i). La primera errada és de la carta
  *   que toca de la baralla de la sessió (una carta per errada), i la segona, si n'hi ha, de les cartes
  *   que vénen després, si es pot (tipusSessio, js/motor/exemple.js; auditoria 2 P2). Si no se'n pot
- *   fer cap amb errades compensades (molt improbable), sense compensar. Pur.
+ *   fer cap amb errades compensades (molt improbable), sense compensar. Pur. nomesTipus (el repàs, W2):
+ *   la baralla només té aquests tipus.
+ * - CODIS: el codi d'exercici del codi per al professor (W1; LE i LP, el David 28/11/2026; també a
+ *   operacions/js/exercise-codes.js, perquè l'analitzador els llegeixi). El camp D és el nivell.
+ * - El repàs (W2): exemple(i, { base, par, dades, repas }) amb repas = els tipus que han costat.
  * - engega({ activitat, taxonomia, dades, exemple }): taxonomia és el JSON dels tipus d'errada
  *   (els noms de l'informe final); dades, altres JSON opcionals ({ banc: 'data/banc.json' }).
  *   Tot s'espera abans de començar (abans, la prioritat no esperava la taxonomia i l'informe
@@ -21,21 +25,25 @@
  * DEPENDÈNCIES: js/motor/sessio.js, js/motor/estat.js, js/motor/parametres.js, js/motor/nivells.js.
  * ============================================================================
  */
-import { iniciaSessio, clauSessio, llegeixDesat } from './sessio.js';
+import { iniciaSessio, clauSessio, llegeixDesat, EXERCICIS_REPAS } from './sessio.js';
 import { CONFIG_PER_DEFECTE } from './estat.js';
 import { llegeixParametres, encerclaDe, esTactil, llavorNova } from './parametres.js';
 import { parametres, capcalera } from './nivells.js';
 import { tipusSessio } from './exemple.js';
 
 export const llavorExercici = (base, i) => (base + i * 7919) >>> 0;
+export const CODIS = { equacions: 'LE', prioritat: 'LP' };
 
-export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA }, nivell, noerrors, base, i) {
+export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA }, nivell, noerrors, base, i, nomesTipus = null) {
     const llavor = llavorExercici(base, i);
     const p = parametres(nivell, noerrors, llavor);
     // la carta de cada errada: les errades dels exercicis d'abans ja n'han fet servir
     let k = 0;
     for (let j = 0; j < i; j++) k += parametres(nivell, noerrors, llavorExercici(base, j)).errades;
-    const llista = (TIPUS_PER_FORMA && TIPUS_PER_FORMA[p.forma]) || [];
+    const daquesta = (TIPUS_PER_FORMA && TIPUS_PER_FORMA[p.forma]) || [];
+    // el repàs (W2) només vol els tipus que han costat, si n'hi ha cap que encaixi amb aquest nivell
+    const filtrats = nomesTipus ? daquesta.filter(t => nomesTipus.includes(t)) : [];
+    const llista = filtrats.length ? filtrats : daquesta;
     const tipus = tipusSessio(base, k, llista);
     const prefereix = llista.slice(1).map((t, d) => tipusSessio(base, k + 1 + d, llista));
     // si no surt (molt improbable): sense la carta, i després sense compensar
@@ -93,5 +101,10 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
         desat,
         // el nom de cada tipus d'errada, per a l'informe de la pantalla final (E3)
         nomTipus: t => (tipus && tipus[t] && tipus[t].nom) || '',
+        codi: { exCode: CODIS[activitat], dif: par.nivell },
+        onRepas: repas => {
+            const b = llavorNova();
+            return { total: EXERCICIS_REPAS, exemple: i => exemple(i, { base: b, par, dades: carregades, repas }) };
+        },
     });
 }

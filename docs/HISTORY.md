@@ -14,7 +14,7 @@ The current truth is `docs/STATE.md` (state), `README.md` (how it works) and the
 |---|---|
 | 1 Skeleton, taxonomy, generator + tests, notebook page (tap + «Comprova», keyboard, F1/F3, «Per què?», «Corregeix-la» by choice, points) | **DONE** — tested and accepted by David after six rounds of corrections |
 | 2 Five levels, two errors, compensating pairs, `noerrors`, typed correction, curated bank (R6), term phase (R4) | **DONE** (ZIP «etapa2»); bank: batch 1 → 20 (ZIP «banc1»), batch 2 → 11 (ZIP «banc2»), batch 3 → 8 (ZIP «banc3»): 39 examples |
-| 3 Verification code `LE` + analyser in `operacions` | PENDING |
+| 3 Verification code `LE` + analyser in `operacions` | DONE 28/11/2026 (audit 2, W1) |
 | 4 Projector mode | PENDING |
 | 5 Lasso (R3) | **DONE** (ZIP «llac-prioritat»), before 3 and 4 at David's request |
 | 6 «Caça l'errada del solucionari» in `step-quiz/sol` | PENDING |

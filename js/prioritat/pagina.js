@@ -16,10 +16,10 @@ import * as generador from './generador.js';
 import { engega, exempleGenerat } from '../motor/activitat.js';
 
 /** L'exemple i-èsim d'una sessió (pur, per a les proves). */
-export const exempleSessio = (i, { base, nivell, noerrors }) => exempleGenerat(generador, nivell, noerrors, base, i);
+export const exempleSessio = (i, { base, nivell, noerrors, repas = null }) => exempleGenerat(generador, nivell, repas ? false : noerrors, base, i, repas);
 
 engega({
     activitat: 'prioritat',
     taxonomia: 'data/errors-prioritat.json',
-    exemple: (i, { base, par }) => exempleSessio(i, { base, nivell: par.nivell, noerrors: par.noerrors }),
+    exemple: (i, { base, par, repas }) => exempleSessio(i, { base, nivell: par.nivell, noerrors: par.noerrors, repas }),
 });

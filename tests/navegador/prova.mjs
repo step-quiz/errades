@@ -50,6 +50,7 @@ const BASE = `http://127.0.0.1:${servidor.address().port}/`;
 // Els exemples que la pàgina farà sortir (generador o banc), calculats igual que pagina.js
 const PAG = await import('../../js/equacions/pagina.js');
 const { termeUnic } = await import('../../js/motor/estat.js');
+const CV = await import('../../js/motor/codi-verificacio.js');
 const ERRORS = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'errors.json'), 'utf8'));
 const BANC = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'banc.json'), 'utf8')).exemples;
 const sessio = (base, i = 0, nivell = 1, noerrors = false) => PAG.exempleSessio(i, { base, nivell, noerrors, banc: BANC });
@@ -244,6 +245,53 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await pg.waitForSelector('#final:not([hidden])');
     ok(/Resum/.test(await pg.textContent('#final h2')) && (await pg.locator('#final .resum li').count()) === 2, 'E2: recarregar la pàgina acabada torna a la pantalla final');
     if (process.env.CAPTURES) await pg.screenshot({ path: path.join(process.env.CAPTURES, `final-${mida.width}.png`) });
+    // W1: el codi per al professor (format v2 d'operacions, codi LE, nivell 1, 1 sessió, 2 exercicis), el mateix en recarregar
+    ok(await pg.locator('#codi-icona.codi-llest').isVisible(), 'W1: la icona «Codi» avisa que el codi és a punt');
+    await clica('#copia-codi');
+    const codi = (await pg.textContent('.codi-text')).trim();
+    ok(/^[A-Z][a-z]{3}-\d{4}-\d{4}-LE-1-1-02-\d{3}-[1-4]{2}0{28}$/.test(codi), 'W1: codi v2 amb LE: ' + codi);
+    {
+        const [cap, dm, hm, ex, d, s, qq, nnn, res] = codi.split('-');
+        const lletra = CV.versioLletra(cap[0], +nnn, +dm.slice(0, 2), +dm.slice(2), +hm.slice(0, 2), +hm.slice(2), cap.slice(1), CV.cosDelCodi(ex, d, s, qq, res));
+        ok(lletra === 'nova', 'W1: la lletra de control quadra (fórmula nova)');
+    }
+    await pg.keyboard.press('Escape');
+    await pg.reload();
+    await pg.waitForSelector('#final:not([hidden])');
+    await clica('#copia-codi');
+    ok((await pg.textContent('.codi-text')).trim() === codi, 'W1: en recarregar, el codi és el mateix');
+    await pg.keyboard.press('Escape');
+    // W2: «Repassa les que t'han costat» només si algun exercici no ha tingut 10 punts; el repàs té 4 exercicis i no es desa
+    const costat = (await pg.$$eval('#final .resum li span:last-child', a => a.map(x => x.textContent))).some(t => !/^10 /.test(t));
+    ok((await pg.locator('#final #repassa').count()) === (costat ? 1 : 0), `W2: el botó del repàs ${costat ? 'hi és' : 'no hi és'} (algun exercici sense 10 punts: ${costat})`);
+    if (costat) {
+        await clica('#repassa');
+        await pg.waitForSelector('#llibreta .ln');
+        ok((await pg.locator('#progres .pp i').count()) === 4, 'W2: el repàs té 4 exercicis');
+        await pg.reload();
+        await pg.waitForSelector('#final:not([hidden])');
+        ok((await pg.locator('#final .resum li').count()) === 2, "W2: el repàs no es desa: en recarregar, la pantalla final de l'enllaç");
+    }
+    // W2 amb una sessió desada que ha costat (5 punts i 0 punts): el repàs, amb els tipus d'aquells exercicis
+    {
+        const q = '?nivell=1&totaloperations=2&llavor=77';
+        await pg.evaluate(qq => localStorage.setItem('errades-sessio:/prioritat' + qq, JSON.stringify({ llavor: 77, fi: true, resultats: [5, 0], codi: null, v: 1, t: Date.now() })), q);
+        await pg.goto(BASE + 'prioritat.html' + q);
+        await pg.waitForSelector('#final:not([hidden])');
+        ok((await pg.locator('#final #repassa').count()) === 1, 'W2: amb exercicis sense 10 punts, hi ha «Repassa les que t\'han costat»');
+        await clica('#repassa');
+        await pg.waitForSelector('#llibreta .ln');
+        ok((await pg.locator('#progres .pp i').count()) === 4 && (await pg.isHidden('#final')), 'W2: el repàs de 4 exercicis comença');
+        const PR = await import('../../js/prioritat/pagina.js');
+        const costats = new Set([0, 1].flatMap(i => Object.values(PR.exempleSessio(i, { base: 77, nivell: 1, noerrors: false }).errades).map(e => e.tipus)));
+        const prova = PR.exempleSessio(0, { base: 12345, nivell: 1, noerrors: false, repas: [...costats] });
+        ok(Object.values(prova.errades).every(e => costats.has(e.tipus)), 'W2: els exercicis del repàs són dels tipus que han costat');
+        await pg.reload();
+        await pg.waitForSelector('#final:not([hidden])');
+        ok((await pg.locator('#final .resum li').count()) === 2, "W2: el repàs no es desa: en recarregar, la pantalla final de l'enllaç");
+        await pg.goto(BASE + 'equacions.html?totaloperations=2&llavor=11');
+        await pg.waitForSelector('#final:not([hidden])');
+    }
     // «Tornar a jugar» demana confirmació, com a operacions: primer «Cancel·la» (no passa res), després «D'acord»
     pg.once('dialog', d => d.dismiss());
     await clica('#torna');

@@ -329,3 +329,14 @@ html:not(.tacte) .b.pri:hover {
     color: var(--text-suau);
     font-style: italic;
 }
+
+/* La icona «Codi» (css/codi.css, auditoria 2 W1) és fixa a dalt a la dreta: la capçalera li deixa lloc perquè no tapi
+   els punts de progrés ni el nivell. */
+body:has(.codi-icona) .barra {
+    padding-right: calc(max(4vw, 16px) + 100px);
+}
+@media (max-width: 600px) {
+    body:has(.codi-icona) .barra {
+        padding-right: calc(max(4vw, 16px) + 52px);
+    }
+}

@@ -28,7 +28,9 @@ import { llegeixParametres } from '../motor/parametres.js';
 export { llegeixParametres };
 
 /** L'exemple i-èsim d'una sessió: del banc o del generador (pur, per a les proves). */
-export function exempleSessio(i, { base, nivell, noerrors, banc = [], membre = 'membre' }) {
+export function exempleSessio(i, { base, nivell, noerrors, banc = [], membre = 'membre', repas = null }) {
+    // el repàs (W2): només del generador, amb els tipus que han costat i sempre amb alguna errada
+    if (repas) return exempleAmbParaula(exempleGenerat(generador, nivell, false, base, i, repas), membre);
     return exempleAmbParaula(exempleBrut(i, { base, nivell, noerrors, banc }), membre);
 }
 /** L'atzar de l'exercici i: el primer valor decideix si surt del banc (R6). */
@@ -59,6 +61,6 @@ engega({
     activitat: 'equacions',
     taxonomia: 'data/errors.json',
     dades: { banc: 'data/banc.json' },
-    exemple: (i, { base, par, dades }) =>
-        exempleSessio(i, { base, nivell: par.nivell, noerrors: par.noerrors, banc: (dades.banc && Array.isArray(dades.banc.exemples) && dades.banc.exemples) || [], membre: par.membre }),
+    exemple: (i, { base, par, dades, repas }) =>
+        exempleSessio(i, { base, nivell: par.nivell, noerrors: par.noerrors, banc: (dades.banc && Array.isArray(dades.banc.exemples) && dades.banc.exemples) || [], membre: par.membre, repas }),
 });
