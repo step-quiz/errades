@@ -193,6 +193,36 @@ the README has examples and sources):
 | `RESTA_GIRADA` | product done, moved to the front, subtraction reversed (David's pupil, 27/11/2026) | `3 − 8 · 5 → 40 − 3` |
 | `SIGNE_PRODUCTE` | sign rule of the product ignored | `(−8) · 8 → 64` |
 
+### 5.5 Operations with fractions (David, review artifact «Fraccions · proposta», 28–29/11/2026)
+
+Same example format and engine. N1: a line is an error if its value (an exact rational) differs from the line above.
+Decisions: A1 level 1 = three positive fractions, two operations, no brackets; levels 2–5 = one bracket or a whole
+number; denominators 2–9; no number above 99. A2 no negative numbers in the first version. A3 one step per line, as in
+the order of operations; a sum with different denominators takes two lines (lcm, then numerators). A4 the product is
+written before it is computed (`{2 · 9|3 · 4}`). A5 division = multiply by the inverse, the inverse in a line of its
+own (David teaches it that way). A6 simplify each result in the next line, by the gcd; not simplifying is never an
+error. A7 a whole number is sometimes written `n/1` first. A8 plausibility filter on every type. A9 keypad 0–9, «/»,
+«−», ⌫. A10 «Operacions amb fraccions», level 2 «Una errada. Operació amb parèntesis», centred two-square lines. A11
+code `LF`. A12 no curated bank in the first version. A13 three stages (generator + review sample; page; `LF`).
+
+| id | Wrong step | Example |
+|---|---|---|
+| `SUMA_NUM_DEN` | adds numerators and denominators | `1/4 + 5/6 → 6/10` |
+| `SUMA_DENOMINADORS` | equal denominators, adds them too | `3/10 + 5/10 → 8/20` |
+| `NUMERADORS_IGUALS` | common denominator, numerators copied | `1/4 + 5/6 → 1/12 + 5/12` |
+| `PRODUCTE_EN_CREU` | cross product in a multiplication | `2/3 · 9/4 → {2 · 4\|3 · 9}` |
+| `PRODUCTE_DENOMINADOR_IGUAL` | keeps the common denominator in a product | `3/5 · 2/5 → {3 · 2\|5}` |
+| `DIVISIO_SENSE_INVERSA` | multiplication without inverting the divisor | `3/4 : 2/5 → 3/4 · 2/5` |
+| `INVERTEIX_PRIMERA` | inverts the dividend | `3/4 : 2/5 → 4/3 · 2/5` |
+| `DIVISIO_DENOMINADOR_IGUAL` | divides numerators, keeps the denominator | `6/7 : 3/7 → 2/7` |
+| `ENTER_DALT_I_BAIX` | a whole multiplies numerator and denominator | `3 · 2/5 → {3 · 2\|3 · 5}` |
+| `ENTER_AL_NUMERADOR` | a whole added to the numerator | `2 + 1/3 → 3/3` |
+| `ESQUERRA_DRETA` | left to right, ignoring precedence | `1/2 + 2/3 · 3/4 → 7/6 · 3/4` |
+| `RESTA_NEGATIVA` | negative difference written positive (**deactivated** until negatives exist, A2) | `4/9 − 7/9 → 3/9` |
+
+Rejected: E4, E5, E6, E14, E16 (README «Operations with fractions»). The sentences are David's choices (artifact E*, L1,
+R1–R5).
+
 ## 6. Levels and URL parameters
 
 | nivell | Content (R5 applied) |
@@ -239,8 +269,8 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
 4. Projector mode.
 5. **DONE 2026-11-25 (before 3 and 4, David's order).** Lasso (R3): `js/motor/llac.js`, `encercla` parameter.
 6. «Caça l'errada del solucionari» inside `step-quiz/sol`.
-7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions still to do (reuse
-   `operacions/js/fraccions/errors-fraccions.js` diagnoses).
+7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions (§5.5): stage 1 of 3 done
+   2026-11-29 (generator, taxonomy, tests, review sample); page and `LF` code to do.
 
 ## 10. Tests (minimum)
 

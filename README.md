@@ -34,6 +34,9 @@ errors, announced or not, compensating pairs, error-free examples with `noerrors
 | `prioritat.html`, `js/prioritat/pagina.js` | The order-of-operations activity (no bank): only `exempleSessio()` (pure, tested) and the `engega` call. Levels: `js/motor/nivells.js` (`forma` 1 = level 1, 2 = levels 2–5). |
 | `js/prioritat/generador.js` | **Pure, seeded generator** of order-of-operations examples (expression lists, the pupil's procedure, mal-rules, all texts including the «Per què?» sentences in `PERQUE`, `valida()`). |
 | `data/errors-prioritat.json` | Order-of-operations taxonomy. Keys = its `REGLES`. |
+| `js/fraccions/generador.js` | **Pure, seeded generator** of operations-with-fractions examples (chapter 3, stage 1 of 3, 29/11/2026; no page yet): exact rationals, the pupil's procedure, the mal-rules David approved, all texts (`PERQUE`, `expl`, correct-line texts), `valida()`. See «Operations with fractions». |
+| `data/errors-fraccions.json` | Fractions taxonomy. Keys = its `REGLES`. |
+| `eines/fraccions-mostra.mjs` | Writes the self-contained review page of 30 generated fraction examples (`node eines/fraccions-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
 | `js/motor/llac.js` | Pure lasso geometry (R3): `avalua(points, lines)` → `{ linia, termes }` or `{ torna }`. |
 | `equacions.html`, `js/equacions/pagina.js` | The first-degree equations activity: `exempleSessio()` (pure, tested: bank or generator, see the `data/banc.json` row) and the `engega` call (`data/errors.json`, `data/banc.json`). |
 | `js/motor/nivells.js` | What each level means in both activities (`parametres`: statement form, number of errors, compensating pairs, announced or not) and the only table of level labels (`NIVELLS[activitat][n]` = `{ index, errades, detall }`, C2), used by the index and by `capcalera(activitat, nivell, noerrors)`: «Nivell 1 · una errada, sense parèntesis»; with `noerrors=1` the count is not said (P12): «Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada». Pure. |
@@ -238,6 +241,63 @@ line marked as wrong, a correct term chosen, «No hi ha cap més errada» too ea
 `punts.js`), minus 1 per wrong answer in «Per què?» or «Corregeix-la», typed attempts included (`S.fallades`,
 `PUNTS_PER_FALLADA`; audit C5-A, David 28/11/2026), floor 0; 0 if the error had to be shown. Final mark out of 10.
 No verification code yet (stage 3).
+
+## Operations with fractions (`js/fraccions/generador.js`)
+
+Chapter 3, **stage 1 of 3 done** (29/11/2026: generator, taxonomy, tests, review sample). Stage 2 (page
+`fraccions.html`, index entry, `NIVELLS.fraccions`, `TEXTOS` and keypad in `llibreta.js`, browser test) and stage 3
+(code `LF` in `operacions`) are not built. Every decision below is David's, from the review artifact «Fraccions ·
+proposta · Localitza l'errada» (slug `9643cb56-7bdc-4867-a9f1-79201ba2a0a8`; points A1–A13, E1–E17, L1, R1–R5).
+
+Expression `E = [{ o, x }]`, `x` one of: a fraction as written `{ k: 'f', n, d, am? }` (`am`: deliberately not
+simplified — amplified to the common denominator, an inverted divisor, a whole written `n/1`), a whole `{ k: 'e', v }`,
+a product still to compute `{ k: 'm', n: [...], d: [...] }` (shown `{2 · 9|3 · 4}`, A4) or a bracket. Values are exact
+rationals; N1: a line is an error if its value differs from the line above. The pupil's procedure, one step per line
+(A3): the bracket (one step inside; it disappears when one item is left) → compute the written products → simplify
+every result that can be simplified, by the gcd at once (A6; never the `am` fractions; the last line is irreducible)
+→ the first operation of every `·`/`:` chain (a division is first rewritten with the inverse of the divisor in a line
+of its own, A5: `3/4 : 2/5 → 3/4 · 5/2 → {3 · 5|4 · 2}`) → additions and subtractions: same denominators → add all
+numerators in one line; otherwise reduce everything to the lcm in one line (A3). A whole number is sometimes
+(`PROPORCIO_ENTER` = 0.5, per example, A7) written `n/1` in a line of its own first, otherwise operated directly
+(`2 + 1/4 → 8/4 + 1/4`, `3 · 2/5 → {3 · 2|5}`). Under N1, not simplifying or using a common denominator larger than
+the lcm is never an error (A6).
+
+Level 1 (form 1): three positive fractions, two operations, no brackets, 4–6 lines. Levels 2–5 (form 2): one bracket
+or a whole number (`3/4 : (1/2 + 1/4)`, `2 + 1/3 · 3/4`, `3 · 2/5 + 1/4`…), 5–8 lines (one more with two errors).
+Statement denominators 2–9, irreducible, never repeated; no number above 99 in any line and no negative number
+anywhere (A1, A2). Some products and quotients share the denominator (`segona()`), so `PRODUCTE_DENOMINADOR_IGUAL`
+and `DIVISIO_DENOMINADOR_IGUAL` can occur. Plausibility filter (A8) on every type, as in the order of operations.
+
+| id | Artifact | Wrong step | Source |
+|---|---|---|---|
+| `SUMA_NUM_DEN` | E1 | `1/4 + 5/6 → 6/10` (only additions, different denominators) | Siegler, Thompson & Schneider (2011); Llinares & Sánchez (1988), error 6 |
+| `SUMA_DENOMINADORS` | E2 | `3/10 + 5/10 → 8/20` (only additions, equal denominators) | Siegler et al. (2011); Jordan (Open University) |
+| `NUMERADORS_IGUALS` | E3 | `1/4 + 5/6 → 1/12 + 5/12` | LUMAT (Finland); Llinares & Sánchez, error 7 |
+| `PRODUCTE_EN_CREU` | E7 | `2/3 · 9/4 → {2 · 4\|3 · 9}` | LUMAT |
+| `PRODUCTE_DENOMINADOR_IGUAL` | E8 | `3/5 · 2/5 → {3 · 2\|5}` | Siegler et al. (2011) |
+| `DIVISIO_SENSE_INVERSA` | E9, R2 | `3/4 : 2/5 → 3/4 · 2/5` | Siegler et al. (2011); NZCER |
+| `INVERTEIX_PRIMERA` | E10, R3 | `3/4 : 2/5 → 4/3 · 2/5` (not when the quotient is 1) | NZCER; Cognitive Science Society (adults) |
+| `DIVISIO_DENOMINADOR_IGUAL` | E11, R4 | `6/7 : 3/7 → 2/7` (numerators divisible) | Siegler et al. (2011) |
+| `ENTER_DALT_I_BAIX` | E12 | `3 · 2/5 → {3 · 2\|3 · 5}` (form 2 only) | Llinares & Sánchez, error 9; NCETM |
+| `ENTER_AL_NUMERADOR` | E13 | `2 + 1/3 → 3/3` (form 2 only) | NCTM 2012; Llinares & Sánchez, error 9 |
+| `ESQUERRA_DRETA` | E15 | `1/2 + 2/3 · 3/4 → 7/6 · 3/4` (never a negative partial result) | Tabak (2019) |
+| `RESTA_NEGATIVA` | E17 | `4/9 − 7/9 → 3/9`. **Deactivated** (`DESACTIVADES`) until there are negative numbers (A2, David 29/11/2026). | Brown & Burton (1978) |
+
+Rejected by David (not in the code): E4 numerator times the other denominator, E5 simplifying by subtracting, E6
+simplifying only the numerator (his remark: pupils write `15/30 = 7,5/15`, which N1 cannot call an error), E14 a whole
+written `n/n`, E16 the minus sign before a bracket. `TIPUS_PER_FORMA`: the nine types without whole numbers at both
+forms, plus `ENTER_DALT_I_BAIX` and `ENTER_AL_NUMERADOR` at form 2; `candidates()` never injects a type outside the
+form (a whole can appear in a level-1 result, but level 1 stays free of whole-number errors).
+
+«Per què?» sentences (`PERQUE`): exactly the ones David ticked or rewrote, each marked in the code with its artifact id
+(E1-3, R2-5…); his rewrites are verbatim except: «perquè» in E2-4 and «Està malament: havia» in E11-7 (typos he asked
+to fix), E7-6 written in the project notation (`{2 · 9|3}` instead of LaTeX) with a final full stop, and E3 in the
+singular when only one fraction changes denominator. Conditions keep distractors true to the numbers (E3-7 only with two
+fractions whose lcm is not the product; E7-6 not when the second denominator is 1; R2-5 only if the divisor is smaller;
+E11-7 only if the true result is larger than the first fraction). E15 has exactly 2 distractors (both always shown).
+Correct-line texts (L1, R5): common denominator (L1-1), numerators (L1-2), product (L1-3, R5-2), inverse (R5-1),
+computed products (L1-5), simplification (L1-6; «les fraccions» for several), bracket (L1-7), whole as `n/1` (L1-8);
+anything else «Aquesta línia ja és correcta.». L1-9 is unused: the pupil never reduces a sum before a product.
 
 ## How the generator works
 

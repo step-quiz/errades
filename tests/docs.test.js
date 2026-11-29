@@ -19,6 +19,14 @@ for (const r of Object.keys(REGLES_P)) {
     ok(readme.includes('`' + r + '`'), `README.md no parla de ${r}`);
     ok(spec.includes('`' + r + '`'), `docs/SPEC.md no parla de ${r}`);
 }
+// El mateix per a les fraccions (etapa 1, 29/11/2026)
+import { REGLES as REGLES_F } from '../js/fraccions/generador.js';
+const tipusF = Object.keys(JSON.parse(llegeix('data/errors-fraccions.json'))).filter(k => !k.startsWith('_'));
+ok(JSON.stringify(tipusF.sort()) === JSON.stringify(Object.keys(REGLES_F).sort()), 'data/errors-fraccions.json i REGLES de fraccions no tenen els mateixos tipus');
+for (const r of Object.keys(REGLES_F)) {
+    ok(readme.includes('`' + r + '`'), `README.md no parla de ${r}`);
+    ok(spec.includes('`' + r + '`'), `docs/SPEC.md no parla de ${r}`);
+}
 // Fitxers comuns: porten l'avís i no s'han tocat aquí
 for (const f of ['js/comu/punts.js', 'js/comu/seguent.js', 'css/seguent.css']) ok(/FITXER COMÚ/.test(llegeix(f)), `${f} no porta l'avís de FITXER COMÚ`);
 // El bloc de regles comunes de CLAUDE.md
