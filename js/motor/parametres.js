@@ -3,7 +3,7 @@
  * PROJECTE: Localitza l'errada (step-quiz/errades)
  * FITXER: js/motor/parametres.js
  * ROL: Els paràmetres de l'adreça, iguals per a totes les activitats
- *      (equacions.html, prioritat.html) i per a l'índex que fa els enllaços.
+ *      (equacions.html, prioritat.html, fraccions.html) i per a l'índex que fa els enllaços.
  * ARQUITECTURA:
  * - llegeixParametres(cerca) és pur: nivell (1–5, per defecte 1), noerrors (0/1),
  *   escriu (0/1), encercla (0/1; sense el paràmetre, -1 = automàtic),

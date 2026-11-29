@@ -173,6 +173,14 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
         margin-bottom: 8px;
     }
 }
+/* Operacions amb fraccions (A10, el David 29/11/2026): cada línia fa dos quadrets d'alçada (2 × 26 px) perquè les
+   fraccions apilades hi càpiguen; la resta, com la prioritat (la llibreta porta també la classe .prioritat) */
+.llibreta.fraccions .ln {
+    min-height: 66px;
+}
+.llibreta.fraccions .fr {
+    font-size: 0.86em;
+}
 /* Prioritat d'operacions (D3): les línies són «= expressió» i el membre esquerre és buit; les columnes fan l'ample
    just (el de la línia més llarga, --ma i --mb) i el bloc va centrat: el «=» continua alineat */
 .llibreta.prioritat .ex {

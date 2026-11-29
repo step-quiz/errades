@@ -32,7 +32,7 @@ for (const f of ['js/comu/punts.js', 'js/comu/seguent.js', 'css/seguent.css']) o
 // El bloc de regles comunes de CLAUDE.md
 ok(/<!-- regles-comunes:inici -->[\s\S]*<!-- regles-comunes:fi -->/.test(llegeix('CLAUDE.md')), 'CLAUDE.md no té el bloc de regles comunes');
 // Cap petició a tercers a les pàgines (els enllaços <a href="https://…"> no són peticions)
-for (const f of ['index.html', 'equacions.html', 'prioritat.html', 'banc-errors.html', 'css/tokens.css']) ok(!/(?<!href=")https?:\/\/(?!errades\.step-quiz)/.test(llegeix(f).replace(/<!--[\s\S]*?-->/g, '')), `${f} fa peticions a un altre domini`);
+for (const f of ['index.html', 'equacions.html', 'prioritat.html', 'fraccions.html', 'banc-errors.html', 'css/tokens.css']) ok(!/(?<!href=")https?:\/\/(?!errades\.step-quiz)/.test(llegeix(f).replace(/<!--[\s\S]*?-->/g, '')), `${f} fa peticions a un altre domini`);
 // Els textos dels botons que diuen els documents són els de la llibreta (auditoria C5)
 const llibreta = llegeix('js/motor/llibreta.js');
 for (const b of ['No hi ha cap errada', 'No hi ha cap més errada', 'Per què?', 'Corregeix-la']) {
@@ -46,7 +46,7 @@ const capc = llegeix('_headers');
 ok(/\/\*\n[^/]*Content-Security-Policy: default-src 'self';/.test(capc), "_headers: Content-Security-Policy amb default-src 'self' per a totes les pàgines");
 ok(/Referrer-Policy: no-referrer/.test(capc) && /X-Content-Type-Options: nosniff/.test(capc) && /Permissions-Policy: camera=\(\), microphone=\(\), geolocation=\(\)/.test(capc), '_headers: Referrer-Policy, nosniff i Permissions-Policy');
 for (const f of fs.readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js'))) ok(!/style="/.test(llegeix('js/' + f)), `js/${f} escriu un atribut style (la CSP el bloquejaria)`);
-for (const f of ['index.html', 'equacions.html', 'prioritat.html']) ok(!/<script>|<style>|style="|\son[a-z]+="/.test(llegeix(f)), `${f}: cap script, estil ni gestor en línia (CSP)`);
+for (const f of ['index.html', 'equacions.html', 'prioritat.html', 'fraccions.html']) ok(!/<script>|<style>|style="|\son[a-z]+="/.test(llegeix(f)), `${f}: cap script, estil ni gestor en línia (CSP)`);
 // C6: la còpia del workflow de proves passa també la prova del navegador
 ok(/tests\/navegador\/prova\.mjs/.test(llegeix('docs/workflows/tests.yml')), 'docs/workflows/tests.yml no passa la prova del navegador');
 informe('docs');

@@ -13,8 +13,9 @@ igual(enllac(B, { encercla: '0' }), B + '?encercla=0', 'tocar sempre');
 igual(enllac(B, { llavor: ' 1234 ' }), B + '?llavor=1234', 'llavor: tothom els mateixos exemples');
 igual(enllac(B, { llavor: 'abc' }), B, 'llavor que no és un número: no surt');
 igual(pagina('prioritat'), 'prioritat.html', 'la prioritat d\'operacions va a prioritat.html');
+igual(pagina('fraccions'), 'fraccions.html', 'les operacions amb fraccions van a fraccions.html');
 igual(pagina('res'), 'equacions.html', 'una activitat desconeguda va a les equacions');
-ok([1, 2, 3, 4, 5].every(n => NIVELLS.equacions[n] && NIVELLS.prioritat[n]), 'descripció de cada nivell de les dues activitats');
+ok([1, 2, 3, 4, 5].every(n => NIVELLS.equacions[n] && NIVELLS.prioritat[n] && NIVELLS.fraccions[n]), 'descripció de cada nivell de les tres activitats');
 // El que escriu l'índex és el que llegeix l'activitat
 igual(enllac(B, { membre: 'membre' }), B, 'la paraula «membre» per defecte no surt');
 igual(enllac(B, { membre: 'banda' }), B + '?membre=banda', 'la paraula «banda»');

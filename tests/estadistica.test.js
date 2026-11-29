@@ -6,6 +6,8 @@ import * as EQ from '../js/equacions/generador.js';
 import * as PR from '../js/prioritat/generador.js';
 import { exempleSessio as sessioEq } from '../js/equacions/pagina.js';
 import { exempleSessio as sessioPr } from '../js/prioritat/pagina.js';
+import * as FR from '../js/fraccions/generador.js';
+import { exempleSessio as sessioFr } from '../js/fraccions/pagina.js';
 import { DIAGNOSI_CORREGEIX } from '../js/motor/exemple.js';
 import { parametres } from '../js/motor/nivells.js';
 
@@ -13,12 +15,15 @@ const SESSIONS = 40;
 // Màxim que una sola línia concentra de les primeres errades. La prioritat de nivell 1 té enunciats de 4–6 línies, i
 // les errades només hi caben a la línia 1 o la 2: allà el sostre és més alt (abans de P1 era el 87 % a la línia 1). Amb
 // dues errades (nivell 4), la primera ha de deixar lloc a la segona i cau més sovint a la línia 1 (abans: 47 %).
-const MAX_LINIA = { 'prioritat 1': 0.6, 'prioritat 4': 0.55 };
+// Fraccions de nivell 4 (29/11/2026): igual, i a més moltes errades només es poden fer a la primera operació de
+// l'enunciat (ESQUERRA_DRETA, DIVISIO_DENOMINADOR_IGUAL, ENTER_DALT_I_BAIX); el generador ja busca un altre enunciat
+// el 85 % de les vegades que la primera errada cau a la línia 1 (EVITA_LINIA_1; sense: 72 %).
+const MAX_LINIA = { 'prioritat 1': 0.6, 'prioritat 4': 0.55, 'fraccions 4': 0.55 };
 // Amb dues errades, la carta de la primera no sempre es pot complir (sobretot si es compensen): més marge.
 const MAX_REPETITS = nivell => (nivell >= 4 ? 0.3 : 0.1);
 const avis = m => console.log('  avís: ' + m);
 
-for (const [act, sessio, G] of [['equacions', (i, o) => sessioEq(i, { ...o, banc: [] }), EQ], ['prioritat', sessioPr, PR]]) {
+for (const [act, sessio, G] of [['equacions', (i, o) => sessioEq(i, { ...o, banc: [] }), EQ], ['prioritat', sessioPr, PR], ['fraccions', sessioFr, FR]]) {
     for (let nivell = 1; nivell <= 5; nivell++) {
         const pos = {},
             tipus = {};

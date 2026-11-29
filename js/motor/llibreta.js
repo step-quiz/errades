@@ -29,7 +29,7 @@
  *   de la fase d'ara (sense canviar l'alçada), un sol bloc sota la línia amb les
  *   respostes ja contestades a la vista, rètols i la demostració del traç (un cop
  *   per navegador). Els textos nous, a TEXTOS_ETAPA2.
- * - Dues activitats (cfg.activitat): 'equacions' (cada línia «A = B») i 'prioritat'
+ * - Tres activitats (cfg.activitat): 'equacions' (cada línia «A = B»), 'fraccions' (com la prioritat) i 'prioritat'
  *   (l'enunciat sense «=» i cada línia «= expressió»): parts() separa els membres.
  * - Lector de pantalla (auditoria E3, 28/11/2026): cada línia i cada terme porten un nom llegible
  *   (llegible(): «35 partit per x igual a 5») i els missatges s'anuncien des d'una sola regió aria-live
@@ -71,6 +71,8 @@ const TEXTOS = {
         exemple: '+8',
     },
     prioritat: { fet: 'ha calculat aquesta expressió', on: "on s'ha equivocat", ons: "on s'ha equivocat", teclat: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '0'], exemple: '12' },
+    // A9 (el David, 29/11/2026): la fracció s'escriu 13/12
+    fraccions: { fet: 'ha calculat aquesta expressió', on: "on s'ha equivocat", ons: "on s'ha equivocat", teclat: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '/', '0'], exemple: '3/4' },
 };
 /**
  * Els textos fixos de l'auditoria del 28/11/2026, etapa 2 (aprovats pel David, artifact «Auditoria UI/UX»,
@@ -173,7 +175,9 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         if (t && t !== anunciat) anunci.textContent = t;
         anunciat = t;
     }
-    contenidor.classList.toggle('prioritat', cfg.activitat === 'prioritat');
+    // les fraccions fan servir la disposició de la prioritat (línies «= expressió», centrades; A10), i les línies són més altes
+    contenidor.classList.toggle('prioritat', cfg.activitat === 'prioritat' || cfg.activitat === 'fraccions');
+    contenidor.classList.toggle('fraccions', cfg.activitat === 'fraccions');
 
     /**
      * Totes les línies (i les correccions) amb el mateix ample de membre esquerre i de membre dret:

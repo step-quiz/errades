@@ -16,11 +16,12 @@ The real student must:
 2. **explain** it («Per què és una errada?», 3 sentences about that very line: one true and two false ones chosen at random from the error's distractors, `DISTRACTORS_PERQUE`);
 3. **fix** it («Com hauria de quedar la línia?», 3 options).
 
-Status: stages 1, 2 and 5 (lasso) and the order-of-operations part of stage 7 done (see
-[`docs/STATE.md`](docs/STATE.md)). Two activities with the same engine and the same levels 1–5 (one or two
+Status: stages 1, 2 and 5 (lasso), the order-of-operations part of stage 7 and stages 1–2 of the fractions chapter
+done (see [`docs/STATE.md`](docs/STATE.md)). Three activities with the same engine and the same levels 1–5 (one or two
 errors, announced or not, compensating pairs, error-free examples with `noerrors=1`, a term phase at every level):
 **first-degree equations** (`equacions.html`, plus a curated bank `data/banc.json`) and **order of operations**
-(`prioritat.html`, generated only). The index (`index.html`) chooses the activity and every URL parameter.
+(`prioritat.html`, generated only) and **operations with fractions** (`fraccions.html`, generated only; code `LF`
+not yet known to `operacions`). The index (`index.html`) chooses the activity and every URL parameter.
 
 ## Files
 
@@ -31,6 +32,7 @@ errors, announced or not, compensating pairs, error-free examples with `noerrors
 | `js/motor/parametres.js` | URL parameters shared by both activities (`llegeixParametres`, `encerclaDe`, `llavorNova`; re-exports `esTactil`). |
 | `js/motor/activitat.js` | What every activity page does (audit 2, C1): `engega({ activitat, taxonomia, dades, exemple })` reads the URL, loads the JSON files (all awaited; a missing one is `null`, the page still runs), restores the saved session, writes the header (`capcalera`) and starts the session; `llavorExercici(base, i)` = base + i·7919; `exempleGenerat(generador, nivell, noerrors, llavor)` (falls back to non-compensating errors). Each page is then only «what is example i». |
 | `js/motor/util.js` | Small shared helpers (C4): `esc`, `menys`, `llista` («a, b i c»), `esTactil` (`any-pointer: coarse`: lasso and on-page keypad) and `puntPrincipalTactil` (`pointer: coarse`: only to avoid focusing the typing field, which would open the system keyboard). |
+| `fraccions.html`, `js/fraccions/pagina.js` | The operations-with-fractions activity (no bank, A12), same shape as `prioritat.html`. The notebook gets the classes `.prioritat` (centred «= expression» lines) and `.fraccions` (taller lines, A10). |
 | `prioritat.html`, `js/prioritat/pagina.js` | The order-of-operations activity (no bank): only `exempleSessio()` (pure, tested) and the `engega` call. Levels: `js/motor/nivells.js` (`forma` 1 = level 1, 2 = levels 2–5). |
 | `js/prioritat/generador.js` | **Pure, seeded generator** of order-of-operations examples (expression lists, the pupil's procedure, mal-rules, all texts including the «Per què?» sentences in `PERQUE`, `valida()`). |
 | `data/errors-prioritat.json` | Order-of-operations taxonomy. Keys = its `REGLES`. |
@@ -64,7 +66,7 @@ errors, announced or not, compensating pairs, error-free examples with `noerrors
 | `_headers` | Cloudflare Pages headers: cache, and (C7) `Content-Security-Policy: default-src 'self'` (no inline scripts, styles or `style="…"` attributes: positions are set with CSSOM), `Referrer-Policy: no-referrer`, `nosniff`, `Permissions-Policy` closing camera, microphone and location. `banc-errors.html` (inline script, style and fonts) has its own CSP; `eines/` has none. `tests/docs.test.js` checks it. |
 | `package.json` | Only `"type": "module"` so that Node reads `js/` as ES modules in the tests. No dependencies. |
 
-## URL parameters (`equacions.html` and `prioritat.html`)
+## URL parameters (`equacions.html`, `prioritat.html` and `fraccions.html`)
 
 | Parameter | Values | Default | Meaning |
 |---|---|---|---|
@@ -244,9 +246,10 @@ No verification code yet (stage 3).
 
 ## Operations with fractions (`js/fraccions/generador.js`)
 
-Chapter 3, **stage 1 of 3 done** (29/11/2026: generator, taxonomy, tests, review sample). Stage 2 (page
-`fraccions.html`, index entry, `NIVELLS.fraccions`, `TEXTOS` and keypad in `llibreta.js`, browser test) and stage 3
-(code `LF` in `operacions`) are not built. Every decision below is David's, from the review artifact «Fraccions ·
+Chapter 3, **stages 1 and 2 of 3 done** (29/11/2026): generator, taxonomy, tests, review sample; the page
+`fraccions.html` (index option «Operacions amb fraccions», `NIVELLS.fraccions` with level 2 «Una errada. Operació amb
+parèntesis», `CODIS.fraccions = 'LF'`, `TEXTOS.fraccions` with a 13-key keypad including «/» and the example «3/4»,
+A9–A11) and its browser test. Stage 3 (code `LF` in `operacions`, a separate ZIP) is not built. Every decision below is David's, from the review artifact «Fraccions ·
 proposta · Localitza l'errada» (slug `9643cb56-7bdc-4867-a9f1-79201ba2a0a8`; points A1–A13, E1–E17, L1, R1–R5).
 
 Expression `E = [{ o, x }]`, `x` one of: a fraction as written `{ k: 'f', n, d, am? }` (`am`: deliberately not
@@ -287,7 +290,13 @@ Rejected by David (not in the code): E4 numerator times the other denominator, E
 simplifying only the numerator (his remark: pupils write `15/30 = 7,5/15`, which N1 cannot call an error), E14 a whole
 written `n/n`, E16 the minus sign before a bracket. `TIPUS_PER_FORMA`: the nine types without whole numbers at both
 forms, plus `ENTER_DALT_I_BAIX` and `ENTER_AL_NUMERADOR` at form 2; `candidates()` never injects a type outside the
-form (a whole can appear in a level-1 result, but level 1 stays free of whole-number errors).
+form (a whole can appear in a level-1 result, but level 1 stays free of whole-number errors). P1 (first error not
+always on the same line): many types can only happen at the statement's first operation, so `generaExemple` looks for
+another statement 85 % of the times the first error falls on line 1 (`EVITA_LINIA_1`; not for the rare
+`DIVISIO_DENOMINADOR_IGUAL`); level 4 keeps a 55 % ceiling in `tests/estadistica.test.js`, like the order of
+operations. Compensating pairs are almost always `DIVISIO_SENSE_INVERSA` + `PRODUCTE_EN_CREU` (not inverting, then
+multiplying crosswise, gives the right value): when the session's deck card has no pair after 600 statements, the
+example gets two errors that do not compensate (P2).
 
 «Per què?» sentences (`PERQUE`): exactly the ones David ticked or rewrote, each marked in the code with its artifact id
 (E1-3, R2-5…); his rewrites are verbatim except: «perquè» in E2-4 and «Està malament: havia» in E11-7 (typos he asked

@@ -3,7 +3,7 @@
  * PROJECTE: Localitza l'errada (step-quiz/errades)
  * FITXER: js/index.js
  * ROL: El generador d'enllaços de l'índex (per al professorat): l'activitat
- *      (equacions o prioritat d'operacions) i tots els paràmetres, en un sol
+ *      (equacions, prioritat d'operacions o operacions amb fraccions) i tots els paràmetres, en un sol
  *      panell de desplegables (com l'índex d'operacions).
  * ARQUITECTURA:
  * - enllac(base, valors) i pagina(activitat) són purs (tests/index.test.js).
@@ -24,7 +24,7 @@ import { NIVELLS } from './motor/nivells.js';
 
 export const PER_DEFECTE = { nivell: '1', noerrors: '0', escriu: '0', encercla: 'auto', totaloperations: '6', maxintents: '3', llavor: '', membre: 'membre', nota: '1' };
 const LIMITS = { nivell: [1, 5], noerrors: [0, 1], escriu: [0, 1], encercla: [0, 1], totaloperations: [1, 20], maxintents: [1, 5], llavor: [0, 4294967295], nota: [0, 1] };
-export const PAGINES = { equacions: 'equacions.html', prioritat: 'prioritat.html' };
+export const PAGINES = { equacions: 'equacions.html', prioritat: 'prioritat.html', fraccions: 'fraccions.html' };
 export const pagina = activitat => PAGINES[activitat] || PAGINES.equacions;
 
 // les etiquetes dels nivells: una sola taula per a l'índex i les pàgines (js/motor/nivells.js, auditoria 2 C2)

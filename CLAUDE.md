@@ -45,7 +45,8 @@ Hard rules (David's, all approved in the review artifact «Localitza l'errada»)
 - **The one definition (N1):** an error is a line that cannot be deduced from the line above *as written*
   (equations: different solution set; order of operations: different value). Lines that follow correctly from a
   wrong line are not errors.
-- **Two activities, one engine:** `equacions.html` (`js/equacions/`) and `prioritat.html` (`js/prioritat/`) share
+- **Three activities, one engine:** `equacions.html` (`js/equacions/`), `prioritat.html` (`js/prioritat/`) and
+  `fraccions.html` (`js/fraccions/`, 29/11/2026) share
   `js/motor/*` (state machine, notebook, lasso, session, URL parameters, levels, randomness, «Per què?» options). A new activity = a generator with the same example
   format + a page + `cfg.activitat` texts in `llibreta.js` + an entry in the index (`js/index.js`).
 - **Realistic, documented errors only:** David rejects mal-rules no pupil would make (e.g. `−3 + 15 → 10`) and

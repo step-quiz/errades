@@ -13,7 +13,7 @@
  *   que vénen després, si es pot (tipusSessio, js/motor/exemple.js; auditoria 2 P2). Si no se'n pot
  *   fer cap amb errades compensades (molt improbable), sense compensar. Pur. nomesTipus (el repàs, W2):
  *   la baralla només té aquests tipus.
- * - CODIS: el codi d'exercici del codi per al professor (W1; LE i LP, el David 28/11/2026; també a
+ * - CODIS: el codi d'exercici del codi per al professor (W1; LE i LP, el David 28/11/2026; LF, A11 del 29/11/2026; també a
  *   operacions/js/exercise-codes.js, perquè l'analitzador els llegeixi). El camp D és el nivell.
  * - El repàs (W2): exemple(i, { base, par, dades, repas }) amb repas = els tipus que han costat.
  * - engega({ activitat, taxonomia, dades, exemple }): taxonomia és el JSON dels tipus d'errada
@@ -32,7 +32,7 @@ import { parametres, capcalera } from './nivells.js';
 import { tipusSessio } from './exemple.js';
 
 export const llavorExercici = (base, i) => (base + i * 7919) >>> 0;
-export const CODIS = { equacions: 'LE', prioritat: 'LP' };
+export const CODIS = { equacions: 'LE', prioritat: 'LP', fraccions: 'LF' };
 
 export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA }, nivell, noerrors, base, i, nomesTipus = null) {
     const llavor = llavorExercici(base, i);

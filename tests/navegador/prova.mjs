@@ -6,6 +6,7 @@
 //
 // Serveix la carpeta amb un servidor propi i, a 1366×768 (ratolí) i a 360×740 (tàctil):
 //   · l'índex genera l'enllaç;
+//   · a prioritat.html i fraccions.html, un exemple sencer;
 //   · a equacions.html, un exemple sencer tocant línies (una de bona i després la dolenta),
 //     «Per què?», «Corregeix-la» i «Següent»; un altre amb el teclat;
 //   · la pantalla final amb la nota;
@@ -494,6 +495,45 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
             ok(Math.abs((bloc.a + bloc.b) / 2 - bloc.mig) < 40, `D3: prioritat, el bloc centrat (${Math.round((bloc.a + bloc.b) / 2)} / ${Math.round(bloc.mig)})`);
         }
         if (process.env.CAPTURES) await pg.screenshot({ path: path.join(process.env.CAPTURES, `prioritat-${mida.width}.png`), fullPage: true });
+    }
+
+    // Operacions amb fraccions (etapa 2, 29/11/2026): un exemple sencer tocant, fraccions apilades, el «=» alineat, i
+    // «Corregeix-la» escrivint la fracció amb el teclat (A9: «/»)
+    {
+        const PF = await import('../../js/fraccions/pagina.js');
+        const { escrivible } = await import('../../js/motor/escriure.js');
+        let ll = 1;
+        const bo = l => {
+            const ex = PF.exempleSessio(0, { base: l, nivell: 2, noerrors: false });
+            const j = Number(Object.keys(ex.errades)[0]);
+            return j >= 2 && escrivible(ex.errades[j], ex.linies[j]) && /\{\d+\|\d+\}/.test(ex.errades[j].fitxesBona[ex.errades[j].terme]);
+        };
+        while (!bo(ll)) ll++;
+        const exF = PF.exempleSessio(0, { base: ll, nivell: 2, noerrors: false });
+        const eF = Number(Object.keys(exF.errades)[0]);
+        await pg.goto(BASE + `fraccions.html?nivell=2&encercla=0&escriu=1&totaloperations=1&llavor=${ll}`);
+        await pg.waitForSelector('#llibreta .ln');
+        ok((await pg.textContent('#nivell')) === 'Nivell 2 · una errada, amb parèntesis', 'fraccions: capçalera (A10)');
+        ok(/ha calculat aquesta expressió/.test(await pg.textContent('#llibreta .cap-ex')), 'fraccions: la consigna parla d\'una expressió');
+        ok((await pg.locator('#llibreta .ln .fr').count()) > 3, 'fraccions: les fraccions es veuen apilades');
+        await clica('#llibreta [data-l="1"]');
+        await clica('#llibreta [data-a=comprova]');
+        ok(/^(Aquesta línia (ja )?és correcta|En aquesta línia tots els càlculs són correctes)/.test(await pg.textContent('#llibreta .msg')), 'fraccions: una línia bona té el seu text (L1)');
+        await clica(`#llibreta [data-l="${eF}"]`);
+        await clica('#llibreta [data-a=comprova]');
+        ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')), 'fraccions: encert');
+        await tocaTerme(exF, eF);
+        await clica('#llibreta [data-pq="0"]');
+        ok(await pg.isVisible('#escrit') && (await pg.locator('#llibreta .tk').count()) === 13 && (await pg.locator('#llibreta [data-k="/"]').count()) === 1, 'fraccions: teclat amb «/» (A9)');
+        const fb = exF.errades[eF].fitxesBona[exF.errades[eF].terme];
+        for (const k of fb.replace(/\{(\d+)\|(\d+)\}/, '$1/$2').replace(/[^\d/]/g, '').split('')) await clica(`#llibreta [data-k="${k}"]`);
+        await clica('#llibreta [data-escriu] button[type=submit]');
+        ok(/Molt bé\./.test(await pg.textContent('#llibreta .msg')), `fraccions: la fracció «${fb}» escrita amb el teclat és correcta`);
+        ok(await pg.isVisible('.franja-final'), 'fraccions: franja en acabar');
+        const xsF = await pg.evaluate(() => [...document.querySelectorAll('#llibreta .fila .ex > .t')].filter(e => e.textContent.trim() === '=').map(e => Math.round(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2)));
+        ok(xsF.length >= 3 && xsF.every(x => Math.abs(x - xsF[0]) <= 1), `fraccions: tots els «=» a la mateixa vertical (${xsF})`);
+        ok(await lateral(), 'fraccions: desplaçament lateral');
+        if (process.env.CAPTURES) await pg.screenshot({ path: path.join(process.env.CAPTURES, `fraccions-${mida.width}.png`), fullPage: true });
     }
 
     // C2 i P12: la capçalera, de la taula única; amb noerrors no es diu quantes errades hi ha

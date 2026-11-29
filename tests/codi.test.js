@@ -20,6 +20,7 @@ for (const codi of VECTORS) {
 const codi = CV.construeixCodiV2({ salt: 'abc', ara: new Date(2026, 10, 28, 9, 5), exCode: CODIS.equacions, dif: '3', sessions: '1', questions: '06', notaInt: 75, results: '123412'.padEnd(30, '0') });
 ok(/^[A-Z]abc-2811-0905-LE-3-1-06-075-1234120{24}$/.test(codi), 'codi v2 amb LE: ' + codi);
 ok(CODIS.equacions === 'LE' && CODIS.prioritat === 'LP', 'LE i LP (el David)');
+ok(CODIS.fraccions === 'LF', 'LF (A11, el David 29/11/2026)');
 ok([10, 9, 7, 6, 1, 0].map(xifraResultat).join('') === '122334', '10 → 1, 7–9 → 2, 1–6 → 3, 0 → 4');
 ok(EXERCICIS_REPAS === 4, 'el repàs té 4 exercicis');
 

@@ -285,6 +285,11 @@ const nomesSumes = L => L.slice(1).every(i => i.o === '+');
  * hi ha a la primera versió (A2; el David, 29/11/2026): treure-la d'aquí quan hi hagi negatius.
  */
 export const DESACTIVADES = ['RESTA_NEGATIVA'];
+/**
+ * P1 (auditoria 2): la probabilitat de buscar un altre enunciat quan la primera errada cau a la línia 1. No val per a
+ * DIVISIO_DENOMINADOR_IGUAL, que és rara (cal el mateix denominador i numeradors divisibles) i gairebé sempre és a la línia 1.
+ */
+export const EVITA_LINIA_1 = 0.85;
 /** Quantes vegades l'alumne fictici escriu un enter com a {n|1} abans d'operar-lo (A7). */
 export const PROPORCIO_ENTER = 0.5;
 /** Els tipus que poden sortir amb cada forma d'enunciat (la baralla de la sessió). Els enters, només a la forma 2. */
@@ -744,7 +749,10 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
         let ok = true;
         const passa = c => !filtre || filtre(c);
         const vol = k => c => !tipus || k > 0 || intent >= 750 || c.id === tipus;
-        if (compensades && errades === 2) {
+        // Les parelles que es compensen gairebé sempre són DIVISIO_SENSE_INVERSA + PRODUCTE_EN_CREU: si la carta de la
+        // baralla no en té cap després de 600 enunciats, l'exemple té dues errades que no es compensen (P2)
+        const comp = compensades && errades === 2 && !(tipus && intent >= 600);
+        if (comp) {
             const parells = [];
             for (const c1 of candidates(r, linies, 1, opc, forma).filter(passa).filter(vol(0))) {
                 const l1 = injecta(linies, c1);
@@ -754,7 +762,12 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
                 }
             }
             if (!parells.length) continue;
-            const [c1, c2, l2] = tria(r, parells);
+            // la carta de la baralla (o la primera preferida que hi sigui), com triaPerTipus: si no, un parell de
+            // DIVISIO_SENSE_INVERSA + PRODUCTE_EN_CREU (que es compensen sovint) ompliria les sessions (P2)
+            const ids = [...new Set(parells.map(p => p[0].id))];
+            const id = [tipus, ...prefereix].find(t => ids.includes(t)) || tria(r, ids);
+            const [c1, c2, l2] = tria(r, parells.filter(p => p[0].id === id));
+            if (c1.j === 1 && intent < 900 && r() < EVITA_LINIA_1) continue;
             marques.push(c1, c2);
             linies = l2;
         } else {
@@ -767,13 +780,19 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
                     break;
                 }
                 const c = triaPerTipus(r, cs, prefereix);
+                // P1: moltes errades només es poden fer a la primera línia (la primera operació de l'enunciat); sovint
+                // es busca un altre enunciat perquè la primera errada no caigui gairebé sempre a la línia 1
+                if (k === 0 && c.j === 1 && intent < 900 && c.id !== 'DIVISIO_DENOMINADOR_IGUAL' && r() < EVITA_LINIA_1) {
+                    ok = false;
+                    break;
+                }
                 marques.push(c);
                 linies = injecta(linies, c);
             }
         }
         if (!ok || linies.length < mn || linies.length > mx) continue;
-        if (!compensades && errades === 2 && igualQ(valor(linies[linies.length - 1]), valor(e0))) continue;
-        const ex = construeix(r, llavor, nivell, e0, linies, marques, compensades, opc);
+        if (!comp && errades === 2 && igualQ(valor(linies[linies.length - 1]), valor(e0))) continue;
+        const ex = construeix(r, llavor, nivell, e0, linies, marques, comp, opc);
         if (valida(ex).length === 0) return ex;
     }
     throw new Error(`No s'ha pogut generar cap exemple de fraccions (llavor ${llavor}, nivell ${nivell})`);

@@ -15,7 +15,7 @@ Authority: the code, then this file and `README.md` (how it works, file table, r
 | 4 Projector mode | pending |
 | 5 Lasso (R3) | done |
 | 6 «Caça l'errada del solucionari» in `step-quiz/sol` | pending |
-| 7 Other topics: order of operations | done (`prioritat.html`); fractions: stage 1 of 3 done 29/11/2026 (generator, taxonomy, tests, review sample; no page yet) |
+| 7 Other topics: order of operations | done (`prioritat.html`); fractions: stages 1–2 of 3 done 29/11/2026 (`fraccions.html`; `LF` not yet in operacions) |
 
 ## The two activities
 
@@ -122,7 +122,7 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    Allow single-power statements for `POTENCIA_PER_EXPONENT`? Order-of-operations sentences in an editor?
 6. Research proposals left for later (David): A8 factor subtracted, A9 divide before transposing, C2 more
    arithmetic errors at levels 4–5.
-7. Stages 4 and 6; fractions stages 2 and 3 (section «Fractions»).
+7. Stages 4 and 6; fractions stage 3 (section «Fractions»).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
    (David). Next, each delivered and tested before the following one:
@@ -149,9 +149,12 @@ rounds 1 and 2 closed 29/11/2026). README «Operations with fractions» and SPEC
 in the repository: `js/fraccions/generador.js`, `data/errors-fraccions.json`, `tests/fraccions.test.js`,
 `eines/fraccions-mostra.mjs`. The 30-example sample is the review artifact «Fraccions · mostra d'exemples ·
 Localitza l'errada» (slug `e372af5f-66a5-4a6e-b991-5e374f961d1b`; db `respostes/<M01–M30>` = `{decisio, comentari}`,
-`general/general`, `rep` = Claude; regenerate with `node eines/fraccions-mostra.mjs out.html` and republish). Open:
-David reviews the sample; the true «Per què?» sentence is the longest in ≈85 % of fraction examples (audit P3 asks
-< 45 %): his sentences, so he decides. Then stage 2 (page) and stage 3 (`LF` in operacions).
+`general/general`, `rep` = Claude; regenerate with `node eines/fraccions-mostra.mjs out.html` and republish). Stage 2 (the
+page `fraccions.html`, index, levels, code `LF`, keypad, browser test) is done too (29/11/2026, at David's request
+before the sample review). Open: David reviews the sample; the true «Per què?» sentence is the longest in ≈85 % of
+fraction examples (audit P3 asks < 45 %): his sentences, so he decides; the level-2 label says «amb parèntesis» but
+half the level-2 statements have a whole number and no bracket (A10 as approved; asked 29/11/2026). Stage 3: `LF` in
+`operacions/js/exercise-codes.js` (separate ZIP).
 
 ## Known limits
 

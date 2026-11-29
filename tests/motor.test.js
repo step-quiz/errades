@@ -12,14 +12,15 @@ ok(menys(-3) === '−3' && menys(4) === '4' && menys(0) === '0', 'menys');
 ok(llista(['a', 'b', 'c']) === 'a, b i c' && llista(['a']) === 'a' && llista([], 'res') === 'res', 'llista «a, b i c»');
 
 // C2 i P12: una sola taula; la capçalera
-for (const act of ['equacions', 'prioritat']) for (let n = 1; n <= 5; n++) ok(NIVELLS[act][n] && NIVELLS[act][n].index && NIVELLS[act][n].errades, `etiquetes ${act} ${n}`);
+for (const act of ['equacions', 'prioritat', 'fraccions']) for (let n = 1; n <= 5; n++) ok(NIVELLS[act][n] && NIVELLS[act][n].index && NIVELLS[act][n].errades, `etiquetes ${act} ${n}`);
 ok(!JSON.stringify(NIVELLS).includes('advertir'), "cap etiqueta diu «sense advertir-ho» (el David: «sense dir-ho»)");
 ok(capcalera('equacions', 1, false) === 'Nivell 1 · una errada, sense parèntesis', 'capçalera nivell 1');
 ok(capcalera('equacions', 4, false) === 'Nivell 4 · dues errades', 'capçalera nivell 4');
 ok(capcalera('equacions', 1, true) === 'Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada', 'P12: amb noerrors no es diu quantes errades hi ha');
 ok(capcalera('equacions', 4, true) === 'Nivell 4 · pot ser que no hi hagi cap errada', 'P12: nivell 4 amb noerrors');
 ok(capcalera('prioritat', 2, false) === 'Nivell 2 · una errada, amb parèntesis o potències', 'capçalera prioritat 2');
-for (const act of ['equacions', 'prioritat']) for (let n = 1; n <= 5; n++) ok(!/errades?,|una errada ·|dues errades ·/.test(capcalera(act, n, true)), `P12: ${act} ${n} amb noerrors no compta errades`);
+ok(capcalera('fraccions', 2, false) === 'Nivell 2 · una errada, amb parèntesis', 'capçalera fraccions 2 (A10)');
+for (const act of ['equacions', 'prioritat', 'fraccions']) for (let n = 1; n <= 5; n++) ok(!/errades?,|una errada ·|dues errades ·/.test(capcalera(act, n, true)), `P12: ${act} ${n} amb noerrors no compta errades`);
 
 // C3: la bastida comuna
 const t = termesEquivocats(['=', '2', '+', '5'], ['=', '2', '+', '3']);

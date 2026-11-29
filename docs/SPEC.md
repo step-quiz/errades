@@ -269,8 +269,8 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
 4. Projector mode.
 5. **DONE 2026-11-25 (before 3 and 4, David's order).** Lasso (R3): `js/motor/llac.js`, `encercla` parameter.
 6. «Caça l'errada del solucionari» inside `step-quiz/sol`.
-7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions (§5.5): stage 1 of 3 done
-   2026-11-29 (generator, taxonomy, tests, review sample); page and `LF` code to do.
+7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions (§5.5): stages 1 and 2 of 3 done
+   2026-11-29 (generator, taxonomy, tests, review sample; `fraccions.html`); the `LF` code in `operacions` to do.
 
 ## 10. Tests (minimum)
 
