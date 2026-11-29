@@ -55,8 +55,8 @@ export const NIVELLS = {
     // la forma 2 de les equacions no porta parèntesis (auditoria B2, 28/11/2026)
     equacions: { ...COMUNS, 2: { index: 'Una errada. Equacions més llargues', errades: 'una errada', detall: 'equacions més llargues' } },
     prioritat: { ...COMUNS, 2: { index: 'Una errada. Operació amb parèntesis o potències', errades: 'una errada', detall: 'amb parèntesis o potències' } },
-    // fraccions: A10 (el David, 29/11/2026); el nivell 1 també és «sense parèntesis»
-    fraccions: { ...COMUNS, 2: { index: 'Una errada. Operació amb parèntesis', errades: 'una errada', detall: 'amb parèntesis' } },
+    // fraccions: A10, i «o nombres enters» (el David, 29/11/2026: la meitat dels enunciats de la forma 2 porten un enter)
+    fraccions: { ...COMUNS, 2: { index: 'Una errada. Operació amb parèntesis o nombres enters', errades: 'una errada', detall: 'amb parèntesis o nombres enters' } },
 };
 
 /** El text de la capçalera de la pàgina d'una activitat. */

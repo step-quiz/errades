@@ -19,7 +19,7 @@ ok(capcalera('equacions', 4, false) === 'Nivell 4 · dues errades', 'capçalera 
 ok(capcalera('equacions', 1, true) === 'Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada', 'P12: amb noerrors no es diu quantes errades hi ha');
 ok(capcalera('equacions', 4, true) === 'Nivell 4 · pot ser que no hi hagi cap errada', 'P12: nivell 4 amb noerrors');
 ok(capcalera('prioritat', 2, false) === 'Nivell 2 · una errada, amb parèntesis o potències', 'capçalera prioritat 2');
-ok(capcalera('fraccions', 2, false) === 'Nivell 2 · una errada, amb parèntesis', 'capçalera fraccions 2 (A10)');
+ok(capcalera('fraccions', 2, false) === 'Nivell 2 · una errada, amb parèntesis o nombres enters', 'capçalera fraccions 2 (A10, el David 29/11/2026)');
 for (const act of ['equacions', 'prioritat', 'fraccions']) for (let n = 1; n <= 5; n++) ok(!/errades?,|una errada ·|dues errades ·/.test(capcalera(act, n, true)), `P12: ${act} ${n} amb noerrors no compta errades`);
 
 // C3: la bastida comuna

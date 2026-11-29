@@ -202,7 +202,7 @@ the order of operations; a sum with different denominators takes two lines (lcm,
 written before it is computed (`{2 · 9|3 · 4}`). A5 division = multiply by the inverse, the inverse in a line of its
 own (David teaches it that way). A6 simplify each result in the next line, by the gcd; not simplifying is never an
 error. A7 a whole number is sometimes written `n/1` first. A8 plausibility filter on every type. A9 keypad 0–9, «/»,
-«−», ⌫. A10 «Operacions amb fraccions», level 2 «Una errada. Operació amb parèntesis», centred two-square lines. A11
+«−», ⌫. A10 «Operacions amb fraccions», level 2 «Una errada. Operació amb parèntesis» (later «… o nombres enters», 29/11), centred two-square lines. A11
 code `LF`. A12 no curated bank in the first version. A13 three stages (generator + review sample; page; `LF`).
 
 | id | Wrong step | Example |
@@ -269,8 +269,8 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
 4. Projector mode.
 5. **DONE 2026-11-25 (before 3 and 4, David's order).** Lasso (R3): `js/motor/llac.js`, `encercla` parameter.
 6. «Caça l'errada del solucionari» inside `step-quiz/sol`.
-7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions (§5.5): stages 1 and 2 of 3 done
-   2026-11-29 (generator, taxonomy, tests, review sample; `fraccions.html`); the `LF` code in `operacions` to do.
+7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions (§5.5): stages 1–3 done
+   2026-11-29 (generator, taxonomy, tests, review sample; `fraccions.html`; `LF` in `operacions`, separate ZIP).
 
 ## 10. Tests (minimum)
 

@@ -513,7 +513,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         const eF = Number(Object.keys(exF.errades)[0]);
         await pg.goto(BASE + `fraccions.html?nivell=2&encercla=0&escriu=1&totaloperations=1&llavor=${ll}`);
         await pg.waitForSelector('#llibreta .ln');
-        ok((await pg.textContent('#nivell')) === 'Nivell 2 · una errada, amb parèntesis', 'fraccions: capçalera (A10)');
+        ok((await pg.textContent('#nivell')) === 'Nivell 2 · una errada, amb parèntesis o nombres enters', 'fraccions: capçalera (A10)');
         ok(/ha calculat aquesta expressió/.test(await pg.textContent('#llibreta .cap-ex')), 'fraccions: la consigna parla d\'una expressió');
         ok((await pg.locator('#llibreta .ln .fr').count()) > 3, 'fraccions: les fraccions es veuen apilades');
         await clica('#llibreta [data-l="1"]');

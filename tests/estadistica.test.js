@@ -68,7 +68,7 @@ for (const [act, G, lim] of [['prioritat', PR, 0.55], ['equacions', EQ, 0.35]]) 
 
 // P3 i P4 (avisos): pistes a «Per què?»
 const xifres = t => (String(t).replace(/-/g, '−').match(/−?\d+(\/\d+)?/g) || []);
-for (const [act, G] of [['equacions', EQ], ['prioritat', PR]]) {
+for (const [act, G] of [['equacions', EQ], ['prioritat', PR], ['fraccions', FR]]) {
     let n = 0,
         nomesXifres = 0,
         mesLlarga = 0,

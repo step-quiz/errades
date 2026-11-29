@@ -248,8 +248,8 @@ No verification code yet (stage 3).
 
 Chapter 3, **stages 1 and 2 of 3 done** (29/11/2026): generator, taxonomy, tests, review sample; the page
 `fraccions.html` (index option «Operacions amb fraccions», `NIVELLS.fraccions` with level 2 «Una errada. Operació amb
-parèntesis», `CODIS.fraccions = 'LF'`, `TEXTOS.fraccions` with a 13-key keypad including «/» and the example «3/4»,
-A9–A11) and its browser test. Stage 3 (code `LF` in `operacions`, a separate ZIP) is not built. Every decision below is David's, from the review artifact «Fraccions ·
+parèntesis o nombres enters» (David, 29/11/2026), `CODIS.fraccions = 'LF'`, `TEXTOS.fraccions` with a 13-key keypad including «/» and the example «3/4»,
+A9–A11) and its browser test. Stage 3 (code `LF` in `operacions/js/exercise-codes.js`) was delivered as a separate ZIP for that repository the same day. Every decision below is David's, from the review artifact «Fraccions ·
 proposta · Localitza l'errada» (slug `9643cb56-7bdc-4867-a9f1-79201ba2a0a8`; points A1–A13, E1–E17, L1, R1–R5).
 
 Expression `E = [{ o, x }]`, `x` one of: a fraction as written `{ k: 'f', n, d, am? }` (`am`: deliberately not
