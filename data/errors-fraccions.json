@@ -1,51 +1,59 @@
 {
-  "_que_es": "Tipus d'errada de les operacions amb fraccions: nom i descripció. Les frases de «Per què?» les escriu el generador (PERQUE a js/fraccions/generador.js), triades pel David a l'artifact «Fraccions · proposta» (29/11/2026). Les claus han de coincidir amb REGLES (tests/docs.test.js ho comprova).",
-  "SUMA_NUM_DEN": {
-    "nom": "Suma de numeradors i de denominadors",
-    "descripcio": "Suma els numeradors i els denominadors per separat: 1/4 + 5/6 → 6/10."
-  },
-  "SUMA_DENOMINADORS": {
-    "nom": "Suma també els denominadors",
-    "descripcio": "Amb el mateix denominador, suma també els denominadors: 3/10 + 5/10 → 8/20."
-  },
-  "NUMERADORS_IGUALS": {
-    "nom": "Denominador comú sense canviar els numeradors",
-    "descripcio": "Posa el denominador comú però copia els numeradors: 1/4 + 5/6 → 1/12 + 5/12."
-  },
-  "PRODUCTE_EN_CREU": {
-    "nom": "Multiplicació en creu",
-    "descripcio": "Multiplica dues fraccions en creu: 2/3 · 9/4 → (2 · 4)/(3 · 9)."
-  },
-  "PRODUCTE_DENOMINADOR_IGUAL": {
-    "nom": "Multiplicació amb el denominador comú",
-    "descripcio": "Multiplica dues fraccions amb el mateix denominador i el deixa igual: 3/5 · 2/5 → (3 · 2)/5."
-  },
-  "DIVISIO_SENSE_INVERSA": {
-    "nom": "No gira la segona fracció",
-    "descripcio": "Canvia la divisió per una multiplicació sense girar la segona fracció: 3/4 : 2/5 → 3/4 · 2/5."
-  },
-  "INVERTEIX_PRIMERA": {
-    "nom": "Gira la primera fracció",
-    "descripcio": "Per dividir, gira la primera fracció en lloc de la segona: 3/4 : 2/5 → 4/3 · 2/5."
-  },
-  "DIVISIO_DENOMINADOR_IGUAL": {
-    "nom": "Divisió amb el denominador comú",
-    "descripcio": "Divideix els numeradors i deixa el denominador: 6/7 : 3/7 → 2/7."
-  },
-  "ENTER_DALT_I_BAIX": {
-    "nom": "Enter pel numerador i pel denominador",
-    "descripcio": "Multiplica un nombre enter pel numerador i pel denominador: 3 · 2/5 → (3 · 2)/(3 · 5)."
-  },
-  "ENTER_AL_NUMERADOR": {
-    "nom": "Enter sumat al numerador",
-    "descripcio": "Suma un nombre enter al numerador: 2 + 1/3 → 3/3."
-  },
-  "ESQUERRA_DRETA": {
-    "nom": "D'esquerra a dreta",
-    "descripcio": "Fa una suma o una resta abans d'una multiplicació o una divisió, perquè surt primer: 1/2 + 2/3 · 3/4 → 7/6 · 3/4."
-  },
-  "RESTA_NEGATIVA": {
-    "nom": "Resta amb resultat negatiu",
-    "descripcio": "Quan el numerador que es resta és més gran, escriu el resultat positiu: 4/9 − 7/9 → 3/9. Desactivada fins que hi hagi nombres negatius."
-  }
+ "_que_es": "Tipus d'errada de les operacions amb fraccions: nom i descripció. Les frases de «Per què?» les escriu el generador (PERQUE a js/fraccions/generador.js), triades pel David a l'artifact «Fraccions · proposta» (29/11/2026). Les claus han de coincidir amb REGLES (tests/docs.test.js ho comprova).",
+ "SUMA_NUM_DEN": {
+  "nom": "Suma de numeradors i de denominadors",
+  "descripcio": "Suma els numeradors i els denominadors per separat: 1/4 + 5/6 → 6/10."
+ },
+ "SUMA_DENOMINADORS": {
+  "nom": "Suma també els denominadors",
+  "descripcio": "Amb el mateix denominador, suma també els denominadors: 3/10 + 5/10 → 8/20."
+ },
+ "NUMERADORS_IGUALS": {
+  "nom": "Denominador comú sense canviar els numeradors",
+  "descripcio": "Posa el denominador comú però copia els numeradors: 1/4 + 5/6 → 1/12 + 5/12."
+ },
+ "PRODUCTE_EN_CREU": {
+  "nom": "Multiplicació en creu",
+  "descripcio": "Multiplica dues fraccions en creu: 2/3 · 9/4 → (2 · 4)/(3 · 9)."
+ },
+ "PRODUCTE_DENOMINADOR_IGUAL": {
+  "nom": "Multiplicació amb el denominador comú",
+  "descripcio": "Multiplica dues fraccions amb el mateix denominador i el deixa igual: 3/5 · 2/5 → (3 · 2)/5."
+ },
+ "DIVISIO_SENSE_INVERSA": {
+  "nom": "No gira la segona fracció",
+  "descripcio": "Canvia la divisió per una multiplicació sense girar la segona fracció: 3/4 : 2/5 → 3/4 · 2/5."
+ },
+ "INVERTEIX_PRIMERA": {
+  "nom": "Gira la primera fracció",
+  "descripcio": "Per dividir, gira la primera fracció en lloc de la segona: 3/4 : 2/5 → 4/3 · 2/5."
+ },
+ "DIVISIO_DENOMINADOR_IGUAL": {
+  "nom": "Divisió amb el denominador comú",
+  "descripcio": "Divideix els numeradors i deixa el denominador: 6/7 : 3/7 → 2/7."
+ },
+ "ENTER_DALT_I_BAIX": {
+  "nom": "Enter pel numerador i pel denominador",
+  "descripcio": "Multiplica un nombre enter pel numerador i pel denominador: 3 · 2/5 → (3 · 2)/(3 · 5)."
+ },
+ "ENTER_AL_NUMERADOR": {
+  "nom": "Enter sumat al numerador",
+  "descripcio": "Suma un nombre enter al numerador: 2 + 1/3 → 3/3."
+ },
+ "ESQUERRA_DRETA": {
+  "nom": "D'esquerra a dreta",
+  "descripcio": "Fa una suma o una resta abans d'una multiplicació o una divisió, perquè surt primer: 1/2 + 2/3 · 3/4 → 7/6 · 3/4."
+ },
+ "RESTA_NEGATIVA": {
+  "nom": "Resta amb resultat negatiu",
+  "descripcio": "Quan el numerador que es resta és més gran, escriu el resultat positiu: 4/9 − 7/9 → 3/9. Només amb nombres negatius (negatius=1)."
+ },
+ "SIGNE_PRODUCTE": {
+  "nom": "La regla dels signes en un producte",
+  "descripcio": "Escriu el producte amb el signe contrari: (−2/3) · (−3/4) → −{2 · 3|3 · 4}, o 1/2 · (−3/4) → {1 · 3|2 · 4}. Només amb nombres negatius (negatius=1)."
+ },
+ "MENYS_PER_MENYS": {
+  "nom": "Menys per menys",
+  "descripcio": "Treu el parèntesi d'un negatiu que es resta sense canviar-ne el signe: 1/2 − (−1/3) → 1/2 − 1/3. Només amb nombres negatius (negatius=1)."
+ }
 }

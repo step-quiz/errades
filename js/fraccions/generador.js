@@ -57,26 +57,35 @@ const qop = (a, o, b) => {
     return b.n === 0 ? null : Q(a.n * b.d, a.d * b.n);
 };
 export const igualQ = (a, b) => !!a && !!b && a.n === b.n && a.d === b.d;
-const qText = q => (q.d === 1 ? String(q.n) : `{${q.n}|${q.d}}`);
+const qText = q => (q.d === 1 ? ent(q.n) : fr(q.n, q.d));
 
 // ---------- Expressions ----------
 const F = (n, d, am = false) => (am ? { k: 'f', n, d, am: true } : { k: 'f', n, d });
 const En = v => ({ k: 'e', v });
-const M = (n, d) => ({ k: 'm', n, d });
+// un producte per fer: els factors sempre sense signe; s = −1 si el resultat és negatiu (−{2 · 3|3 · 4}; negatius, N3)
+const M = (n, d, s = 1) => (s < 0 ? { k: 'm', n, d, s: -1 } : { k: 'm', n, d });
 const Pa = e => ({ k: 'p', e });
 const it = (o, x) => ({ o, x });
 export const T = { F, En, M, Pa, it };
 const ADD = ['+', '−'],
     MUL = ['·', ':'];
 
-const fr = (n, d) => `{${n}|${d}}`;
+// una fracció negativa porta el signe davant: −{2|3} (N3; el numerador del text, sempre sense signe)
+const fr = (n, d) => (typeof n === 'number' && n < 0 ? `−{${-n}|${d}}` : `{${n}|${d}}`);
+/** Un enter amb el signe menys tipogràfic (−3). */
+const ent = v => (v < 0 ? '−' + -v : String(v));
 function xTxt(x) {
     if (x.k === 'f') return fr(x.n, x.d);
-    if (x.k === 'e') return String(x.v);
-    if (x.k === 'm') return fr(x.n.join(' · '), x.d.join(' · '));
+    if (x.k === 'e') return ent(x.v);
+    if (x.k === 'm') return (x.s < 0 ? '−' : '') + fr(x.n.join(' · '), x.d.join(' · '));
     return `(${text(x.e)})`;
 }
-const fitxa = (item, k) => (k === 0 ? xTxt(item.x) : `${item.o} ${xTxt(item.x)}`);
+/** L'oposat d'un nombre (fracció, enter o producte), conservant si era «am». */
+const oposat = x => (x.k === 'f' ? { ...x, n: -x.n } : x.k === 'e' ? En(-x.v) : x.k === 'm' ? M(x.n, x.d, x.s < 0 ? 1 : -1) : x);
+/** Un nombre negatiu (fracció, enter o producte amb el signe davant). */
+const negatiu = x => (x.k === 'f' && x.n < 0) || (x.k === 'e' && x.v < 0) || (x.k === 'm' && x.s < 0);
+// darrere d'una operació, un negatiu va entre parèntesis: {1|2} − (−{1|3}) (N3)
+const fitxa = (item, k) => (k === 0 ? xTxt(item.x) : negatiu(item.x) ? `${item.o} (${xTxt(item.x)})` : `${item.o} ${xTxt(item.x)}`);
 export const text = E => E.map(fitxa).join(' ');
 /** Les fitxes d'una línia: l'enunciat (i = 0) sense «=»; les altres, començant per «=». */
 export const fitxes = (E, enunciat = false) => (enunciat ? E.map(fitxa) : ['=', ...E.map(fitxa)]);
@@ -86,7 +95,7 @@ const prod = xs => xs.reduce((a, b) => a * b, 1);
 function valX(x) {
     if (x.k === 'f') return Q(x.n, x.d);
     if (x.k === 'e') return Q(x.v, 1);
-    if (x.k === 'm') return Q(prod(x.n), prod(x.d));
+    if (x.k === 'm') return Q((x.s || 1) * prod(x.n), prod(x.d));
     return valor(x.e);
 }
 /** El valor exacte d'una expressió (Q) amb la prioritat de sempre; null si es divideix per 0. */
@@ -112,6 +121,9 @@ export function etapa(E) {
     if (E.some(i => i.x.k === 'p')) return 'par';
     if (E.some(i => i.x.k === 'm')) return 'calc';
     if (E.some(i => simplificable(i.x))) return 'simp';
+    // negatius (N2): un negatiu darrere d'un + o d'un − es treu del parèntesi en una línia pròpia, − (−{1|3}) → + {1|3},
+    // un cop calculat i simplificat, i abans de multiplicar i de dividir
+    if (E.some((i, k) => k > 0 && ADD.includes(i.o) && negatiu(i.x))) return 'sig';
     if (E.length > 1 && E.some(i => MUL.includes(i.o))) return 'md';
     if (E.length > 1) return 'as';
     return null;
@@ -130,8 +142,10 @@ function pasCadena(a, o, b, opc) {
         return { items: [fe(a), fe(b)], fet: { k: 'ent', vs: [a, b].filter(i => i.x.k === 'e').map(i => i.x.v) } };
     }
     if (o === ':') {
-        if (b.x.k === 'f') return { items: [a, it('·', F(b.x.d, b.x.n, true))], fet: { k: 'inv', n: b.x.n, d: b.x.d } };
-        if (b.x.k === 'e') return { items: [a, it('·', F(1, b.x.v, true))], fet: { k: 'inv', n: b.x.v, d: 1 } };
+        // la inversa d'una fracció negativa també és negativa: −{3|4} → −{4|3}
+        const sg = v => (v < 0 ? -1 : 1);
+        if (b.x.k === 'f') return { items: [a, it('·', F(sg(b.x.n) * b.x.d, Math.abs(b.x.n), true))], fet: { k: 'inv', n: b.x.n, d: b.x.d } };
+        if (b.x.k === 'e') return { items: [a, it('·', F(sg(b.x.v), Math.abs(b.x.v), true))], fet: { k: 'inv', n: b.x.v, d: 1 } };
         return null;
     }
     const nd = x => (x.k === 'f' ? [[x.n], [x.d]] : [[x.v], []]);
@@ -139,7 +153,24 @@ function pasCadena(a, o, b, opc) {
         [nb, db] = nd(b.x);
     if (!da.length && !db.length) return null; // dos enters: no es fa servir
     const ds = [...da, ...db];
-    return { items: [it(a.o, M([...na, ...nb], ds))], fet: { k: da.length && db.length ? 'prod' : 'prodE' } };
+    // la regla dels signes (N4): els factors sense signe i el signe del resultat davant; si el producte va darrere d'un
+    // + o d'un −, el signe s'ajunta amb l'operació ({1|5} + {1|2} · (−{3|4}) → {1|5} − {1 · 3|2 · 4})
+    const nums = [...na, ...nb],
+        s = nums.filter(v => v < 0).length % 2 ? -1 : 1;
+    const absN = nums.map(Math.abs);
+    const fet = { k: da.length && db.length ? 'prod' : 'prodE', ...(nums.some(v => v < 0) ? { signe: s } : {}) };
+    if (s < 0 && ADD.includes(a.o)) return { items: [it(a.o === '+' ? '−' : '+', M(absN, ds))], fet };
+    return { items: [it(a.o, M(absN, ds, s))], fet };
+}
+/** El pas correcte d'un producte amb negatius, amb el signe girat (per a SIGNE_PRODUCTE). */
+function producteAmbSigneGirat(a, b) {
+    const p = pasCadena(a, '·', b, {});
+    if (!p || p.items.length !== 1 || p.items[0].x.k !== 'm') return null;
+    const { o, x } = p.items[0];
+    // el signe amb què el producte entra a la línia (de l'operació i del davant); l'alumne l'escriu girat
+    const correcte = (o === '−' ? -1 : 1) * (x.s || 1);
+    if (ADD.includes(a.o)) return it(correcte > 0 ? '−' : '+', M(x.n, x.d));
+    return it(a.o, M(x.n, x.d, correcte > 0 ? -1 : 1));
 }
 /**
  * Un pas d'una llista sense parèntesis. opc: { enter, cadena(L, s) → { items, dades } | undefined } (cadena:
@@ -148,7 +179,16 @@ function pasCadena(a, o, b, opc) {
 function pasLlista(L, opc = {}) {
     const et = etapa(L);
     if (!et) return null;
-    if (et === 'calc') return { L: L.map(i => (i.x.k === 'm' ? it(i.o, F(prod(i.x.n), prod(i.x.d))) : i)), fets: [{ k: 'calc' }], etapa: et };
+    if (et === 'sig') {
+        const fets = [];
+        const out = L.map((i, k) => {
+            if (k === 0 || !ADD.includes(i.o) || !negatiu(i.x)) return i;
+            fets.push({ k: 'sig', o: i.o, t: xTxt(i.x) });
+            return it(i.o === '+' ? '−' : '+', oposat(i.x));
+        });
+        return { L: out, fets, etapa: et };
+    }
+    if (et === 'calc') return { L: L.map(i => (i.x.k === 'm' ? it(i.o, F((i.x.s || 1) * prod(i.x.n), prod(i.x.d))) : i)), fets: [{ k: 'calc' }], etapa: et };
     if (et === 'simp') {
         const fets = [];
         const out = L.map(i => {
@@ -278,13 +318,17 @@ function aCadena(E, r, opc, canvia) {
 const nomOp = o => ({ '·': 'la multiplicació', ':': 'la divisió', '+': 'la suma', '−': 'la resta' })[o];
 const xT = x => (x.k === 'f' ? fr(x.n, x.d) : String(x.v));
 const totesF = L => L.every(i => i.x.k === 'f');
+// les regles d'abans dels negatius només s'apliquen a nombres positius (les seves frases parlen de positius)
+const positiu = x => (x.k === 'f' && x.n > 0) || (x.k === 'e' && x.v > 0);
+const totsPositius = L => L.every(i => positiu(i.x));
 const nomesSumes = L => L.slice(1).every(i => i.o === '+');
 
 /**
- * Regles que el generador no fa servir. RESTA_NEGATIVA (E17) és aprovada però necessita nombres negatius, que no
- * hi ha a la primera versió (A2; el David, 29/11/2026): treure-la d'aquí quan hi hagi negatius.
+ * Regles que només surten amb nombres negatius (paràmetre negatius=1; N1–N4 del David, 30/11/2026). Sense negatius, el
+ * generador no les fa servir (abans de N4, RESTA_NEGATIVA era «desactivada», A2).
  */
-export const DESACTIVADES = ['RESTA_NEGATIVA'];
+export const DESACTIVADES = ['RESTA_NEGATIVA', 'SIGNE_PRODUCTE', 'MENYS_PER_MENYS'];
+const actiu = (id, opc) => !DESACTIVADES.includes(id) || !!opc.negatius;
 /**
  * P1 (auditoria 2): la probabilitat de buscar un altre enunciat quan la primera errada cau a la línia 1. No val per a
  * DIVISIO_DENOMINADOR_IGUAL, que és rara (cal el mateix denominador i numeradors divisibles) i gairebé sempre és a la línia 1.
@@ -295,13 +339,15 @@ export const PROPORCIO_ENTER = 0.5;
 /** Els tipus que poden sortir amb cada forma d'enunciat (la baralla de la sessió). Els enters, només a la forma 2. */
 const COMUNS = ['SUMA_NUM_DEN', 'SUMA_DENOMINADORS', 'NUMERADORS_IGUALS', 'PRODUCTE_EN_CREU', 'PRODUCTE_DENOMINADOR_IGUAL', 'DIVISIO_SENSE_INVERSA', 'INVERTEIX_PRIMERA', 'DIVISIO_DENOMINADOR_IGUAL', 'ESQUERRA_DRETA'];
 export const TIPUS_PER_FORMA = { 1: COMUNS, 2: [...COMUNS, 'ENTER_DALT_I_BAIX', 'ENTER_AL_NUMERADOR'] };
+/** La baralla de tipus d'una sessió: amb negatius (N1), també els tres tipus dels negatius. */
+export const tipusPer = (forma, o = {}) => (o.negatius ? [...TIPUS_PER_FORMA[forma], ...DESACTIVADES] : TIPUS_PER_FORMA[forma]);
 
 export const REGLES = {
     // E1: 1/4 + 5/6 → 6/10 (Siegler i altres, 2011; Llinares i Sánchez, 1988, error 6)
     SUMA_NUM_DEN: {
         fes(E, r, opc = {}) {
             return aLlista(E, r, opc, L => {
-                if (etapa(L) !== 'as' || !totesF(L) || !nomesSumes(L)) return null;
+                if (etapa(L) !== 'as' || !totesF(L) || !nomesSumes(L) || !totsPositius(L)) return null;
                 const ds = L.map(i => i.x.d);
                 if (ds.every(d => d === ds[0])) return null;
                 const ns = L.map(i => i.x.n);
@@ -314,7 +360,7 @@ export const REGLES = {
     SUMA_DENOMINADORS: {
         fes(E, r, opc = {}) {
             return aLlista(E, r, opc, L => {
-                if (etapa(L) !== 'as' || !totesF(L) || !nomesSumes(L)) return null;
+                if (etapa(L) !== 'as' || !totesF(L) || !nomesSumes(L) || !totsPositius(L)) return null;
                 const d = L[0].x.d;
                 if (!L.every(i => i.x.d === d)) return null;
                 const ns = L.map(i => i.x.n);
@@ -327,7 +373,7 @@ export const REGLES = {
     NUMERADORS_IGUALS: {
         fes(E, r, opc = {}) {
             return aLlista(E, r, opc, L => {
-                if (etapa(L) !== 'as' || !totesF(L)) return null;
+                if (etapa(L) !== 'as' || !totesF(L) || !totsPositius(L)) return null;
                 const ds = L.map(i => i.x.d);
                 if (ds.every(d => d === ds[0])) return null;
                 const m = ds.reduce(mcm, 1);
@@ -341,7 +387,7 @@ export const REGLES = {
     PRODUCTE_EN_CREU: {
         fes(E, r, opc = {}) {
             return aCadena(E, r, opc, (a, o, b) => {
-                if (o !== '·' || a.x.k !== 'f' || b.x.k !== 'f') return null;
+                if (o !== '·' || a.x.k !== 'f' || b.x.k !== 'f' || !positiu(a.x) || !positiu(b.x)) return null;
                 const [p, q, s, t] = [a.x.n, a.x.d, b.x.n, b.x.d];
                 return { items: [it(a.o, M([p, t], [q, s]))], dades: { a: p, b: q, c: s, d: t } };
             });
@@ -352,7 +398,7 @@ export const REGLES = {
     PRODUCTE_DENOMINADOR_IGUAL: {
         fes(E, r, opc = {}) {
             return aCadena(E, r, opc, (a, o, b) => {
-                if (o !== '·' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.d !== b.x.d) return null;
+                if (o !== '·' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.d !== b.x.d || !positiu(a.x) || !positiu(b.x)) return null;
                 return { items: [it(a.o, M([a.x.n, b.x.n], [a.x.d]))], dades: { a: a.x.n, c: b.x.n, d: a.x.d } };
             });
         },
@@ -362,7 +408,7 @@ export const REGLES = {
     DIVISIO_SENSE_INVERSA: {
         fes(E, r, opc = {}) {
             return aCadena(E, r, opc, (a, o, b) => {
-                if (o !== ':' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.n * b.x.n === a.x.d * b.x.d) return null;
+                if (o !== ':' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.n * b.x.n === a.x.d * b.x.d || !positiu(a.x) || !positiu(b.x)) return null;
                 return { items: [a, it('·', b.x)], dades: { a: a.x.n, b: a.x.d, c: b.x.n, d: b.x.d } };
             });
         },
@@ -372,7 +418,7 @@ export const REGLES = {
     INVERTEIX_PRIMERA: {
         fes(E, r, opc = {}) {
             return aCadena(E, r, opc, (a, o, b) => {
-                if (o !== ':' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.n * b.x.d === a.x.d * b.x.n) return null;
+                if (o !== ':' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.n * b.x.d === a.x.d * b.x.n || !positiu(a.x) || !positiu(b.x)) return null;
                 return { items: [it(a.o, F(a.x.d, a.x.n, true)), it('·', b.x)], dades: { a: a.x.n, b: a.x.d, c: b.x.n, d: b.x.d } };
             });
         },
@@ -382,7 +428,7 @@ export const REGLES = {
     DIVISIO_DENOMINADOR_IGUAL: {
         fes(E, r, opc = {}) {
             return aCadena(E, r, opc, (a, o, b) => {
-                if (o !== ':' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.d !== b.x.d || a.x.n % b.x.n !== 0 || b.x.n === 1) return null;
+                if (o !== ':' || a.x.k !== 'f' || b.x.k !== 'f' || a.x.d !== b.x.d || a.x.n % b.x.n !== 0 || b.x.n === 1 || !positiu(a.x) || !positiu(b.x)) return null;
                 return { items: [it(a.o, F(a.x.n / b.x.n, a.x.d))], dades: { a: a.x.n, c: b.x.n, d: a.x.d } };
             });
         },
@@ -392,7 +438,7 @@ export const REGLES = {
     ENTER_DALT_I_BAIX: {
         fes(E, r, opc = {}) {
             return aCadena(E, r, opc, (a, o, b) => {
-                if (o !== '·' || a.x.k !== 'e' || b.x.k !== 'f') return null;
+                if (o !== '·' || a.x.k !== 'e' || b.x.k !== 'f' || !positiu(a.x) || !positiu(b.x)) return null;
                 return { items: [it(a.o, M([a.x.v, b.x.n], [a.x.v, b.x.d]))], dades: { n: a.x.v, a: b.x.n, b: b.x.d } };
             });
         },
@@ -402,7 +448,7 @@ export const REGLES = {
     ENTER_AL_NUMERADOR: {
         fes(E, r, opc = {}) {
             return aLlista(E, r, opc, L => {
-                if (etapa(L) !== 'as' || L.length < 2 || L[0].x.k !== 'e' || L[1].o !== '+' || L[1].x.k !== 'f') return null;
+                if (etapa(L) !== 'as' || L.length < 2 || L[0].x.k !== 'e' || L[1].o !== '+' || L[1].x.k !== 'f' || !totsPositius(L.slice(0, 2))) return null;
                 const n = L[0].x.v,
                     { n: a, d: b } = L[1].x;
                 return { L: [it(L[0].o, F(n + a, b)), ...L.slice(2)], dades: { n, a, b } };
@@ -415,7 +461,7 @@ export const REGLES = {
         fes(E, r, opc = {}) {
             return aLlista(E, r, opc, L => {
                 if (etapa(L) !== 'md' || L.length < 3 || !ADD.includes(L[1].o) || !MUL.includes(L[2].o)) return null;
-                if (![L[0], L[1]].every(i => i.x.k === 'f' || i.x.k === 'e')) return null;
+                if (![L[0], L[1]].every(i => positiu(i.x))) return null;
                 const v = qop(valX(L[0].x), L[1].o, valX(L[1].x));
                 if (!v || v.n < 0) return null;
                 const x = v.d === 1 ? En(v.n) : F(v.n, v.d);
@@ -424,15 +470,48 @@ export const REGLES = {
         },
         expl: d => `Les multiplicacions i les divisions van abans que les sumes i les restes: ${d.o === '+' ? 'la suma' : 'la resta'} no es podia fer encara.`,
     },
-    // E17 (desactivada fins que hi hagi negatius, A2): 4/9 − 7/9 → 3/9
+    // E17 (només amb negatius=1, N4): 4/9 − 7/9 → 3/9
     RESTA_NEGATIVA: {
         fes(E, r, opc = {}) {
             return aLlista(E, r, opc, L => {
-                if (etapa(L) !== 'as' || L.length !== 2 || !totesF(L) || L[1].o !== '−' || L[0].x.d !== L[1].x.d || L[1].x.n <= L[0].x.n) return null;
+                if (etapa(L) !== 'as' || L.length !== 2 || !totesF(L) || !totsPositius(L) || L[1].o !== '−' || L[0].x.d !== L[1].x.d || L[1].x.n <= L[0].x.n) return null;
                 return { L: [it(L[0].o, F(L[1].x.n - L[0].x.n, L[0].x.d))], dades: { a: L[0].x.n, b: L[1].x.n, d: L[0].x.d } };
             });
         },
         expl: d => `$${d.a} − ${d.b}$ no fa $${d.b - d.a}$: el nombre que es resta és més gran.`,
+    },
+    // N4-2 (negatius=1): la regla dels signes en un producte, (−{2|3}) · (−{3|4}) → −{2 · 3|3 · 4} (com SIGNE_PRODUCTE
+    // a la prioritat; Vlassis, 2004)
+    SIGNE_PRODUCTE: {
+        fes(E, r, opc = {}) {
+            return aCadena(E, r, opc, (a, o, b) => {
+                if (o !== '·' || !['f', 'e'].includes(a.x.k) || !['f', 'e'].includes(b.x.k) || (!negatiu(a.x) && !negatiu(b.x))) return null;
+                if (a.x.k === 'e' && b.x.k === 'e') return null;
+                const mal = producteAmbSigneGirat(a, b);
+                if (!mal) return null;
+                const pos = negatiu(a.x) === negatiu(b.x);
+                return { items: [mal], dades: { fa: xTxt(a.x), fb: xTxt(b.x), positiu: pos, dos: negatiu(a.x) && negatiu(b.x) } };
+            });
+        },
+        expl: d => (d.positiu ? 'En multiplicar dos nombres negatius, el resultat és positiu: menys per menys és més.' : 'En multiplicar un nombre positiu per un de negatiu, el resultat és negatiu: més per menys és menys.'),
+    },
+    // N4-3 (negatius=1): menys per menys, {1|2} − (−{1|3}) → {1|2} − {1|3} (Vlassis, 2004)
+    MENYS_PER_MENYS: {
+        fes(E, r, opc = {}) {
+            return aLlista(E, r, opc, L => {
+                if (etapa(L) !== 'sig') return null;
+                const ks = L.map((i, k) => k).filter(k => k > 0 && L[k].o === '−' && negatiu(L[k].x));
+                if (!ks.length) return null;
+                const k0 = tria(r, ks);
+                const out = L.map((i, k) => {
+                    if (k === 0 || !ADD.includes(i.o) || !negatiu(i.x)) return i;
+                    if (k === k0) return it('−', oposat(i.x)); // deixa el − i treu el signe de dins
+                    return it(i.o === '+' ? '−' : '+', oposat(i.x));
+                });
+                return { L: out, dades: { b: xTxt(oposat(L[k0].x)) } };
+            });
+        },
+        expl: d => `Restar un nombre negatiu és sumar el seu oposat: $− (−${d.b})$ és $+ ${d.b}$.`,
     },
 };
 
@@ -575,6 +654,32 @@ const PERQUE = {
             ],
         };
     },
+    // N4-2 i N4-3: propostes de Claude (30/11/2026), pendents de la revisió del David
+    SIGNE_PRODUCTE(d) {
+        const expr = `${d.fa} · ${d.fb.startsWith('−') ? `(${d.fb})` : d.fb}`;
+        const malNegatiu = d.positiu; // l'alumne ha escrit el resultat amb el signe contrari
+        return {
+            bona: d.positiu ? `Ha posat el resultat negatiu, però $${expr}$ és positiu: menys per menys és més.` : `Ha posat el resultat positiu, però $${expr}$ és negatiu: més per menys és menys.`,
+            dolentes: [
+                // només quan expliquen exactament el que ha escrit (B1–B4)
+                ...(malNegatiu === d.fa.startsWith('−') ? ['És correcte, perquè el resultat porta el signe de la primera fracció.'] : []),
+                ...(malNegatiu ? ['És correcte, perquè quan hi ha un nombre negatiu, el resultat sempre és negatiu.'] : ['És correcte, perquè en una multiplicació els signes no compten: només es multipliquen els nombres.']),
+                "S'ha equivocat perquè les fraccions es multipliquen en creu.",
+                "Ha posat bé el signe, però s'ha equivocat en multiplicar els denominadors.",
+            ],
+        };
+    },
+    MENYS_PER_MENYS(d) {
+        return {
+            bona: `Ha escrit $− ${d.b}$, però $− (−${d.b})$ és $+ ${d.b}$: menys per menys és més.`,
+            dolentes: [
+                'És correcte, perquè en treure el parèntesi el signe de fora es queda i el de dins desapareix.',
+                "És correcte, perquè dos signes − seguits s'ajunten en un de sol.",
+                "S'ha equivocat perquè, quan es resta un nombre negatiu, el resultat sempre és negatiu.",
+                ...(d.b.includes('{') ? [`Ha tret bé el parèntesi, però s'ha equivocat en el denominador de $${d.b}$.`] : []),
+            ],
+        };
+    },
 };
 export const frasesPerque = (id, dades) => PERQUE[id](dades);
 
@@ -582,20 +687,26 @@ export const frasesPerque = (id, dades) => PERQUE[id](dades);
 function textBona(p) {
     const ks = [...new Set(p.fets.map(f => f.k))];
     if (p.etapa === 'par') return 'Aquesta línia és correcta: ha fet primer el parèntesi.'; // L1-7
+    if (p.etapa === 'sig') {
+        // negatius (N4, proposta pendent de revisió del David): $− (−{1|3})$ és $+ {1|3}$
+        if (p.fets.length !== 1) return 'Aquesta línia és correcta: ha tret els parèntesis dels nombres negatius.';
+        const { o, t } = p.fets[0];
+        return 'Aquesta línia és correcta: $' + o + ' (' + t + ')$ és $' + (o === '−' ? '+' : '−') + ' ' + t.slice(1) + '$.';
+    }
     if (p.etapa === 'calc') return 'En aquesta línia tots els càlculs són correctes.'; // L1-5
     if (p.etapa === 'simp')
         return p.fets.length === 1 ? `Aquesta línia és correcta: ha simplificat la fracció dividint entre $${p.fets[0].g}$.` : 'Aquesta línia és correcta: ha simplificat les fraccions.'; // L1-6
     if (ks.length === 1 && ks[0] === 'ent') {
         const vs = p.fets.flatMap(f => f.vs);
-        return `Aquesta línia és correcta: ha escrit ${llista(vs.map(v => `$${v}$ com a $${fr(v, 1)}$`))}.`; // L1-8
+        return `Aquesta línia és correcta: ha escrit ${llista(vs.map(v => `$${ent(v)}$ com a $${fr(v, 1)}$`))}.`; // L1-8
     }
-    if (ks.length === 1 && ks[0] === 'inv') return `Aquesta línia és correcta: ha multiplicat per la inversa de ${llista(p.fets.map(f => `$${f.d === 1 ? f.n : fr(f.n, f.d)}$`))}.`; // R5-1
+    if (ks.length === 1 && ks[0] === 'inv') return `Aquesta línia és correcta: ha multiplicat per la inversa de ${llista(p.fets.map(f => `$${f.d === 1 ? ent(f.n) : fr(f.n, f.d)}$`))}.`; // R5-1
     if (ks.length === 1 && ks[0] === 'prod') return 'Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.'; // L1-3, R5-2
     if (ks.length === 1 && ks[0] === 'red') return `Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $${p.fets[0].m}$.`; // L1-1
     if (ks.length === 1 && ks[0] === 'sum') {
         const s = p.fets[0];
-        const expr = s.ns.map(([o, n], k) => (k === 0 ? String(n) : `${o} ${n}`)).join(' ');
-        return `Aquesta línia és correcta: $${expr} = ${s.n}$, i el denominador no canvia.`; // L1-2
+        const expr = s.ns.map(([o, n], k) => (k === 0 ? ent(n) : `${o} ${n}`)).join(' ');
+        return `Aquesta línia és correcta: $${expr} = ${ent(s.n)}$, i el denominador no canvia.`; // L1-2
     }
     return 'Aquesta línia ja és correcta.';
 }
@@ -638,7 +749,28 @@ const op = (r, pes) => {
     return pes[0][0];
 };
 const OPS = [['+', 3], ['−', 2], ['·', 2], [':', 2]];
-export function enunciat(r, forma) {
+export function enunciat(r, forma, negatius = false) {
+    const E = enunciatPositiu(r, forma);
+    return negatius ? ambNegatiu(r, E) : E;
+}
+/**
+ * Negatius (N2): sovint una de les fraccions de l'enunciat passa a ser negativa, al davant (−{2|3} · {3|4}) o darrere
+ * d'una operació, entre parèntesis ({1|2} − (−{1|3})). Els denominadors, sempre positius.
+ */
+function ambNegatiu(r, E) {
+    if (r() >= 0.8) return E;
+    const fulles = [];
+    const mira = (L, dins) => L.forEach((t, k) => (t.x.k === 'p' ? mira(t.x.e, true) : t.x.k === 'f' && fulles.push({ L, k, dins })));
+    mira(E, false);
+    if (!fulles.length) return E;
+    const c = JSON.parse(JSON.stringify(E));
+    const tria1 = tria(r, fulles.map((f, i) => i));
+    let n = 0;
+    const posa = L => L.forEach(t => (t.x.k === 'p' ? posa(t.x.e) : t.x.k === 'f' && n++ === tria1 && (t.x.n = -t.x.n)));
+    posa(c);
+    return c;
+}
+function enunciatPositiu(r, forma) {
     if (forma === 1) {
         const a = fraccio(r),
             o1 = op(r, OPS),
@@ -674,13 +806,14 @@ export function enunciat(r, forma) {
     return [it(null, En(enter(r, 2, 4))), it('·', a), it(op(r, [['+', 3], ['−', 2]]), fraccio(r))];
 }
 const LIMITS = { 1: [4, 6], 2: [5, 8] };
-/** Cap nombre de més de dues xifres a cap línia i cap valor negatiu (A1, A2). */
-function dinsMarge(E) {
+/** Cap nombre de més de dues xifres a cap línia i, sense negatius (A2), cap valor negatiu. */
+function dinsMarge(E, negatius = false) {
     const v = valor(E);
-    if (!v || v.n < 0) return false;
+    if (!v || (!negatius && v.n < 0)) return false;
     if ((text(E).match(/\d+/g) || []).some(s => Number(s) > 99)) return false;
-    const negatiu = x => (x.k === 'f' && x.n < 0) || (x.k === 'e' && x.v < 0) || (x.k === 'p' && x.e.some(i => negatiu(i.x)));
-    return !E.some(i => negatiu(i.x)) && (etapa(E) !== 'as' || sumesPositives(E));
+    if (negatius) return true;
+    const neg = x => negatiu(x) || (x.k === 'p' && x.e.some(i => neg(i.x)));
+    return !E.some(i => neg(i.x)) && (etapa(E) !== 'as' || sumesPositives(E));
 }
 /** Una resta de fraccions amb el mateix denominador no ha de deixar el numerador negatiu a mitja suma. */
 function sumesPositives(L) {
@@ -692,8 +825,8 @@ function sumesPositives(L) {
     }
     return true;
 }
-/** Les fraccions de l'enunciat no es repeteixen. */
-const llistaF = E => E.flatMap(t => (t.x.k === 'p' ? llistaF(t.x.e) : [xTxt(t.x)]));
+/** Les fraccions de l'enunciat no es repeteixen (tampoc amb el signe canviat). */
+const llistaF = E => E.flatMap(t => (t.x.k === 'p' ? llistaF(t.x.e) : [xTxt(t.x).replace(/^−/, '')]));
 const variat = E => new Set(llistaF(E)).size === llistaF(E).length;
 
 // ---------- Injecció ----------
@@ -710,17 +843,17 @@ export function versemblant(id, linies, j, opc = {}) {
 }
 function candidates(r, linies, des, opc, forma) {
     const out = [];
-    const deLaForma = TIPUS_PER_FORMA[forma];
+    const deLaForma = tipusPer(forma, opc);
     for (let j = Math.max(1, des); j < linies.length; j++) {
         const abans = linies[j - 1],
             v = valor(abans);
         for (const [id, regla] of Object.entries(REGLES)) {
-            if (DESACTIVADES.includes(id) || !deLaForma.includes(id) || !versemblant(id, linies, j, opc)) continue;
+            if (!actiu(id, opc) || !deLaForma.includes(id) || !versemblant(id, linies, j, opc)) continue;
             const res = regla.fes(abans, r, opc);
             if (!res) continue;
             const pass = resol(res.E, opc);
             if (!pass || igualQ(valor(res.E), v) || !valor(res.E)) continue;
-            if (![res.E, ...pass.map(p => p.E)].every(dinsMarge)) continue;
+            if (![res.E, ...pass.map(p => p.E)].every(E => dinsMarge(E, opc.negatius))) continue;
             out.push({ j, id, res, pass });
         }
     }
@@ -732,17 +865,17 @@ const injecta = (linies, c) => [...linies.slice(0, c.j), c.res.E, ...c.pass.map(
  * Un exemple nou (pur i determinista).
  * @param {object} o { llavor, nivell (forma 1 o 2), errades (0–2), compensades, e0?, filtre?, tipus?, prefereix? }
  */
-export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = false, e0: fix = null, filtre = null, tipus = null, prefereix = [] }) {
+export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = false, e0: fix = null, filtre = null, tipus = null, prefereix = [], negatius = false }) {
     const r = creaAtzar(llavor);
     const forma = nivell === 2 ? 2 : 1;
     const [mn, mx0] = fix ? [2, 25] : LIMITS[forma];
     const mx = mx0 + (errades === 2 ? 1 : 0);
     for (let intent = 0; intent < 1500; intent++) {
-        const e0 = fix || enunciat(r, forma);
-        const opc = { enter: r() < PROPORCIO_ENTER };
+        const e0 = fix || enunciat(r, forma, negatius);
+        const opc = { enter: r() < PROPORCIO_ENTER, ...(negatius ? { negatius: true } : {}) };
         if (!fix && !variat(e0)) continue;
         const pass = resol(e0, opc);
-        if (!pass || !dinsMarge(e0) || !pass.every(p => dinsMarge(p.E))) continue;
+        if (!pass || !dinsMarge(e0, negatius) || !pass.every(p => dinsMarge(p.E, negatius))) continue;
         let linies = [e0, ...pass.map(p => p.E)];
         const marques = [];
         let ok = true;
@@ -844,7 +977,7 @@ function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc) {
             text: textLinia,
             admet: E => !!valor(E) && !igualQ(valor(E), valor(abans)),
             alternatives: Object.entries(REGLES)
-                .filter(([id]) => id !== c.id && !DESACTIVADES.includes(id))
+                .filter(([id]) => id !== c.id && actiu(id, opc))
                 .map(([, rg]) => () => rg.fes(abans, r, opc)?.E),
             retoca: () => retoca(r, bona),
         });

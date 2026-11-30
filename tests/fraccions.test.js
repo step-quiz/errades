@@ -167,4 +167,37 @@ for (const f of [1, 2])
     ok(gen.ambDecimal(ex0, () => 0.99) === ex0 || gen.PROPORCIO_DECIMAL === 1, 'D1: amb r() alt i proporció < 1 no canvia res');
 }
 
+// Negatius (N1–N4 del David, 30/11/2026): amb negatius=1, exemples vàlids, notació amb el signe davant, els tres tipus nous
+{
+    const vistosN = {};
+    let ambNeg = 0;
+    for (const nivell of [1, 2])
+        for (let s = 1; s <= 150; s++) {
+            const ex = generaExemple({ llavor: s, nivell, errades: 1 + (s % 3 === 0 ? 1 : 0), negatius: true });
+            const p = valida(ex);
+            ok(!p.length, `negatius, nivell ${nivell}, llavor ${s}: ${p.join('; ')}`);
+            const pp = perPagina(ex);
+            const tot = JSON.stringify({ ...pp, llavor: 0 });
+            ok(!/-\d|\{−|\|−/.test(tot), `negatius, llavor ${s}: el signe va davant de la fracció i és «−» (${(tot.match(/.{15}(-\d|\{−|\|−).{5}/) || [''])[0]})`);
+            if (/−\{|−\d/.test(JSON.stringify(pp.linies))) ambNeg++;
+            for (const e of Object.values(ex.errades)) vistosN[e.tipus] = (vistosN[e.tipus] || 0) + 1;
+            // darrere d'una operació, un negatiu sempre va entre parèntesis
+            for (const l of pp.linies) for (const f of l.slice(1)) if (/^[+−·:] −/.test(f)) ok(false, `negatiu sense parèntesis: «${f}»`);
+        }
+    ok(ambNeg > 150, `negatius: la majoria d'exemples porten algun negatiu (${ambNeg} de 300)`);
+    for (const t of ['RESTA_NEGATIVA', 'SIGNE_PRODUCTE', 'MENYS_PER_MENYS']) ok(vistosN[t] > 0, `negatius: surt ${t}`);
+    // les regles d'abans no toquen nombres negatius
+    ok(fa('SUMA_NUM_DEN', L([null, [-1, 4]], ['+', [5, 6]])) === null, 'les regles d\'abans només amb positius');
+    // el pas dels signes i la regla dels signes
+    igual(text(resol(L([null, [1, 2]], ['−', [-1, 3]]))[0].E), '{1|2} + {1|3}', 'menys per menys és més (pas propi)');
+    igual(text(resol(L([null, [-2, 3]], ['·', [-3, 4]]))[0].E), '{2 · 3|3 · 4}', 'menys per menys en un producte');
+    igual(text(resol(L([null, [1, 5]], ['+', [1, 2]], ['·', [-3, 4]]))[0].E), '{1|5} − {1 · 3|2 · 4}', 'el signe del producte s\'ajunta amb la suma');
+    igual(text(resol(L([null, [1, 2]], [':', [-3, 4]]))[0].E), '{1|2} · (−{4|3})', 'la inversa d\'una fracció negativa és negativa');
+    igual(fa('MENYS_PER_MENYS', L([null, [1, 2]], ['−', [-1, 3]])), '{1|2} − {1|3}', 'N4-3: 1/2 − (−1/3) → 1/2 − 1/3');
+    igual(fa('SIGNE_PRODUCTE', L([null, [-2, 3]], ['·', [-3, 4]])), '−{2 · 3|3 · 4}', 'N4-2: (−2/3) · (−3/4) → −{2 · 3|3 · 4}');
+    igual(fa('RESTA_NEGATIVA', L([null, [4, 9]], ['−', [7, 9]])), '{3|9}', 'E17 (N4-1): 4/9 − 7/9 → 3/9');
+    // sense negatius, cap negatiu
+    for (let s = 1; s <= 40; s++) ok(!/−\{|\(−/.test(JSON.stringify(perPagina(generaExemple({ llavor: s, nivell: 2, errades: 1 })).linies)), `sense negatius=1, cap negatiu (llavor ${s})`);
+}
+
 informe('fraccions');
