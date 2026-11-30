@@ -242,7 +242,7 @@ function posaValors(text,valors){
   if(ch==='$'){dins=!dins;out+=ch;continue;}
   if(ch==='['){const j=text.indexOf(']',i);if(j>i){const n=text.slice(i+1,j);
    if(n in MEMBRE){out+=formaMembre(n);i=j;continue;}
-   if(valors&&n in valors){const v=valors[n];out+=(!dins&&!v.includes('$')&&n!=='costat')?'$'+v+'$':v;}else out+='\u0001'+n+'\u0002';
+   if(valors&&n in valors){const v=valors[n];out+=(!dins&&!v.includes('$')&&n!=='costat'&&n!=='termes sense denominador')?'$'+v+'$':v;}else out+='\u0001'+n+'\u0002';
    i=j;continue;}}
   out+=ch;}
  return out;

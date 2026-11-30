@@ -73,7 +73,7 @@ export function exempleAmbParaula(ex, paraula = 'membre') {
 
 // ---------- Valors ----------
 // els valors que són text (no fórmula) quan van fora de $…$
-const TEXT = new Set(['costat']);
+const TEXT = new Set(['costat', 'termes sense denominador']);
 const neteja = v => String(v).replace(/\$/g, '').replace(/-/g, '−').trim();
 function termes(v) {
     v = neteja(v);
@@ -188,8 +188,15 @@ export function render(plantilla, valors = {}) {
     let t = macros(v);
     // negreta: dins de la marca, cada $ la talla
     t = t.replace(/\u0003([^\u0004]*)\u0004/g, (m, a) => '**' + a.replace(/\$/g, '**$**') + '**').replace(/\*\*\*\*/g, '');
-    return t.replace(/ {2,}/g, ' ').trim();
+    return apostrofa(t.replace(/ {2,}/g, ' ').trim());
 }
+/** «el $1$» → «l'$1$», «del $11$» → «de l'$11$», «al $1x$» → «a l'$1x$» (u i onze comencen per vocal; situacions,
+ *  30/11/2026, D1). Només davant d'un 1 o un 11 que no continuen amb una altra xifra; el text del David no canvia. */
+const apostrofa = t =>
+    t.replace(/(^|[^\p{L}])(el|El|del|Del|al|Al) (\*\*)?\$(?=(?:1|11)(?!\d))/gu, (m, ab, art, neg = '') => {
+        const nou = { el: "l'", El: "L'", del: "de l'", Del: "De l'", al: "a l'", Al: "A l'" }[art];
+        return ab + nou + neg + '$';
+    });
 
 // ---------- Les situacions de cada regla ----------
 const entreP = n => (n < 0 ? '(' + menys(n) + ')' : String(n));
@@ -330,9 +337,13 @@ export function situacio(id, d, ctx) {
         }
         case 'INVERS_X':
             return { sid: 'IX', conds, valors: { a: menys(d.a), B: menys(d.B) } };
-        case 'DENOMINADORS':
-            if (d.variant === 'signe') return { sid: 'DEN1', conds, valors: { b: menys(d.t.b), M: String(d.M) } };
-            return { sid: 'DEN2', conds, valors: { M: String(d.M) } };
+        case 'DENOMINADORS': {
+            // F81 en singular o en plural; si no hi ha cap terme sense denominador, no surt (situacions, 30/11/2026, E2)
+            const sense = d.sense ? (d.sense === 1 ? 'el terme que no té denominador' : 'els termes que no tenen denominador') : null;
+            if (d.menys) conds.add('menysFraccio'); // F85 només amb una fracció amb un − davant (E1)
+            if (d.variant === 'signe') return { sid: 'DEN1', conds, valors: { b: menys(d.t.b), M: String(d.M), 'termes sense denominador': sense } };
+            return { sid: 'DEN2', conds, valors: { M: String(d.M), 'termes sense denominador': sense } };
+        }
         case 'CANVI_SIGNE_PARCIAL':
             return { sid: 'CSP', conds, valors: { terme: T.ambSigne(d.t) } };
         case 'QUOCIENT_INVERTIT':

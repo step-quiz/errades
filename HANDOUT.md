@@ -10,12 +10,12 @@ code wins: fix the document.
 
 - Speak **Catalan** to him; MD documents in **English**, written for an AI. He is a maths teacher (realistic,
   documented pupil errors only; he reviews every example) and a C programmer, 6/10 with web tooling.
-- **Delivery = a ZIP** whose root is the repo root. He uploads it to `_uploads/`; `unzip-upload.yml` extracts and
-  commits; Cloudflare Pages publishes. **Never** create branches, commits or merges yourself. Never write
-  `[skip ci]`, `[ci skip]` or `[cf-pages-skip]` anywhere. Put only files you changed in the ZIP: a stale copy
-  overwrites his own edits (he edits files himself), so start from the latest repo state he gives you.
-- **A ZIP cannot delete files.** For a deletion, give him numbered steps with a copy-paste block for the Codespace
-  (`git pull`, `git rm …`, `git commit -m "…"`, `git push`) and explain each command.
+- **Delivery (David, 30/11/2026, replaces the ZIP rule):** Claude commits, pushes, opens the pull request and merges it
+  into `main` itself (`gh api` REST: `POST repos/{o}/{r}/pulls`, then `PUT …/pulls/{n}/merge`). Work on the session's
+  `claude/…` branch, starting from the latest `origin/main` (David may still edit files or upload ZIPs himself). Run the
+  tests before every commit. Never write `[skip ci]`, `[ci skip]` or `[cf-pages-skip]` anywhere (Cloudflare Pages
+  publishes every commit of `main`). Deleting files is now a normal `git rm` in the commit. The ZIP workflow
+  (`_uploads/`, `unzip-upload.yml`) still works if David prefers it for a given change.
 - Give upload, commit and test steps numbered, with copy-paste blocks, and explain what each one does.
 - Decisions: **only** with the multiple-choice dialog (≤ 4 questions, 2–4 options, the recommended one first with
   «(Recomanat)»). **≥ 5 points to decide → a review artifact** (categories, IDs, «Sí, fes-ho / No / Més endavant /
@@ -70,7 +70,7 @@ rows, tests. Only rules David asked for or real pupils' errors.
 
 Audit 2 (28/11/2026) is **complete** (stages 1–4; P8 and W3 not done, by David's decision; README «Audit 2»). Its
 review artifacts are closed (audit `01cf84b6-…`, stage-3b texts `a8de492e-…`). Still open from before (STATE «Open
-work»): the editor situations SAP, IX, DEN1, DEN2 with Claude's sentences that David has not reviewed. David tests the
+work»): the editor situations SAP, IX, DEN1, DEN2 (reviewed and done 30/11/2026). David tests the
 site with pupils.
 
 ## Session of 30/11/2026 (update)
@@ -87,6 +87,11 @@ site with pupils.
     Round 2: Claude's trims of his texts (no «Error:» prefix, C2 «numeradors» not «denominadors», C3 names the fraction
     instead of «la primera fracció»); he said «tot bé» (C4, C6 still showed «En parlem», taken as approved). Applied in
     `PERQUE` (`// C1`…`// C8`), tests, README, SPEC, STATE. P3 for fractions: longest 14 %, shortest 29 % (no warning).
+- Editor situations SAP, IX, DEN1, DEN2: review artifact https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP (8 points,
+  all «Sí»), applied in `dades.json` (Claude's sentences F71, F74, F76, F79, F81, F85), `exporta.mjs` (cond
+  `menysFraccio`), `frases.js` (marker `[termes sense denominador]`, apostrophe before 1/11), generator dades
+  (`menys`, `sense`), editor `plantilla.html`/`index.html`, tests. The published editor artifact is not readable here
+  and still shows the old texts.
 - Pages republished from Claude Code are built from scratchpad copies of `eines/fraccions-mostra.mjs` output; their
   title is shortened to «Mostra de fraccions».
 
@@ -170,7 +175,7 @@ it. These were not reviewed by David: mention them if he asks why examples chang
    asking), tests, regenerate and republish the sample, ZIP.
 3. ~~Short sentences~~ (done 30/11). Was: when he says «Revisa artifact» about the **short sentences** (artifact 3): apply the approved ones (table above),
    reply in `rep/C1…C8`, tests, ZIP. If he answers both artifacts at once, one ZIP for both.
-4. Still open from before (STATE «Open work»): editor situations SAP, IX, DEN1, DEN2 (Claude's sentences unreviewed).
+4. ~~Editor situations SAP, IX, DEN1, DEN2~~ — done 30/11 (STATE «Open work» 3; artifact https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP).
 5. Not started: negatives for fractions (A2: a later version; E17 is ready in `DESACTIVADES`), a curated bank (A12:
    not in the first version), decimals in fractions (`7,5/15`, E6 comment).
 

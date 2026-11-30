@@ -2,7 +2,8 @@
 // No l'editis a mà: canvia l'editor (o dades.json) i torna a executar exporta.mjs.
 // frases: id → plantilla (llenguatge de plantilles: js/equacions/frases.js).
 // situacions: id → { bona, dolentes: [{ id, cond? }], reserva? }. cond: exp | red1 | tra (el pas),
-// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|). Una frase amb un valor que falta no surt.
+// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant).
+// Una frase amb un valor que falta no surt.
 export const FRASES = {
  "frases": {
   "F01": "Ha oblidat multiplicar $[c]$ per $[b]$.",
@@ -65,20 +66,20 @@ export const FRASES = {
   "F68": "Caldria haver fet una \\bold{resta}: $[B menys A]$.",
   "F69": "Caldria haver fet un \\bold{producte}: $[B per A]$.",
   "F70": "La divisió està ben plantejada, però falta \\bold{simplificar}.",
-  "F71": "Ha sumat $[a] + [c]$ abans de multiplicar: el $[c]$ només multiplica el parèntesi.",
+  "F71": "Ha sumat $[a] + [c]$, però el $[c]$ només multiplica el parèntesi.",
   "F72": "El $[a]$ també s'havia de multiplicar per $[parèntesi]$.",
   "F73": "Primer s'havia de sumar $[a] + [c]$ i després multiplicar.",
-  "F74": "Ha multiplicat bé, però s'ha equivocat en un signe.",
+  "F74": "Havia de multiplicar $[a] · [c]$, i no sumar-los.",
   "F75": "El $[c]$ s'havia de sumar a cada terme del parèntesi.",
-  "F76": "Ha multiplicat $[a] · [B]$, però la $x$ era al denominador: havia de dividir $[a] : [B]$.",
+  "F76": "Ha multiplicat $[a] · [B]$, però havia de dividir $[a] : [B]$.",
   "F77": "El $[B]$ havia de passar a [l'altre membre] restant.",
   "F78": "Havia de multiplicar el $[a]$ per la $x$.",
-  "F79": "Ha calculat malament $[a] · [B]$.",
+  "F79": "Ha fet bé de multiplicar, però ha calculat malament $[a] · [B]$.",
   "F80": "El $−$ de davant de la fracció no ha canviat el signe del $[b]$.",
-  "F81": "No ha multiplicat per $[M]$ els termes que no tenen denominador.",
+  "F81": "No ha multiplicat per $[M]$ [termes sense denominador].",
   "F82": "S'ha equivocat en calcular el mínim comú múltiple dels denominadors.",
   "F83": "Havia de dividir per $[M]$, i no multiplicar.",
-  "F85": "El $−$ de davant d'una fracció havia de canviar el signe de tot el numerador.",
+  "F85": "El $−$ de davant d'una fracció només canvia el signe del primer terme del numerador.",
   "F86": "Ha canviat el signe de tots els termes menys el del $[terme]$.",
   "F87": "Només s'havien de canviar els signes [del membre] de l'esquerra.",
   "F88": "Els termes en $x$ no havien de canviar de signe.",
@@ -482,7 +483,8 @@ export const FRASES = {
    "bona": "F81",
    "dolentes": [
     {
-     "id": "F85"
+     "id": "F85",
+     "cond": "menysFraccio"
     },
     {
      "id": "F82"

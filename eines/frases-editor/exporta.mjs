@@ -40,6 +40,7 @@ const COND = {
     'només si la x sola és positiva': 'xPositiva',
     'només si és −x': 'xNegativa',
     'només si A i B no tenen el mateix valor absolut': 'AdiferentB',
+    'només si hi ha una fracció amb un − davant': 'menysFraccio', // DEN2 F85 (el David, 30/11/2026)
     // les que depenen d'un valor que pot faltar ([altre terme], [altre càlcul]) no cal dir-les: la frase no surt
     'una per cada altra suma de la línia': null,
     'només si en aquesta línia ha passat un altre terme': null,
@@ -77,7 +78,8 @@ const js = `// GENERAT per eines/frases-editor/exporta.mjs a partir de l'editor 
 // No l'editis a mà: canvia l'editor (o dades.json) i torna a executar exporta.mjs.
 // frases: id → plantilla (llenguatge de plantilles: js/equacions/frases.js).
 // situacions: id → { bona, dolentes: [{ id, cond? }], reserva? }. cond: exp | red1 | tra (el pas),
-// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|). Una frase amb un valor que falta no surt.
+// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant).
+// Una frase amb un valor que falta no surt.
 export const FRASES = ${JSON.stringify({ frases: ordenat, situacions }, null, 1)};
 `;
 fs.writeFileSync(new URL('js/equacions/frases-dades.js', ARREL), js);

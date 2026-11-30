@@ -328,10 +328,14 @@ anything else «Aquesta línia ja és correcta.». L1-9 is unused: the pupil nev
    (`js/equacions/frases.js`, data in `frases-dades.js`): each rule maps to a *situation* (e.g. `DIST_SIGNE` with
    `−(x + b)` → `DSIG1`, otherwise `DSIG2`; `CALCUL` → `CAL1`/`CAL2`/`CAL3` by type; `OPERACIO_INVERSA` → `OI1`
    (resta and inversa), `OI3`, `OI4`) with its marker values; a distractor whose `cond` does not hold (`exp`,
-   `red1`, `tra`, `xPositiva`, `xNegativa`, `AdiferentB`) or whose marker has no value in this example
-   (`[altre terme]`, `[altre càlcul]`, `[terme d'abans]`) is skipped; with fewer than 2 left, the situation's
+   `red1`, `tra`, `xPositiva`, `xNegativa`, `AdiferentB`, `menysFraccio` = some fraction has a − in front) or whose
+   marker has no value in this example (`[altre terme]`, `[altre càlcul]`, `[terme d'abans]`, `[termes sense denominador]`
+   when no term lacks a denominator) is skipped; with fewer than 2 left, the situation's
    `reserva` fills in (an example that still has fewer is discarded by `valida()`). Bold is written `**…**` and
-   drawn by `txt()` in `llibreta.js`. The «membre» markers stay in the example and the page resolves them
+   drawn by `txt()` in `llibreta.js`. `render()` writes the article before 1 and 11 with an apostrophe («el $1$» →
+   «l'$1$», «del $11$» → «de l'$11$», «al» → «a l'»; review artifact «Situacions SAP, IX, DEN», D1, 30/11/2026).
+   `[termes sense denominador]` (DEN1, DEN2) is text: «el terme que no té denominador» or «els termes que no tenen
+   denominador». The «membre» markers stay in the example and the page resolves them
    (`exempleAmbParaula`, URL `membre`). Every rule has a situation (deactivated ones too, hidden in the editor);
    a rule without one makes `frasesErrada` throw. 3 «Corregeix-la» options (the
    correct line and two wrong ones), and, for each correct line, a short texts David chose (audit 2, P7, review artifact L1–L6, 28/11/2026): equations: transposing and reducing «Aquesta

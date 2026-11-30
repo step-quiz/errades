@@ -114,8 +114,12 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    E1 no «← Activitats» nor «Tria una altra activitat», E2 session saved in `localStorage` for 12 h (David asked to
    save as much as possible: it also survives closing the tab), F1 Patrick Hand. E3 done too: final screen and «Informe»
    like `operacions` (README, `sessio.js` row). The audit is complete.
-3. Sentence editor: David reviews SAP, IX, DEN1, DEN2 (my starting sentences) whenever he wants; on «Revisa
-   artifact», follow `HANDOUT.md`.
+3. ~~Sentence editor: SAP, IX, DEN1, DEN2~~ — done 30/11/2026 (review artifact «Situacions SAP, IX, DEN»,
+   https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP, points S1, S2, I1, I2, D1, D2, E1, E2, all «Sí»): F71, F74, F76, F79,
+   F85 rewritten (Claude's sentences, approved), F85 with cond `menysFraccio`, F81 with the marker
+   `[termes sense denominador]` (singular/plural), apostrophe before 1 and 11 in `render()`. The editor artifact
+   (`9bXYd1w2…`) cannot be read from Claude Code sessions: `dades.json` and `index.html` are updated in the repo, the
+   published editor still shows the old texts until it is republished from claude.ai.
 4. Survey ideas not done: a distributive case with a term before the bracket (`2x + 6(x − 3)`); check item 22's
    comment (adding all positives, then all negatives).
 5. Open questions for David (dialog): raise the frequency of the newer rules (each ≈1 % of generated errors)?
