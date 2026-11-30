@@ -138,4 +138,33 @@ for (const f of [1, 2])
     ok(t.some(x => /i el denominador no canvia\.$/.test(x)), 'L1-2: els numeradors');
 }
 
+// D1 (el David, 30/11/2026): la línia correcta amb un decimal, {15|30} = {7,5|15}, només als nivells 3 i 5
+{
+    const { exempleSessio } = await import('../js/fraccions/pagina.js');
+    const val = s => {
+        const m = /\{([\d,]+)\|(\d+)\}/.exec(s);
+        return m ? Number(m[1].replace(',', '.')) / Number(m[2]) : null;
+    };
+    let amb = 0;
+    for (const nivell of [1, 2, 3, 4, 5])
+        for (let i = 0; i < 300; i++) {
+            const ex = exempleSessio(i, { base: 31, nivell, noerrors: true, banc: [] });
+            if (!ex.decimal) continue;
+            amb++;
+            const j = ex.decimal;
+            ok(nivell === 3 || nivell === 5, `D1: només als nivells 3 i 5 (nivell ${nivell})`);
+            ok(!ex.errades[j] && !ex.errades[j + 1], `D1: la línia decimal i la següent són correctes (exercici ${i})`);
+            ok(/^Aquesta línia és correcta: \$\{\d+,5\|\d+\}\$ val el mateix que \$\{\d+\|\d+\}\$\.$/.test(ex.correctes[j]), `D1: text de la línia decimal (${ex.correctes[j]})`);
+            ok(/dividint entre \$\d+(,5)?\$\.$/.test(ex.correctes[j + 1]), `D1: text de la simplificació següent (${ex.correctes[j + 1]})`);
+            const dec = ex.linies[j].find(f => /\{\d+,5\|/.test(f));
+            const abans = ex.linies[j - 1].find((f, k) => f !== ex.linies[j][k]);
+            ok(dec && abans && Math.abs(val(dec) - val(abans)) < 1e-12, `D1: la fracció decimal val el mateix (${abans} → ${dec})`);
+            ok(ex.linies.every((l, k) => k === 0 || l[0] === '='), 'D1: totes les línies comencen per «=»');
+            for (let k = 1; k < ex.linies.length; k++) ok(!!ex.errades[k] || !!ex.correctes[k], `D1: la línia ${k} té errada o text`);
+        }
+    ok(amb > 10, `D1: prou exemples amb la línia decimal (${amb})`);
+    const ex0 = gen.perPagina(gen.generaExemple({ llavor: 3, nivell: 2, errades: 1 }));
+    ok(gen.ambDecimal(ex0, () => 0.99) === ex0 || gen.PROPORCIO_DECIMAL === 1, 'D1: amb r() alt i proporció < 1 no canvia res');
+}
+
 informe('fraccions');
