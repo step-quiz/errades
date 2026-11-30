@@ -51,7 +51,10 @@ ok(!fr('NUMERADORS_IGUALS', L([null, [1, 2]], ['+', [1, 3]])).dolentes.some(t =>
 ok(fr('NUMERADORS_IGUALS', L([null, [1, 4]], ['+', [5, 6]])).dolentes.includes('Ha canviat els denominadors per $12$, però havia de multiplicar $1$ per $6$ i $5$ per $4$.'), 'E3-7: surt si el m.c.m. no és el producte');
 ok(!fr('PRODUCTE_EN_CREU', [it(null, F(3, 4)), it('·', F(2, 1, true))]).dolentes.some(t => /havia de fer això/.test(t)), 'E7-6: no surt si el segon denominador és 1');
 ok(!fr('DIVISIO_SENSE_INVERSA', L([null, [1, 4]], [':', [2, 5]])).dolentes.some(t => /més petita/.test(t)), 'R2-5: només si la segona és més petita');
-igual(fr('ESQUERRA_DRETA', L([null, [1, 2]], ['+', [2, 3]], ['·', [3, 4]])).bona, 'Ha fet ${1|2} + {2|3}$ abans que ${2|3} · {3|4}$, i la multiplicació va primer.', 'E15-2');
+igual(fr('ESQUERRA_DRETA', L([null, [1, 2]], ['+', [2, 3]], ['·', [3, 4]])).bona, 'Ha fet ${1|2} + {2|3}$, però la multiplicació va abans que la suma.', 'C8');
+igual(fr('NUMERADORS_IGUALS', L([null, [1, 4]], ['+', [5, 6]])).bona, 'El denominador comú és $12$, però els numeradors de ${1|4}$ i ${5|6}$ han de ser $3$ i $10$.', 'C3, en plural');
+igual(fr('NUMERADORS_IGUALS', L([null, [1, 2]], ['+', [1, 4]])).bona, 'El denominador comú és $4$, però el numerador de ${1|2}$ ha de ser $2$.', 'C3, en singular');
+igual(fr('PRODUCTE_DENOMINADOR_IGUAL', L([null, [3, 5]], ['·', [2, 5]])).bona, "Ha deixat el denominador $5$, però hauria d'haver escrit $25$.", 'C5');
 igual(fr('SUMA_DENOMINADORS', L([null, [3, 10, true]], ['+', [5, 10, true]])).dolentes[1], "S'ha equivocat perquè els denominadors s'han de multiplicar: $10 · 10 = 100$.", 'E2-4, amb «perquè»');
 for (const id of Object.keys(REGLES)) ok(typeof REGLES[id].expl === 'function', `${id}: té explicació`);
 

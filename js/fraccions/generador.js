@@ -437,12 +437,13 @@ export const REGLES = {
 };
 
 // ---------- «Per què és una errada?» ----------
-// Les frases que el David va marcar o reescriure a l'artifact (l'identificador de cada una, al costat). Se'n mostren
-// la certa i 2 falses a l'atzar (opcionsPerque). Les condicions fan que una frase no digui res fals dels nombres.
+// Les frases que el David va marcar o reescriure a l'artifact (l'identificador de cada una, al costat). Les certes
+// C1-C8 són de l'artifact «Frases certes més curtes» (30/11/2026): més curtes, perquè la certa no fos sempre la més
+// llarga (P3). Se'n mostren la certa i 2 falses a l'atzar (opcionsPerque). Les condicions fan que una frase no digui res fals dels nombres.
 const PERQUE = {
     SUMA_NUM_DEN(d) {
         return {
-            bona: `Ha sumat els numeradors ($${d.ns.join(' + ')}$) i els denominadors ($${d.ds.join(' + ')}$): hauria d'haver reduït les fraccions a comú denominador.`, // E1-2
+            bona: 'Ha sumat directament els numeradors i els denominadors, sense reduir a comú denominador.', // C1 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè les fraccions se sumen així: numerador amb numerador i denominador amb denominador.', // E1-3 (el David)
                 `Ha sumat bé els numeradors, però havia de multiplicar els denominadors: $${d.ds.join(' · ')} = ${prod(d.ds)}$.`, // E1-4
@@ -451,9 +452,8 @@ const PERQUE = {
         };
     },
     SUMA_DENOMINADORS(d) {
-        const quantes = { 2: 'les dues', 3: 'les tres', 4: 'les quatre' }[d.k] || 'totes les';
         return {
-            bona: `Ha sumat també els denominadors: ${quantes} fraccions ja tenien denominador $${d.d}$, per tant, el denominador havia de continuar sent $${d.d}$.`, // E2-2
+            bona: `Ha sumat correctament els numeradors, però el denominador havia de continuar sent $${d.d}$.`, // C2 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.', // E2-3
                 `S'ha equivocat perquè els denominadors s'han de multiplicar: $${Array(d.k).fill(d.d).join(' · ')} = ${d.d ** d.k}$.`, // E2-4 (el David; «perquè», 29/11)
@@ -466,14 +466,14 @@ const PERQUE = {
         // amb una sola fracció canviada, en singular (els textos de l'artifact són en plural)
         if (d.canviades.length === 1)
             return {
-                bona: `Ha canviat el denominador per $${d.m}$, però no ha multiplicat el numerador pel mateix nombre: per tant, la fracció ja no val el mateix.`, // E3-2
+                bona: `El denominador comú és $${d.m}$, però el numerador de $${fr(d.canviades[0].n, d.canviades[0].d)}$ ha de ser $${(d.canviades[0].n * d.m) / d.canviades[0].d}$.`, // C3 (el David, 30/11)
                 dolentes: [
                     `Ha canviat el denominador per $${d.m}$, però havia de sumar el mateix nombre al numerador: ${suma}.`, // E3-5
                     `S'ha equivocat perquè, si el denominador canvia, el numerador s'ha de multiplicar per $${d.m}$.`, // E3-6
                 ],
             };
         return {
-            bona: `Ha canviat els denominadors per $${d.m}$, però no ha multiplicat els numeradors pel mateix nombre: per tant, les fraccions ja no valen el mateix.`, // E3-2
+            bona: `El denominador comú és $${d.m}$, però els numeradors de ${llista(d.canviades.map(c => `$${fr(c.n, c.d)}$`))} han de ser ${llista(d.canviades.map(c => `$${(c.n * d.m) / c.d}$`))}.`, // C3 (el David, 30/11)
             dolentes: [
                 `Ha canviat els denominadors per $${d.m}$, però havia de sumar el mateix nombre als numeradors: ${suma}.`, // E3-5
                 `S'ha equivocat perquè, si els denominadors canvien, els numeradors s'han de multiplicar per $${d.m}$.`, // E3-6
@@ -484,7 +484,7 @@ const PERQUE = {
     },
     PRODUCTE_EN_CREU(d) {
         return {
-            bona: 'Ha multiplicat en creu: en una multiplicació, es multipliquen els numeradors entre si i els denominadors entre si.', // R1
+            bona: 'Ha multiplicat en creu com si fos una divisió de fraccions.', // C4 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè les fraccions sempre es multipliquen en creu.', // E7-3
                 'Ha multiplicat en creu, però havia de sumar els numeradors i els denominadors.', // E7-4
@@ -495,7 +495,7 @@ const PERQUE = {
     },
     PRODUCTE_DENOMINADOR_IGUAL(d) {
         return {
-            bona: `Ha deixat el denominador $${d.d}$, com en una suma: en una multiplicació, també s'han de multiplicar els denominadors.`, // E8-2
+            bona: `Ha deixat el denominador $${d.d}$, però hauria d'haver escrit $${d.d * d.d}$.`, // C5 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè quan els denominadors són iguals es deixa el mateix denominador.', // E8-3
                 `S'ha equivocat perquè els denominadors es sumen: $${d.d} + ${d.d} = ${2 * d.d}$.`, // E8-4 (el David)
@@ -526,7 +526,7 @@ const PERQUE = {
     },
     DIVISIO_DENOMINADOR_IGUAL(d) {
         return {
-            bona: `Ha dividit $${d.a} : ${d.c}$ i ha deixat el denominador $${d.d}$, com en una suma: en una divisió, s'havia de multiplicar per la inversa.`, // R4-2
+            bona: `Ha dividit els numeradors ($${d.a} : ${d.c}$) i ha copiat el denominador: així no es divideixen les fraccions.`, // C6 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè quan els denominadors són iguals es deixa el mateix denominador.', // E11-3
                 "S'ha equivocat perquè les fraccions amb el mateix denominador no es poden dividir.", // E11-6
@@ -537,7 +537,7 @@ const PERQUE = {
     },
     ENTER_DALT_I_BAIX(d) {
         return {
-            bona: `Ha multiplicat $${d.n}$ pel numerador i també pel denominador: un nombre enter només multiplica el numerador.`, // E12-2
+            bona: `El $${d.n}$ només multiplica el numerador, no el denominador.`, // C7 (el David, 30/11)
             dolentes: [
                 `És correcte, perquè el $${d.n}$ multiplica el numerador i el denominador.`, // E12-3 (el David)
                 `Només s'ha de multiplicar el $${d.n}$ pel denominador.`, // E12-4 (el David)
@@ -556,10 +556,9 @@ const PERQUE = {
         };
     },
     ESQUERRA_DRETA(d) {
-        const fet = `${d.a} ${d.o} ${d.b}`,
-            calia = `${d.b} ${d.m} ${d.c}`;
+        const fet = `${d.a} ${d.o} ${d.b}`;
         return {
-            bona: `Ha fet $${fet}$ abans que $${calia}$, i ${nomOp(d.m)} va primer.`, // E15-2
+            bona: `Ha fet $${fet}$, però ${nomOp(d.m)} va abans que ${nomOp(d.o)}.`, // C8 (el David, 30/11)
             dolentes: [
                 `S'ha equivocat perquè havia de començar per ${nomOp(d.o)}.`, // E15-3 (el David)
                 `Ha fet $${fet}$, i havia de fer primer $${d.a} ${d.m} ${d.c}$.`, // E15-7

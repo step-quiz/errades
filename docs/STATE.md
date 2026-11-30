@@ -151,9 +151,11 @@ in the repository: `js/fraccions/generador.js`, `data/errors-fraccions.json`, `t
 Localitza l'errada» (slug `e372af5f-66a5-4a6e-b991-5e374f961d1b`; db `respostes/<M01–M30>` = `{decisio, comentari}`,
 `general/general`, `rep` = Claude; regenerate with `node eines/fraccions-mostra.mjs out.html` and republish). Stage 2 (the
 page `fraccions.html`, index, levels, code `LF`, keypad, browser test) is done too (29/11/2026, at David's request
-before the sample review). Open: David reviews the sample; the true «Per què?» sentence is the longest in 88 % of
-fraction examples (audit P3 asks < 45 %): he asked for shorter ones, proposed in the artifact «Fraccions · frases certes
-més curtes» (slug `ffd84af4-0834-4bd0-b905-c8fbe44d545a`). The level-2 label became «Una errada. Operació
+before the sample review). Open: David reviews the sample (republished 30/11/2026 with the current generator:
+https://claude.ai/artifact/UXpXhkwBhYmWYaP2ce4pJQ; the 29/11 artifacts cannot be read from Claude Code sessions). Done
+30/11/2026: shorter true «Per què?» sentences C1–C8 (artifact «Frases certes més curtes»,
+https://claude.ai/artifact/9ePP2vPbiqVsu1EpVG6A9w): the true sentence is now the longest in 14 % of fraction examples
+(was 88 %; audit P3 asks < 45 %) and the shortest in 29 %. The level-2 label became «Una errada. Operació
 amb parèntesis o nombres enters» (David, 29/11/2026). Stage 3: `'errades-fraccions': 'LF'` in
 `operacions/js/exercise-codes.js` and its README, delivered as a separate ZIP on 29/11/2026 (check it is in
 `step-quiz/operacions` before relying on the analyser reading `LF`).

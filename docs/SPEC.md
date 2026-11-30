@@ -221,7 +221,8 @@ code `LF`. A12 no curated bank in the first version. A13 three stages (generator
 | `RESTA_NEGATIVA` | negative difference written positive (**deactivated** until negatives exist, A2) | `4/9 − 7/9 → 3/9` |
 
 Rejected: E4, E5, E6, E14, E16 (README «Operations with fractions»). The sentences are David's choices (artifact E*, L1,
-R1–R5).
+R1–R5); the true sentences of E1, E2, E3, E7, E8, E11, E12, E15 were shortened on 30/11/2026 (artifact «Frases certes
+més curtes», C1–C8; audit P3).
 
 ## 6. Levels and URL parameters
 

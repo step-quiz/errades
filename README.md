@@ -304,6 +304,12 @@ to fix), E7-6 written in the project notation (`{2 · 9|3}` instead of LaTeX) wi
 singular when only one fraction changes denominator. Conditions keep distractors true to the numbers (E3-7 only with two
 fractions whose lcm is not the product; E7-6 not when the second denominator is 1; R2-5 only if the divisor is smaller;
 E11-7 only if the true result is larger than the first fraction). E15 has exactly 2 distractors (both always shown).
+The **true** sentences of E1, E2, E3, E7, E8, E11, E12 and E15 were replaced on 30/11/2026 (review artifact «Frases
+certes més curtes», https://claude.ai/artifact/9ePP2vPbiqVsu1EpVG6A9w, points C1–C8, marked `// C1`… in the code):
+David's own rewrites, trimmed or lengthened by Claude and approved by him, so that the true sentence is neither
+systematically the longest nor the shortest of the three (audit P3). Measured over 200 examples: longest 14 % (was 88 %),
+shortest 29 %. C3 names the fraction and its correct numerator («el numerador de ${8|3}$ ha de ser $24$»; plural with
+`llista` when several fractions change); C5 writes the correct denominator `d·d` (both denominators are equal in that rule).
 Correct-line texts (L1, R5): common denominator (L1-1), numerators (L1-2), product (L1-3, R5-2), inverse (R5-1),
 computed products (L1-5), simplification (L1-6; «les fraccions» for several), bracket (L1-7), whole as `n/1` (L1-8);
 anything else «Aquesta línia ja és correcta.». L1-9 is unused: the pupil never reduces a sum before a product.
