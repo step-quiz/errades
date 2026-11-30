@@ -144,6 +144,15 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
      (correct-line texts that say the operation, for David to review). All texts are David's: propose, never apply.
    - Stage 4 done (README «Audit 2»): W1 (code `LE` / `LP`; operacions gets them in its own ZIP) and W2. Audit 2 is
      complete (P8 and W3 not done, by David's decision).
+9. Fractions «for later» (review artifact «Fraccions: més endavant», https://claude.ai/artifact/LLazw44X11Ybmj6LSNg2xo,
+   30/11/2026, all 9 points «Sí»), in three stages: **(1) bank — done** (`data/banc-fraccions.json` = approved sample
+   M01–M30, shared `js/motor/banc.js`; B3: order-of-operations bank later); (2) decimals D1 (a): now and then a correct
+   line like `{15|30} = {7,5|15}`, levels 3 and 5 only, at most one per example, correct-line text «Aquesta línia és
+   correcta: ${7,5|15}$ val el mateix que ${15|30}$.»; no comma key needed (D2); (3) negatives N1–N4: index option
+   «Nombres negatius» (`negatius=1`, off by default, all levels), negative fractions in statements and results, sign
+   always in front (`−{2|3}`, in brackets after an operator), denominators positive; new types E17 `RESTA_NEGATIVA`
+   (enable), sign rule in products/quotients, «menys per menys» `a − (−b) → a − b`; their «Per què?» sentences and a
+   sample go to David in a review artifact before pupils see them.
 
 ## Fractions (chapter 3)
 
