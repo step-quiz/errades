@@ -286,7 +286,9 @@ and `DIVISIO_DENOMINADOR_IGUAL` can occur. Plausibility filter (A8) on every typ
 | `ENTER_DALT_I_BAIX` | E12 | `3 · 2/5 → {3 · 2\|3 · 5}` (form 2 only) | Llinares & Sánchez, error 9; NCETM |
 | `ENTER_AL_NUMERADOR` | E13 | `2 + 1/3 → 3/3` (form 2 only) | NCTM 2012; Llinares & Sánchez, error 9 |
 | `ESQUERRA_DRETA` | E15 | `1/2 + 2/3 · 3/4 → 7/6 · 3/4` (never a negative partial result) | Tabak (2019) |
-| `RESTA_NEGATIVA` | E17 | `4/9 − 7/9 → 3/9`. **Deactivated** (`DESACTIVADES`) until there are negative numbers (A2, David 29/11/2026). | Brown & Burton (1978) |
+| `RESTA_NEGATIVA` | E17 | `4/9 − 7/9 → 3/9`. Only with `negatius=1` (N4, 30/11/2026; before that «deactivated», A2). | Brown & Burton (1978) |
+| `SIGNE_PRODUCTE` | N4-2 | `(−{2\|3}) · (−{3\|4}) → −{2 · 3\|3 · 4}`; `{1\|2} · (−{3\|4}) → {1 · 3\|2 · 4}`. Only with `negatius=1`. | Vlassis (2004); like `SIGNE_PRODUCTE` of the order of operations |
+| `MENYS_PER_MENYS` | N4-3 | `{1\|2} − (−{1\|3}) → {1\|2} − {1\|3}`. Only with `negatius=1`. | Vlassis (2004) |
 
 Rejected by David (not in the code): E4 numerator times the other denominator, E5 simplifying by subtracting, E6
 simplifying only the numerator (his remark: pupils write `15/30 = 7,5/15`, which N1 cannot call an error), E14 a whole
@@ -306,6 +308,19 @@ to fix), E7-6 written in the project notation (`{2 · 9|3}` instead of LaTeX) wi
 singular when only one fraction changes denominator. Conditions keep distractors true to the numbers (E3-7 only with two
 fractions whose lcm is not the product; E7-6 not when the second denominator is 1; R2-5 only if the divisor is smaller;
 E11-7 only if the true result is larger than the first fraction). E15 has exactly 2 distractors (both always shown).
+**Negative numbers (N1–N4, David, 30/11/2026; URL `negatius=1`, no index option until David approves the sentences and a
+sample):** `enunciat` makes one statement fraction negative 80 % of the time, in front (`−{2|3} · {3|4}`) or after an operator in
+brackets (`{1|2} − (−{1|3})`); denominators are always positive and the sign is always in front (N3: never `{−2|3}`).
+Products carry the sign in front with unsigned factors (`M(n, d, s)`: `−{2 · 3|3 · 4}`); after a + or a −, the sign of a
+product is merged into the operation (`{1|5} + {1|2} · (−{3|4}) → {1|5} − {1 · 3|2 · 4}`); the inverse of a negative fraction
+is negative. New step `sig` (after `calc` and `simp`, before `md`): a negative after a + or a − loses its brackets in a
+line of its own (`− (−{1|3}) → + {1|3}`; correct-line text «Aquesta línia és correcta: $− (−{1|3})$ és $+ {1|3}$.»). The eleven
+earlier rules only fire on positive operands (`positiu`, `totsPositius`): their sentences talk about positive numbers. The
+three negative-only types (`DESACTIVADES` = `RESTA_NEGATIVA`, `SIGNE_PRODUCTE`, `MENYS_PER_MENYS`) join the session deck
+(`tipusPer(forma, { negatius })`, used by `exempleGenerat` in `js/motor/activitat.js`) only with `negatius=1`; no bank
+examples then (they are all positive). The «Per què?» sentences of `SIGNE_PRODUCTE` and `MENYS_PER_MENYS` and the `sig` text are
+Claude's proposals awaiting David's review. Without `negatius=1` every example is identical to before (300-example fingerprint).
+
 **Decimal line (D1, David, 30/11/2026):** at levels 3 and 5 (errors not announced), generated examples (never bank ones)
 get, whenever possible, one correct line where the pupil halves a fraction with an odd numerator before simplifying:
 `{21|18} → {10,5|9} → {7|6}` (`ambDecimal` in `generador.js`, called by `pagina.js`; only on a single-fraction

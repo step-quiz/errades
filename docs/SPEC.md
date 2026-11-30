@@ -218,7 +218,9 @@ code `LF`. A12 no curated bank in the first version (superseded 30/11/2026, B1/B
 | `ENTER_DALT_I_BAIX` | a whole multiplies numerator and denominator | `3 · 2/5 → {3 · 2\|3 · 5}` |
 | `ENTER_AL_NUMERADOR` | a whole added to the numerator | `2 + 1/3 → 3/3` |
 | `ESQUERRA_DRETA` | left to right, ignoring precedence | `1/2 + 2/3 · 3/4 → 7/6 · 3/4` |
-| `RESTA_NEGATIVA` | negative difference written positive (**deactivated** until negatives exist, A2) | `4/9 − 7/9 → 3/9` |
+| `RESTA_NEGATIVA` | negative difference written positive (only with `negatius=1`, N4, 30/11/2026) | `4/9 − 7/9 → 3/9` |
+| `SIGNE_PRODUCTE` | sign rule in a product (only with `negatius=1`) | `(−2/3) · (−3/4) → −{2 · 3\|3 · 4}` |
+| `MENYS_PER_MENYS` | a negative that is subtracted keeps its minus (only with `negatius=1`) | `1/2 − (−1/3) → 1/2 − 1/3` |
 
 Rejected: E4, E5, E6, E14, E16 (README «Operations with fractions»). The sentences are David's choices (artifact E*, L1,
 R1–R5); the true sentences of E1, E2, E3, E7, E8, E11, E12, E15 were shortened on 30/11/2026 (artifact «Frases certes

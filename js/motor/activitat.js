@@ -34,13 +34,14 @@ import { tipusSessio } from './exemple.js';
 export const llavorExercici = (base, i) => (base + i * 7919) >>> 0;
 export const CODIS = { equacions: 'LE', prioritat: 'LP', fraccions: 'LF' };
 
-export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA }, nivell, noerrors, base, i, nomesTipus = null) {
+export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA, tipusPer }, nivell, noerrors, base, i, nomesTipus = null, extra = {}) {
     const llavor = llavorExercici(base, i);
     const p = parametres(nivell, noerrors, llavor);
     // la carta de cada errada: les errades dels exercicis d'abans ja n'han fet servir
     let k = 0;
     for (let j = 0; j < i; j++) k += parametres(nivell, noerrors, llavorExercici(base, j)).errades;
-    const daquesta = (TIPUS_PER_FORMA && TIPUS_PER_FORMA[p.forma]) || [];
+    // la baralla de tipus: tipusPer(forma, extra) si el generador en té (fraccions amb negatius), si no TIPUS_PER_FORMA
+    const daquesta = (tipusPer ? tipusPer(p.forma, extra) : TIPUS_PER_FORMA && TIPUS_PER_FORMA[p.forma]) || [];
     // el repàs (W2) només vol els tipus que han costat, si n'hi ha cap que encaixi amb aquest nivell
     const filtrats = nomesTipus ? daquesta.filter(t => nomesTipus.includes(t)) : [];
     const llista = filtrats.length ? filtrats : daquesta;
@@ -50,7 +51,7 @@ export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA }, ni
     const proves = [{ compensades: p.compensades, tipus, prefereix }, { compensades: p.compensades }, { errades: Math.max(1, p.errades) }];
     for (const [n, o] of proves.entries()) {
         try {
-            return perPagina(generaExemple({ llavor, nivell: p.forma, errades: p.errades, ...o }));
+            return perPagina(generaExemple({ llavor, nivell: p.forma, errades: p.errades, ...extra, ...o }));
         } catch (e) {
             if (n === proves.length - 1) throw e;
         }
