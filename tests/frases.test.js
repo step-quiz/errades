@@ -18,6 +18,9 @@ igual(render('El \\oposite{[a]}, el \\signe{[b]} i el \\nosign{[c]}.', { a: '−
 igual(render('Un $\\bold{\\oposite{[b]}}$.', { b: '3' }), 'Un $**−3**$.', 'negreta i oposat dins d\'una fórmula');
 igual(render('Ha \\bold{oblidat} el \\bold{$[x]$ sencer}.', { x: '3x' }), 'Ha **oblidat** el $**3x**$** sencer**.', 'la negreta no travessa cap $');
 igual(render('Caldria \\bold{tots } els termes.', {}), 'Caldria **tots** els termes.', "l'espai de dins de la negreta queda fora");
+igual(render('El signe del $[b]$, el $[b]$ i al $[b]$.', { b: '1' }), "El signe de l'$1$, l'$1$ i a l'$1$.", "«de l'1» (situacions, D1)");
+igual(render('El $[b]$ i del $[b]$.', { b: '11' }), "L'$11$ i de l'$11$.", "«l'11»");
+igual(render('Del $[b]$, el $[c]$ i el $[d]$.', { b: '12', c: '−1', d: '7' }), 'Del $12$, el $−1$ i el $7$.', "cap apòstrof davant de 12, −1 o 7");
 igual(render('El $[a]$ i el $[b]$.', { a: '1' }), null, 'si falta un valor, la frase no surt');
 igual(render('[al membre] [costat]', { costat: "de l'esquerra" }), "[al membre] de l'esquerra", '[costat] és text; els de «membre» es deixen');
 igual(oposat('−9x + 10'), '9x − 10', "l'oposat de dos termes");
@@ -78,5 +81,30 @@ const banc = JSON.parse(fs.readFileSync(new URL('../data/banc.json', import.meta
 for (const ex of banc)
     for (const e of Object.values(ex.errades))
         for (const [t] of e.perque) ok(!/[[\]\\]|undefined|null/.test(posaParaula(t)), `${ex.banc}: ${t}`);
+
+// DEN1 i DEN2 (situacions, 30/11/2026): F85 només amb una fracció amb un − davant (E1); F81 en singular o en plural (E2)
+{
+    let vistos = 0;
+    for (let s = 1; s <= 300; s++) {
+        let ex;
+        try {
+            ex = generaExemple({ llavor: s, nivell: 2, errades: 1, filtre: c => c.id === 'DENOMINADORS' });
+        } catch (e) {
+            continue;
+        }
+        for (const e of Object.values(ex.errades)) {
+            if (e.tipus !== 'DENOMINADORS') continue;
+            vistos++;
+            const l0 = ex.linies[0].map(String);
+            const menys = l0.some(x => /^− \{/.test(x));
+            const txt = e.perque.map(o => o[0]).join(' | ');
+            if (!menys) ok(!/només canvia el signe del primer terme/.test(txt), `DEN2 F85 sense cap fracció amb − davant (llavor ${s})`);
+            const sense = l0.filter(x => x !== '=' && !/\{/.test(x)).length;
+            if (/el terme que no té denominador/.test(txt)) ok(sense === 1, `F81 en singular amb un sol terme sense denominador (llavor ${s})`);
+            if (/els termes que no tenen denominador/.test(txt)) ok(sense > 1, `F81 en plural amb més d'un terme (llavor ${s})`);
+        }
+    }
+    ok(vistos > 20, 'DENOMINADORS: prou exemples per a les proves de DEN1 i DEN2');
+}
 
 informe('frases');

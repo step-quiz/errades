@@ -491,7 +491,7 @@ export const REGLES = {
                     if (esX(t)) return [X(t.c.per(q(Mx)))];
                     return [N(t.v.per(q(Mx)))];
                 });
-            return { linia: linia(fes(l.L), buit(fes(l.R))), dades: { variant, t: dq, M: Mx } };
+            return { linia: linia(fes(l.L), buit(fes(l.R))), dades: { variant, t: dq, M: Mx, menys: ds.some(t => t.s < 0), sense: [...l.L, ...l.R].filter(t => t.k !== 'd').length } };
         },
         expl(d) {
             if (d.variant === 'signe') return `El signe $−$ de davant de la fracció afecta tot el numerador: en treure el denominador, el $${menys(d.t.b)}$ també havia de canviar de signe.`;
