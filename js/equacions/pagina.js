@@ -18,11 +18,10 @@
  * ============================================================================
  */
 import * as generador from './generador.js';
-import { creaAtzar } from './generador.js';
+import { DESACTIVADES } from './generador.js';
 import { exempleAmbParaula } from './frases.js';
-import { encaixaBanc, PROPORCIO_BANC } from './nivells.js';
-import { barreja } from '../motor/atzar.js';
-import { engega, exempleGenerat, llavorExercici } from '../motor/activitat.js';
+import { exempleDelBanc } from '../motor/banc.js';
+import { engega, exempleGenerat } from '../motor/activitat.js';
 import { llegeixParametres } from '../motor/parametres.js';
 
 export { llegeixParametres };
@@ -33,28 +32,8 @@ export function exempleSessio(i, { base, nivell, noerrors, banc = [], membre = '
     if (repas) return exempleAmbParaula(exempleGenerat(generador, nivell, false, base, i, repas), membre);
     return exempleAmbParaula(exempleBrut(i, { base, nivell, noerrors, banc }), membre);
 }
-/** L'atzar de l'exercici i: el primer valor decideix si surt del banc (R6). */
-const atzarExercici = (base, i) => creaAtzar((llavorExercici(base, i) ^ 0x5bd1e995) >>> 0);
-/**
- * Els exemples del banc d'una sessió no es repeteixen (auditoria E1, 28/11/2026): la k-èsima vegada que un exercici
- * surt del banc, agafa la posició k d'una permutació del banc feta amb la llavor de la sessió. Només si el banc
- * s'acaba es torna a començar, amb una altra permutació. Les opcions es barregen amb la llavor de l'exercici.
- */
-function delBancSessio(i, base, delBanc) {
-    let k = 0;
-    for (let j = 0; j < i; j++) if (atzarExercici(base, j)() < PROPORCIO_BANC) k++;
-    const volta = Math.floor(k / delBanc.length);
-    const ordre = barreja(creaAtzar(((base ^ 0x2c1b3c6d) + volta * 104729) >>> 0), delBanc);
-    const ex = ordre[k % delBanc.length];
-    const r = creaAtzar((llavorExercici(base, i) ^ 0x68e31da4) >>> 0);
-    const errades = {};
-    for (const [j, e] of Object.entries(ex.errades || {})) errades[j] = { ...e, perque: barreja(r, e.perque), opcions: barreja(r, e.opcions) };
-    return { ...ex, errades };
-}
 function exempleBrut(i, { base, nivell, noerrors, banc }) {
-    const delBanc = banc.filter(b => encaixaBanc(b, nivell, noerrors));
-    if (delBanc.length && atzarExercici(base, i)() < PROPORCIO_BANC) return delBancSessio(i, base, delBanc);
-    return exempleGenerat(generador, nivell, noerrors, base, i);
+    return exempleDelBanc(i, { base, nivell, noerrors, banc, desactivades: DESACTIVADES }) || exempleGenerat(generador, nivell, noerrors, base, i);
 }
 
 engega({

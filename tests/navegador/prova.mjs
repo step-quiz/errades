@@ -54,6 +54,7 @@ const { termeUnic } = await import('../../js/motor/estat.js');
 const CV = await import('../../js/motor/codi-verificacio.js');
 const ERRORS = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'errors.json'), 'utf8'));
 const BANC = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'banc.json'), 'utf8')).exemples;
+const BANC_FR = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'banc-fraccions.json'), 'utf8')).exemples;
 const sessio = (base, i = 0, nivell = 1, noerrors = false) => PAG.exempleSessio(i, { base, nivell, noerrors, banc: BANC });
 const primera = ex => Object.keys(ex.errades).map(Number).sort((a, b) => a - b)[0];
 const [LT_LLAVOR, LT] = (() => {
@@ -504,12 +505,12 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         const { escrivible } = await import('../../js/motor/escriure.js');
         let ll = 1;
         const bo = l => {
-            const ex = PF.exempleSessio(0, { base: l, nivell: 2, noerrors: false });
+            const ex = PF.exempleSessio(0, { base: l, nivell: 2, noerrors: false, banc: BANC_FR });
             const j = Number(Object.keys(ex.errades)[0]);
             return j >= 2 && escrivible(ex.errades[j], ex.linies[j]) && /\{\d+\|\d+\}/.test(ex.errades[j].fitxesBona[ex.errades[j].terme]);
         };
         while (!bo(ll)) ll++;
-        const exF = PF.exempleSessio(0, { base: ll, nivell: 2, noerrors: false });
+        const exF = PF.exempleSessio(0, { base: ll, nivell: 2, noerrors: false, banc: BANC_FR });
         const eF = Number(Object.keys(exF.errades)[0]);
         await pg.goto(BASE + `fraccions.html?nivell=2&encercla=0&escriu=1&totaloperations=1&llavor=${ll}`);
         await pg.waitForSelector('#llibreta .ln');

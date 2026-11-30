@@ -1,7 +1,8 @@
 // eines/fraccions-mostra.mjs — la mostra d'exemples de fraccions perquè el David la revisi abans que la vegi cap alumne
 // (etapa 1 del capítol de fraccions, A13; 29/11/2026).
 //
-//   node eines/fraccions-mostra.mjs [sortida.html]      (per defecte: fraccions-mostra.html, a la carpeta on ets)
+//   node eines/fraccions-mostra.mjs [sortida.html] [--banc]   (per defecte: fraccions-mostra.html, a la carpeta on ets;
+//   amb --banc, escriu també data/banc-fraccions.json, el banc de fraccions)
 //
 // - 30 exemples del generador (js/fraccions/generador.js): un de cada tipus d'errada a cada forma (nivell 1 i
 //   nivell 2), quatre amb dues errades, dos amb errades que es compensen, dos sense cap errada i dos més a l'atzar.
@@ -221,7 +222,14 @@ pinta();
 </body>
 </html>
 `;
-const sortida = process.argv[2] || 'fraccions-mostra.html';
+const args = process.argv.slice(2).filter(a => a !== '--banc');
+const sortida = args[0] || 'fraccions-mostra.html';
 fs.writeFileSync(sortida, html);
 console.log(`${sortida}: ${dades.length} exemples`);
+// --banc: els mateixos exemples, al banc de fraccions (B2 del David, 30/11/2026: la mostra aprovada és el primer lot)
+if (process.argv.includes('--banc')) {
+    const banc = { _que_es: "Banc d'exemples de fraccions revisats pel David (B1 i B2, 30/11/2026). Lot 1 = la mostra M01–M30 aprovada el 30/11/2026 (eines/fraccions-mostra.mjs --banc). Format de perPagina(); banc = identificador del lot i de l'exemple.", exemples: dades.map(d => ({ ...d.ex, banc: 'mostra-' + d.id })) };
+    fs.writeFileSync(new URL('data/banc-fraccions.json', arrel), JSON.stringify(banc, null, 1) + '\n');
+    console.log('data/banc-fraccions.json: ' + banc.exemples.length + ' exemples');
+}
 for (const d of dades) console.log(`${d.id} ${d.titol.padEnd(58)} ${d.ex.linies.map(l => l.join(' ')).join('  |  ')}`);

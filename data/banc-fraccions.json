@@ -1,0 +1,2689 @@
+{
+ "_que_es": "Banc d'exemples de fraccions revisats pel David (B1 i B2, 30/11/2026). Lot 1 = la mostra M01–M30 aprovada el 30/11/2026 (eines/fraccions-mostra.mjs --banc). Format de perPagina(); banc = identificador del lot i de l'exemple.",
+ "exemples": [
+  {
+   "activitat": "fraccions",
+   "llavor": 40,
+   "nivell": 1,
+   "alumne": "la Noa",
+   "linies": [
+    [
+     "{1|2}",
+     "· {7|2}",
+     "+ {1|5}"
+    ],
+    [
+     "=",
+     "{1 · 7|2 · 2}",
+     "+ {1|5}"
+    ],
+    [
+     "=",
+     "{7|4}",
+     "+ {1|5}"
+    ],
+    [
+     "=",
+     "{8|9}"
+    ]
+   ],
+   "errades": {
+    "3": {
+     "tipus": "SUMA_NUM_DEN",
+     "terme": 1,
+     "expl": "Per sumar fraccions amb denominadors diferents, primer s'han de reduir a comú denominador.",
+     "bona": "= {35|20} + {4|20}",
+     "fitxesBona": [
+      "=",
+      "{35|20}",
+      "+ {4|20}"
+     ],
+     "perque": [
+      [
+       "Ha sumat directament els numeradors i els denominadors, sense reduir a comú denominador.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè les fraccions amb denominadors diferents no es poden sumar.",
+       false
+      ],
+      [
+       "Ha sumat bé els numeradors, però havia de multiplicar els denominadors: $4 · 5 = 20$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {37|20} + {4|20}",
+       false
+      ],
+      [
+       "= {7|20} + {1|20}",
+       false
+      ],
+      [
+       "= {35|20} + {4|20}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "2": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{39|20}",
+   "compensades": false,
+   "banc": "mostra-M01"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 66,
+   "nivell": 1,
+   "alumne": "en Pau",
+   "linies": [
+    [
+     "{1|4}",
+     "+ {3|2}",
+     "+ {7|2}"
+    ],
+    [
+     "=",
+     "{1|4}",
+     "+ {6|4}",
+     "+ {14|4}"
+    ],
+    [
+     "=",
+     "{21|12}"
+    ],
+    [
+     "=",
+     "{7|4}"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "SUMA_DENOMINADORS",
+     "terme": 1,
+     "expl": "Quan les fraccions tenen el mateix denominador, se sumen els numeradors i el denominador no canvia.",
+     "bona": "= {21|4}",
+     "fitxesBona": [
+      "=",
+      "{21|4}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè, quan els denominadors són iguals, s'han de multiplicar els numeradors.",
+       false
+      ],
+      [
+       "És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.",
+       false
+      ],
+      [
+       "Ha sumat correctament els numeradors, però el denominador havia de continuar sent $4$.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {21|4}",
+       true
+      ],
+      [
+       "= {22|4}",
+       false
+      ],
+      [
+       "= {20|4}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $4$.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $3$."
+   },
+   "nota": null,
+   "solucio": "{21|4}",
+   "compensades": false,
+   "banc": "mostra-M02"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 29,
+   "nivell": 1,
+   "alumne": "en Biel",
+   "linies": [
+    [
+     "{2|3}",
+     "+ {4|5}",
+     "− {1|3}"
+    ],
+    [
+     "=",
+     "{2|15}",
+     "+ {4|15}",
+     "− {1|15}"
+    ],
+    [
+     "=",
+     "{5|15}"
+    ],
+    [
+     "=",
+     "{1|3}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "NUMERADORS_IGUALS",
+     "terme": 1,
+     "termes": [
+      1,
+      2,
+      3
+     ],
+     "expl": "Quan es canvia el denominador d'una fracció, el numerador s'ha de multiplicar pel mateix nombre.",
+     "bona": "= {10|15} + {12|15} − {5|15}",
+     "fitxesBona": [
+      "=",
+      "{10|15}",
+      "+ {12|15}",
+      "− {5|15}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè, si els denominadors canvien, els numeradors s'han de multiplicar per $15$.",
+       false
+      ],
+      [
+       "Ha canviat els denominadors per $15$, però havia de sumar el mateix nombre als numeradors: $2 + 12$, $4 + 10$ i $1 + 12$.",
+       false
+      ],
+      [
+       "El denominador comú és $15$, però els numeradors de ${2|3}$, ${4|5}$ i ${1|3}$ han de ser $10$, $12$ i $5$.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {10|15} + {12|15} − {7|15}",
+       false
+      ],
+      [
+       "= {10|15} + {13|15} − {5|15}",
+       false
+      ],
+      [
+       "= {10|15} + {12|15} − {5|15}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: $2 + 4 − 1 = 5$, i el denominador no canvia.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $5$."
+   },
+   "nota": null,
+   "solucio": "{17|15}",
+   "compensades": false,
+   "banc": "mostra-M03"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 7,
+   "nivell": 1,
+   "alumne": "en Wei",
+   "linies": [
+    [
+     "{2|7}",
+     "· {3|5}",
+     "+ {9|7}"
+    ],
+    [
+     "=",
+     "{2 · 5|7 · 3}",
+     "+ {9|7}"
+    ],
+    [
+     "=",
+     "{10|21}",
+     "+ {9|7}"
+    ],
+    [
+     "=",
+     "{10|21}",
+     "+ {27|21}"
+    ],
+    [
+     "=",
+     "{37|21}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 1,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= {2 · 3|7 · 5} + {9|7}",
+     "fitxesBona": [
+      "=",
+      "{2 · 3|7 · 5}",
+      "+ {9|7}"
+     ],
+     "perque": [
+      [
+       "Ha multiplicat en creu, però havia de sumar els numeradors i els denominadors.",
+       false
+      ],
+      [
+       "És correcte, perquè les fraccions sempre es multipliquen en creu.",
+       false
+      ],
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2 · 3|7 · 5} + {9|6}",
+       false
+      ],
+      [
+       "= {2 · 3|7 · 5} + {9|7}",
+       true
+      ],
+      [
+       "= {1 · 3|7 · 5} + {9|7}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "3": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $21$.",
+    "4": "Aquesta línia és correcta: $10 + 27 = 37$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "{51|35}",
+   "compensades": false,
+   "banc": "mostra-M04"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 61,
+   "nivell": 1,
+   "alumne": "la Nerea",
+   "linies": [
+    [
+     "{1|5}",
+     "+ {4|5}",
+     "· {2|5}"
+    ],
+    [
+     "=",
+     "{1|5}",
+     "+ {4 · 2|5}"
+    ],
+    [
+     "=",
+     "{1|5}",
+     "+ {8|5}"
+    ],
+    [
+     "=",
+     "{9|5}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "PRODUCTE_DENOMINADOR_IGUAL",
+     "terme": 2,
+     "expl": "En una multiplicació de fraccions, també es multipliquen els denominadors, encara que siguin iguals.",
+     "bona": "= {1|5} + {4 · 2|5 · 5}",
+     "fitxesBona": [
+      "=",
+      "{1|5}",
+      "+ {4 · 2|5 · 5}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè les fraccions amb el mateix denominador no es poden multiplicar.",
+       false
+      ],
+      [
+       "Ha deixat el denominador $5$, però hauria d'haver escrit $25$.",
+       true
+      ],
+      [
+       "És correcte, perquè quan els denominadors són iguals es deixa el mateix denominador.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {1|5} + {4 · 5|5 · 2}",
+       false
+      ],
+      [
+       "= {1|5} + {4 · 2|5 · 5}",
+       true
+      ],
+      [
+       "= 1 · {2|5}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "3": "Aquesta línia és correcta: $1 + 8 = 9$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "{13|25}",
+   "compensades": false,
+   "banc": "mostra-M05"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 29,
+   "nivell": 1,
+   "alumne": "la Nerea",
+   "linies": [
+    [
+     "{3|4}",
+     "+ {1|2}",
+     ": {3|2}"
+    ],
+    [
+     "=",
+     "{3|4}",
+     "+ {1|2}",
+     "· {3|2}"
+    ],
+    [
+     "=",
+     "{3|4}",
+     "+ {1 · 3|2 · 2}"
+    ],
+    [
+     "=",
+     "{3|4}",
+     "+ {3|4}"
+    ],
+    [
+     "=",
+     "{6|4}"
+    ],
+    [
+     "=",
+     "{3|2}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "DIVISIO_SENSE_INVERSA",
+     "terme": 3,
+     "expl": "Dividir per una fracció és multiplicar per la seva inversa: la segona fracció s'ha de girar.",
+     "bona": "= {3|4} + {1|2} · {2|3}",
+     "fitxesBona": [
+      "=",
+      "{3|4}",
+      "+ {1|2}",
+      "· {2|3}"
+     ],
+     "perque": [
+      [
+       "Ha canviat la divisió per una multiplicació, però no ha girat ${3|2}$: havia de multiplicar per la inversa.",
+       true
+      ],
+      [
+       "És correcte, perquè per dividir fraccions es multipliquen els numeradors entre si i els denominadors entre si.",
+       false
+      ],
+      [
+       "Ha canviat la divisió per una multiplicació, però havia de girar la primera fracció.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {5|4} : {3|2}",
+       false
+      ],
+      [
+       "= {3|4} + {1|2} · {2|3}",
+       true
+      ],
+      [
+       "= {3|4} + {2|1} · {3|2}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: $3 + 3 = 6$, i el denominador no canvia.",
+    "5": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
+   },
+   "nota": null,
+   "solucio": "{13|12}",
+   "compensades": false,
+   "banc": "mostra-M06"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 66,
+   "nivell": 1,
+   "alumne": "la Lucía",
+   "linies": [
+    [
+     "{1|6}",
+     ": {2|7}",
+     "− {4|7}"
+    ],
+    [
+     "=",
+     "{6|1}",
+     "· {2|7}",
+     "− {4|7}"
+    ],
+    [
+     "=",
+     "{6 · 2|1 · 7}",
+     "− {4|7}"
+    ],
+    [
+     "=",
+     "{12|7}",
+     "− {4|7}"
+    ],
+    [
+     "=",
+     "{8|7}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "INVERTEIX_PRIMERA",
+     "terme": 1,
+     "termes": [
+      1,
+      2
+     ],
+     "expl": "Dividir per una fracció és multiplicar per la inversa de la segona fracció, la que divideix.",
+     "bona": "= {1|6} · {7|2} − {4|7}",
+     "fitxesBona": [
+      "=",
+      "{1|6}",
+      "· {7|2}",
+      "− {4|7}"
+     ],
+     "perque": [
+      [
+       "Ha calculat ${2|7} : {1|6}$, i dona el mateix perquè la divisió és commutativa.",
+       false
+      ],
+      [
+       "És correcte, perquè ha multiplicat per la inversa.",
+       false
+      ],
+      [
+       "Ha girat ${1|6}$, la primera fracció: s'havia de girar la segona, ${2|7}$.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2|6} · {7|2} − {4|7}",
+       false
+      ],
+      [
+       "= {1|6} · {2|7} − {4|7}",
+       false
+      ],
+      [
+       "= {1|6} · {7|2} − {4|7}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: $12 − 4 = 8$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "{1|84}",
+   "compensades": false,
+   "banc": "mostra-M07"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 29,
+   "nivell": 1,
+   "alumne": "l'Èric",
+   "linies": [
+    [
+     "{1|3}",
+     "+ {4|3}",
+     ": {2|3}"
+    ],
+    [
+     "=",
+     "{1|3}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{3|3}"
+    ],
+    [
+     "=",
+     "1"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "DIVISIO_DENOMINADOR_IGUAL",
+     "terme": 2,
+     "expl": "En una divisió de fraccions, el denominador no es queda igual: es multiplica per la inversa.",
+     "bona": "= {1|3} + {4|3} · {3|2}",
+     "fitxesBona": [
+      "=",
+      "{1|3}",
+      "+ {4|3}",
+      "· {3|2}"
+     ],
+     "perque": [
+      [
+       "Ha dividit els numeradors ($4 : 2$) i ha copiat el denominador: així no es divideixen les fraccions.",
+       true
+      ],
+      [
+       "Està malament: havia de ser més petit que ${4|3}$, perquè dividir sempre fa més petit.",
+       false
+      ],
+      [
+       "És correcte, perquè quan els denominadors són iguals es deixa el mateix denominador.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {1|3} + {4|3} · {2|3}",
+       false
+      ],
+      [
+       "= {5|3} : {2|3}",
+       false
+      ],
+      [
+       "= {1|3} + {4|3} · {3|2}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: $1 + 2 = 3$, i el denominador no canvia.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $3$."
+   },
+   "nota": null,
+   "solucio": "{7|3}",
+   "compensades": false,
+   "banc": "mostra-M08"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 73,
+   "nivell": 1,
+   "alumne": "en Wei",
+   "linies": [
+    [
+     "{5|4}",
+     "− {1|4}",
+     "· {1|5}"
+    ],
+    [
+     "=",
+     "1",
+     "· {1|5}"
+    ],
+    [
+     "=",
+     "{1 · 1|5}"
+    ],
+    [
+     "=",
+     "{1|5}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "ESQUERRA_DRETA",
+     "terme": 1,
+     "termes": [
+      1,
+      2
+     ],
+     "expl": "Les multiplicacions i les divisions van abans que les sumes i les restes: la resta no es podia fer encara.",
+     "bona": "= {5|4} − {1 · 1|4 · 5}",
+     "fitxesBona": [
+      "=",
+      "{5|4}",
+      "− {1 · 1|4 · 5}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè havia de començar per la resta.",
+       false
+      ],
+      [
+       "Ha fet ${5|4} − {1|4}$, però la multiplicació va abans que la resta.",
+       true
+      ],
+      [
+       "Ha fet ${5|4} − {1|4}$, i havia de fer primer ${5|4} · {1|5}$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {5|4} − {1 · 1|4 · 5}",
+       true
+      ],
+      [
+       "= {5|4} − {1 · 1|6 · 5}",
+       false
+      ],
+      [
+       "= {5|4} − {1 · 5|4 · 1}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia ja és correcta.",
+    "3": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{6|5}",
+   "compensades": false,
+   "banc": "mostra-M09"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 56,
+   "nivell": 2,
+   "alumne": "en Bilal",
+   "linies": [
+    [
+     "3",
+     "· {1|5}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{3 · 1|5}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{3|5}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{10|8}"
+    ],
+    [
+     "=",
+     "{5|4}"
+    ]
+   ],
+   "errades": {
+    "3": {
+     "tipus": "SUMA_NUM_DEN",
+     "terme": 1,
+     "expl": "Per sumar fraccions amb denominadors diferents, primer s'han de reduir a comú denominador.",
+     "bona": "= {9|15} + {35|15}",
+     "fitxesBona": [
+      "=",
+      "{9|15}",
+      "+ {35|15}"
+     ],
+     "perque": [
+      [
+       "Ha sumat directament els numeradors i els denominadors, sense reduir a comú denominador.",
+       true
+      ],
+      [
+       "Ha sumat bé els numeradors, però havia de multiplicar els denominadors: $5 · 3 = 15$.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè les fraccions amb denominadors diferents no es poden sumar.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {9|15} + {35|15}",
+       true
+      ],
+      [
+       "= {3|15} + {7|15}",
+       false
+      ],
+      [
+       "= {9|15} + {35|14}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
+   },
+   "nota": null,
+   "solucio": "{44|15}",
+   "compensades": false,
+   "banc": "mostra-M10"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 54,
+   "nivell": 2,
+   "alumne": "la Carla",
+   "linies": [
+    [
+     "({2|3} + {8|3})",
+     "· {1|2}"
+    ],
+    [
+     "=",
+     "{10|6}",
+     "· {1|2}"
+    ],
+    [
+     "=",
+     "{5|3}",
+     "· {1|2}"
+    ],
+    [
+     "=",
+     "{5 · 1|3 · 2}"
+    ],
+    [
+     "=",
+     "{5|6}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "SUMA_DENOMINADORS",
+     "terme": 1,
+     "expl": "Quan les fraccions tenen el mateix denominador, se sumen els numeradors i el denominador no canvia.",
+     "bona": "= {10|3} · {1|2}",
+     "fitxesBona": [
+      "=",
+      "{10|3}",
+      "· {1|2}"
+     ],
+     "perque": [
+      [
+       "Ha sumat correctament els numeradors, però el denominador havia de continuar sent $3$.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè els denominadors s'han de multiplicar: $3 · 3 = 9$.",
+       false
+      ],
+      [
+       "És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {10|3} · {1|3}",
+       false
+      ],
+      [
+       "= {9|3} · {1|2}",
+       false
+      ],
+      [
+       "= {10|3} · {1|2}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$.",
+    "3": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "4": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{5|3}",
+   "compensades": false,
+   "banc": "mostra-M11"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 66,
+   "nivell": 2,
+   "alumne": "en Pau",
+   "linies": [
+    [
+     "2",
+     "· {5|3}",
+     "+ {1|2}"
+    ],
+    [
+     "=",
+     "{2 · 5|3}",
+     "+ {1|2}"
+    ],
+    [
+     "=",
+     "{10|3}",
+     "+ {1|2}"
+    ],
+    [
+     "=",
+     "{10|6}",
+     "+ {1|6}"
+    ],
+    [
+     "=",
+     "{11|6}"
+    ]
+   ],
+   "errades": {
+    "3": {
+     "tipus": "NUMERADORS_IGUALS",
+     "terme": 1,
+     "termes": [
+      1,
+      2
+     ],
+     "expl": "Quan es canvia el denominador d'una fracció, el numerador s'ha de multiplicar pel mateix nombre.",
+     "bona": "= {20|6} + {3|6}",
+     "fitxesBona": [
+      "=",
+      "{20|6}",
+      "+ {3|6}"
+     ],
+     "perque": [
+      [
+       "El denominador comú és $6$, però els numeradors de ${10|3}$ i ${1|2}$ han de ser $20$ i $3$.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè, si els denominadors canvien, els numeradors s'han de multiplicar per $6$.",
+       false
+      ],
+      [
+       "Ha canviat els denominadors per $6$, però havia de sumar el mateix nombre als numeradors: $10 + 3$ i $1 + 4$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {20|6} + {3|6}",
+       true
+      ],
+      [
+       "= {11|5}",
+       false
+      ],
+      [
+       "= {20|6} + {3|5}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: $10 + 1 = 11$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "{23|6}",
+   "compensades": false,
+   "banc": "mostra-M12"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 69,
+   "nivell": 2,
+   "alumne": "l'Aina",
+   "linies": [
+    [
+     "({1|3} − {1|9})",
+     "· {1|2}"
+    ],
+    [
+     "=",
+     "({3|9} − {1|9})",
+     "· {1|2}"
+    ],
+    [
+     "=",
+     "{2|9}",
+     "· {1|2}"
+    ],
+    [
+     "=",
+     "{2 · 2|9 · 1}"
+    ],
+    [
+     "=",
+     "{4|9}"
+    ]
+   ],
+   "errades": {
+    "3": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 1,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= {2 · 1|9 · 2}",
+     "fitxesBona": [
+      "=",
+      "{2 · 1|9 · 2}"
+     ],
+     "perque": [
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ],
+      [
+       "És correcte, perquè les fraccions sempre es multipliquen en creu.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè havia de fer això: ${2 · 1|9}$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2 · 1|9 · 2}",
+       true
+      ],
+      [
+       "= {4 · 1|9 · 2}",
+       false
+      ],
+      [
+       "= {3 · 1|9 · 2}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "2": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "4": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{1|9}",
+   "compensades": false,
+   "banc": "mostra-M13"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 36,
+   "nivell": 2,
+   "alumne": "la Carla",
+   "linies": [
+    [
+     "{5|4}",
+     "· ({3|8} − {1|8})"
+    ],
+    [
+     "=",
+     "{5|4}",
+     "· {2|8}"
+    ],
+    [
+     "=",
+     "{5|4}",
+     "· {1|4}"
+    ],
+    [
+     "=",
+     "{5 · 1|4}"
+    ],
+    [
+     "=",
+     "{5|4}"
+    ]
+   ],
+   "errades": {
+    "3": {
+     "tipus": "PRODUCTE_DENOMINADOR_IGUAL",
+     "terme": 1,
+     "expl": "En una multiplicació de fraccions, també es multipliquen els denominadors, encara que siguin iguals.",
+     "bona": "= {5 · 1|4 · 4}",
+     "fitxesBona": [
+      "=",
+      "{5 · 1|4 · 4}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè quan els denominadors són iguals es deixa el mateix denominador.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè les fraccions amb el mateix denominador no es poden multiplicar.",
+       false
+      ],
+      [
+       "Ha deixat el denominador $4$, però hauria d'haver escrit $16$.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {6 · 1|4 · 4}",
+       false
+      ],
+      [
+       "= {5 · 1|4 · 4}",
+       true
+      ],
+      [
+       "= {5 · 4|4 · 1}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "2": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$.",
+    "4": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{5|16}",
+   "compensades": false,
+   "banc": "mostra-M14"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 53,
+   "nivell": 2,
+   "alumne": "la Lucía",
+   "linies": [
+    [
+     "{4|9}",
+     ": ({2|3} + {5|3})"
+    ],
+    [
+     "=",
+     "{4|9}",
+     ": {7|3}"
+    ],
+    [
+     "=",
+     "{4|9}",
+     "· {7|3}"
+    ],
+    [
+     "=",
+     "{4 · 7|9 · 3}"
+    ],
+    [
+     "=",
+     "{28|27}"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "DIVISIO_SENSE_INVERSA",
+     "terme": 2,
+     "expl": "Dividir per una fracció és multiplicar per la seva inversa: la segona fracció s'ha de girar.",
+     "bona": "= {4|9} · {3|7}",
+     "fitxesBona": [
+      "=",
+      "{4|9}",
+      "· {3|7}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè per dividir fraccions es multipliquen els numeradors entre si i els denominadors entre si.",
+       false
+      ],
+      [
+       "Ha canviat la divisió per una multiplicació, però no ha girat ${7|3}$: havia de multiplicar per la inversa.",
+       true
+      ],
+      [
+       "Ha canviat la divisió per una multiplicació, però havia de girar la primera fracció.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {4|9} · {3|7}",
+       true
+      ],
+      [
+       "= {4|9} · {5|7}",
+       false
+      ],
+      [
+       "= {9|4} · {7|3}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "3": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "4": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{4|21}",
+   "compensades": false,
+   "banc": "mostra-M15"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 31,
+   "nivell": 2,
+   "alumne": "l'Andrea",
+   "linies": [
+    [
+     "{1|2}",
+     ": ({7|9} + {1|9})"
+    ],
+    [
+     "=",
+     "{1|2}",
+     ": {8|9}"
+    ],
+    [
+     "=",
+     "{2|1}",
+     "· {8|9}"
+    ],
+    [
+     "=",
+     "{2 · 8|1 · 9}"
+    ],
+    [
+     "=",
+     "{16|9}"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "INVERTEIX_PRIMERA",
+     "terme": 1,
+     "termes": [
+      1,
+      2
+     ],
+     "expl": "Dividir per una fracció és multiplicar per la inversa de la segona fracció, la que divideix.",
+     "bona": "= {1|2} · {9|8}",
+     "fitxesBona": [
+      "=",
+      "{1|2}",
+      "· {9|8}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè ha multiplicat per la inversa.",
+       false
+      ],
+      [
+       "Ha girat ${1|2}$, la primera fracció: s'havia de girar la segona, ${8|9}$.",
+       true
+      ],
+      [
+       "Ha girat la primera fracció, però havia de multiplicar $1 · 8$ i $2 · 9$, sense girar-ne cap.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {1|2} · {8|9}",
+       false
+      ],
+      [
+       "= {1|2} · {10|8}",
+       false
+      ],
+      [
+       "= {1|2} · {9|8}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "3": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "4": "En aquesta línia tots els càlculs són correctes."
+   },
+   "nota": null,
+   "solucio": "{9|16}",
+   "compensades": false,
+   "banc": "mostra-M16"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 27,
+   "nivell": 2,
+   "alumne": "la Noa",
+   "linies": [
+    [
+     "1",
+     "+ {4|3}",
+     ": {2|3}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{1|1}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{3|3}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{5|3}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "DIVISIO_DENOMINADOR_IGUAL",
+     "terme": 2,
+     "expl": "En una divisió de fraccions, el denominador no es queda igual: es multiplica per la inversa.",
+     "bona": "= 1 + {4|3} · {3|2}",
+     "fitxesBona": [
+      "=",
+      "1",
+      "+ {4|3}",
+      "· {3|2}"
+     ],
+     "perque": [
+      [
+       "Ha dividit els numeradors ($4 : 2$) i ha copiat el denominador: així no es divideixen les fraccions.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè les fraccions amb el mateix denominador no es poden dividir.",
+       false
+      ],
+      [
+       "Està malament: havia de ser més petit que ${4|3}$, perquè dividir sempre fa més petit.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= 1 + {3|4} · {2|3}",
+       false
+      ],
+      [
+       "= {7|3} : {2|3}",
+       false
+      ],
+      [
+       "= 1 + {4|3} · {3|2}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: ha escrit $1$ com a ${1|1}$.",
+    "3": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $3$.",
+    "4": "Aquesta línia és correcta: $3 + 2 = 5$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "3",
+   "compensades": false,
+   "banc": "mostra-M17"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 65,
+   "nivell": 2,
+   "alumne": "l'Ilyas",
+   "linies": [
+    [
+     "3",
+     "+ {3|2}",
+     "· {1|6}"
+    ],
+    [
+     "=",
+     "{9|2}",
+     "· {1|6}"
+    ],
+    [
+     "=",
+     "{9 · 1|2 · 6}"
+    ],
+    [
+     "=",
+     "{9|12}"
+    ],
+    [
+     "=",
+     "{3|4}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "ESQUERRA_DRETA",
+     "terme": 1,
+     "termes": [
+      1,
+      2
+     ],
+     "expl": "Les multiplicacions i les divisions van abans que les sumes i les restes: la suma no es podia fer encara.",
+     "bona": "= 3 + {3 · 1|2 · 6}",
+     "fitxesBona": [
+      "=",
+      "3",
+      "+ {3 · 1|2 · 6}"
+     ],
+     "perque": [
+      [
+       "Ha fet $3 + {3|2}$, i havia de fer primer $3 · {1|6}$.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè havia de començar per la suma.",
+       false
+      ],
+      [
+       "Ha fet $3 + {3|2}$, però la multiplicació va abans que la suma.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= 5 + {3 · 1|2 · 6}",
+       false
+      ],
+      [
+       "= 3 + {3 · 1|2 · 6}",
+       true
+      ],
+      [
+       "= 3 + {3 · 6|2 · 1}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $3$."
+   },
+   "nota": null,
+   "solucio": "{13|4}",
+   "compensades": false,
+   "banc": "mostra-M18"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 55,
+   "nivell": 2,
+   "alumne": "en Pau",
+   "linies": [
+    [
+     "2",
+     "· {4|3}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{2 · 4|2 · 3}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{8|6}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{4|3}",
+     "+ {7|3}"
+    ],
+    [
+     "=",
+     "{11|3}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "ENTER_DALT_I_BAIX",
+     "terme": 1,
+     "expl": "Quan es multiplica un nombre enter per una fracció, l'enter només multiplica el numerador.",
+     "bona": "= {2|1} · {4|3} + {7|3}",
+     "fitxesBona": [
+      "=",
+      "{2|1}",
+      "· {4|3}",
+      "+ {7|3}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè el $2$ multiplica el numerador i el denominador.",
+       false
+      ],
+      [
+       "Només s'ha de multiplicar el $2$ pel denominador.",
+       false
+      ],
+      [
+       "El $2$ només multiplica el numerador, no el denominador.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2|1} · {4|3} + {7|3}",
+       true
+      ],
+      [
+       "= {2|1} · {4|5} + {7|3}",
+       false
+      ],
+      [
+       "= {2|1} · {6|3} + {7|3}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$.",
+    "4": "Aquesta línia és correcta: $4 + 7 = 11$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "5",
+   "compensades": false,
+   "banc": "mostra-M19"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 55,
+   "nivell": 2,
+   "alumne": "en Marc",
+   "linies": [
+    [
+     "4",
+     "· {1|2}",
+     "+ {4|7}"
+    ],
+    [
+     "=",
+     "{4 · 1|2}",
+     "+ {4|7}"
+    ],
+    [
+     "=",
+     "{4|2}",
+     "+ {4|7}"
+    ],
+    [
+     "=",
+     "2",
+     "+ {4|7}"
+    ],
+    [
+     "=",
+     "{6|7}"
+    ]
+   ],
+   "errades": {
+    "4": {
+     "tipus": "ENTER_AL_NUMERADOR",
+     "terme": 1,
+     "expl": "Per sumar un nombre enter i una fracció, l'enter s'ha d'escriure com una fracció amb el mateix denominador.",
+     "bona": "= {14|7} + {4|7}",
+     "fitxesBona": [
+      "=",
+      "{14|7}",
+      "+ {4|7}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè quan sumem un nombre enter a una fracció, el sumem al numerador.",
+       false
+      ],
+      [
+       "Ha sumat $2$ al numerador: abans, el $2$ s'havia d'escriure amb denominador $7$, ${14|7}$.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè un nombre enter no es pot sumar a una fracció.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {14|9} + {4|7}",
+       false
+      ],
+      [
+       "= {14|7} + {4|7}",
+       true
+      ],
+      [
+       "= {13|7} + {4|7}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
+   },
+   "nota": null,
+   "solucio": "{18|7}",
+   "compensades": false,
+   "banc": "mostra-M20"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 3,
+   "nivell": 2,
+   "alumne": "l'Andrea",
+   "linies": [
+    [
+     "3",
+     "· {1|5}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{3|1}",
+     "· {1|5}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{3 · 5|1 · 1}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{15|1}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "15",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{15|1}",
+     "+ {2|3}"
+    ],
+    [
+     "=",
+     "{17|4}"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 1,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= {3 · 1|1 · 5} + {2|3}",
+     "fitxesBona": [
+      "=",
+      "{3 · 1|1 · 5}",
+      "+ {2|3}"
+     ],
+     "perque": [
+      [
+       "Ha multiplicat en creu, però havia de sumar els numeradors i els denominadors.",
+       false
+      ],
+      [
+       "És correcte, perquè les fraccions sempre es multipliquen en creu.",
+       false
+      ],
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {5 · 1|1 · 5} + {2|3}",
+       false
+      ],
+      [
+       "= {3 · 1|1 · 5} + {2|3}",
+       true
+      ],
+      [
+       "= {2 · 1|1 · 5} + {2|3}",
+       false
+      ]
+     ]
+    },
+    "6": {
+     "tipus": "SUMA_NUM_DEN",
+     "terme": 1,
+     "expl": "Per sumar fraccions amb denominadors diferents, primer s'han de reduir a comú denominador.",
+     "bona": "= {45|3} + {2|3}",
+     "fitxesBona": [
+      "=",
+      "{45|3}",
+      "+ {2|3}"
+     ],
+     "perque": [
+      [
+       "Ha sumat bé els numeradors, però havia de multiplicar els denominadors: $1 · 3 = 3$.",
+       false
+      ],
+      [
+       "És correcte, perquè les fraccions se sumen així: numerador amb numerador i denominador amb denominador.",
+       false
+      ],
+      [
+       "Ha sumat directament els numeradors i els denominadors, sense reduir a comú denominador.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {45|3} + {2|3}",
+       true
+      ],
+      [
+       "= {45|5} + {2|3}",
+       false
+      ],
+      [
+       "= {15|3} + {2|3}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha escrit $3$ com a ${3|1}$.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $1$.",
+    "5": "Aquesta línia és correcta: ha escrit $15$ com a ${15|1}$."
+   },
+   "nota": null,
+   "solucio": "{19|15}",
+   "compensades": false,
+   "banc": "mostra-M21"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 8,
+   "nivell": 2,
+   "alumne": "l'Andrea",
+   "linies": [
+    [
+     "{1|3}",
+     ": ({7|5} − {4|5})"
+    ],
+    [
+     "=",
+     "{1|3}",
+     ": {3|5}"
+    ],
+    [
+     "=",
+     "{3|1}",
+     "· {3|5}"
+    ],
+    [
+     "=",
+     "{3 · 5|1 · 3}"
+    ],
+    [
+     "=",
+     "{15|3}"
+    ],
+    [
+     "=",
+     "5"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "INVERTEIX_PRIMERA",
+     "terme": 1,
+     "termes": [
+      1,
+      2
+     ],
+     "expl": "Dividir per una fracció és multiplicar per la inversa de la segona fracció, la que divideix.",
+     "bona": "= {1|3} · {5|3}",
+     "fitxesBona": [
+      "=",
+      "{1|3}",
+      "· {5|3}"
+     ],
+     "perque": [
+      [
+       "Ha girat ${1|3}$, la primera fracció: s'havia de girar la segona, ${3|5}$.",
+       true
+      ],
+      [
+       "És correcte, perquè ha multiplicat per la inversa.",
+       false
+      ],
+      [
+       "Ha calculat ${3|5} : {1|3}$, i dona el mateix perquè la divisió és commutativa.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {1|3} · {5|3}",
+       true
+      ],
+      [
+       "= {2|3} · {5|3}",
+       false
+      ],
+      [
+       "= {1|3} · {3|5}",
+       false
+      ]
+     ]
+    },
+    "3": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 1,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= {3 · 3|1 · 5}",
+     "fitxesBona": [
+      "=",
+      "{3 · 3|1 · 5}"
+     ],
+     "perque": [
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ],
+      [
+       "És correcte, perquè les fraccions sempre es multipliquen en creu.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè havia de fer això: ${3 · 3|1}$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {3 · 3|1 · 5}",
+       true
+      ],
+      [
+       "= {2 · 3|1 · 5}",
+       false
+      ],
+      [
+       "= {3 · 3|2 · 5}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "4": "En aquesta línia tots els càlculs són correctes.",
+    "5": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $3$."
+   },
+   "nota": null,
+   "solucio": "{5|9}",
+   "compensades": false,
+   "banc": "mostra-M22"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 15,
+   "nivell": 2,
+   "alumne": "la Noa",
+   "linies": [
+    [
+     "1",
+     "+ {1|8}",
+     ": {7|8}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {1|8}",
+     "· {8|7}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {1 · 8|8 · 7}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {8|56}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {1|7}"
+    ],
+    [
+     "=",
+     "{1|1}",
+     "+ {1|7}"
+    ],
+    [
+     "=",
+     "{1|7}",
+     "+ {1|7}"
+    ],
+    [
+     "=",
+     "{2|14}"
+    ],
+    [
+     "=",
+     "{1|7}"
+    ]
+   ],
+   "errades": {
+    "6": {
+     "tipus": "NUMERADORS_IGUALS",
+     "terme": 1,
+     "expl": "Quan es canvia el denominador d'una fracció, el numerador s'ha de multiplicar pel mateix nombre.",
+     "bona": "= {7|7} + {1|7}",
+     "fitxesBona": [
+      "=",
+      "{7|7}",
+      "+ {1|7}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè, si el denominador canvia, el numerador s'ha de multiplicar per $7$.",
+       false
+      ],
+      [
+       "El denominador comú és $7$, però el numerador de ${1|1}$ ha de ser $7$.",
+       true
+      ],
+      [
+       "Ha canviat el denominador per $7$, però havia de sumar el mateix nombre al numerador: $1 + 6$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {7|8} + {1|7}",
+       false
+      ],
+      [
+       "= {7|7} + {1|7}",
+       true
+      ],
+      [
+       "= {2|8}",
+       false
+      ]
+     ]
+    },
+    "7": {
+     "tipus": "SUMA_DENOMINADORS",
+     "terme": 1,
+     "expl": "Quan les fraccions tenen el mateix denominador, se sumen els numeradors i el denominador no canvia.",
+     "bona": "= {2|7}",
+     "fitxesBona": [
+      "=",
+      "{2|7}"
+     ],
+     "perque": [
+      [
+       "Ha sumat correctament els numeradors, però el denominador havia de continuar sent $7$.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè els denominadors s'han de multiplicar: $7 · 7 = 49$.",
+       false
+      ],
+      [
+       "És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2|6}",
+       false
+      ],
+      [
+       "= {2|7}",
+       true
+      ],
+      [
+       "= {1|7}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha multiplicat per la inversa de ${7|8}$.",
+    "2": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $8$.",
+    "5": "Aquesta línia és correcta: ha escrit $1$ com a ${1|1}$.",
+    "8": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
+   },
+   "nota": null,
+   "solucio": "{8|7}",
+   "compensades": false,
+   "banc": "mostra-M23"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 22,
+   "nivell": 2,
+   "alumne": "la Lucía",
+   "linies": [
+    [
+     "2",
+     "· {1|2}",
+     "+ {7|9}"
+    ],
+    [
+     "=",
+     "{2 · 1|2 · 2}",
+     "+ {7|9}"
+    ],
+    [
+     "=",
+     "{2|4}",
+     "+ {7|9}"
+    ],
+    [
+     "=",
+     "{1|2}",
+     "+ {7|9}"
+    ],
+    [
+     "=",
+     "{9|18}",
+     "+ {14|18}"
+    ],
+    [
+     "=",
+     "{23|36}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "ENTER_DALT_I_BAIX",
+     "terme": 1,
+     "expl": "Quan es multiplica un nombre enter per una fracció, l'enter només multiplica el numerador.",
+     "bona": "= {2 · 1|2} + {7|9}",
+     "fitxesBona": [
+      "=",
+      "{2 · 1|2}",
+      "+ {7|9}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè el $2$ multiplica el numerador i el denominador.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè un nombre enter no es pot multiplicar per una fracció.",
+       false
+      ],
+      [
+       "El $2$ només multiplica el numerador, no el denominador.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2 · 1|1} + {7|9}",
+       false
+      ],
+      [
+       "= {2 · 1|2} + {7|8}",
+       false
+      ],
+      [
+       "= {2 · 1|2} + {7|9}",
+       true
+      ]
+     ]
+    },
+    "5": {
+     "tipus": "SUMA_DENOMINADORS",
+     "terme": 1,
+     "expl": "Quan les fraccions tenen el mateix denominador, se sumen els numeradors i el denominador no canvia.",
+     "bona": "= {23|18}",
+     "fitxesBona": [
+      "=",
+      "{23|18}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè els denominadors s'han de multiplicar: $18 · 18 = 324$.",
+       false
+      ],
+      [
+       "És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.",
+       false
+      ],
+      [
+       "Ha sumat correctament els numeradors, però el denominador havia de continuar sent $18$.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {25|18}",
+       false
+      ],
+      [
+       "= {23|18}",
+       true
+      ],
+      [
+       "= {22|18}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$.",
+    "4": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $18$."
+   },
+   "nota": null,
+   "solucio": "{16|9}",
+   "compensades": false,
+   "banc": "mostra-M24"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 1,
+   "nivell": 2,
+   "alumne": "la Noa",
+   "linies": [
+    [
+     "{2|3}",
+     ": ({8|3} − {1|3})"
+    ],
+    [
+     "=",
+     "{2|3}",
+     ": {7|3}"
+    ],
+    [
+     "=",
+     "{2|3}",
+     "· {7|3}"
+    ],
+    [
+     "=",
+     "{2 · 3|3 · 7}"
+    ],
+    [
+     "=",
+     "{6|21}"
+    ],
+    [
+     "=",
+     "{2|7}"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "DIVISIO_SENSE_INVERSA",
+     "terme": 2,
+     "expl": "Dividir per una fracció és multiplicar per la seva inversa: la segona fracció s'ha de girar.",
+     "bona": "= {2|3} · {3|7}",
+     "fitxesBona": [
+      "=",
+      "{2|3}",
+      "· {3|7}"
+     ],
+     "perque": [
+      [
+       "Ha canviat la divisió per una multiplicació, però havia de girar la primera fracció.",
+       false
+      ],
+      [
+       "Ha canviat la divisió per una multiplicació, però no ha girat ${7|3}$: havia de multiplicar per la inversa.",
+       true
+      ],
+      [
+       "És correcte, perquè per dividir fraccions es multipliquen els numeradors entre si i els denominadors entre si.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {3|2} · {7|3}",
+       false
+      ],
+      [
+       "= {2|3} · {2|7}",
+       false
+      ],
+      [
+       "= {2|3} · {3|7}",
+       true
+      ]
+     ]
+    },
+    "3": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 1,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= {2 · 7|3 · 3}",
+     "fitxesBona": [
+      "=",
+      "{2 · 7|3 · 3}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè les fraccions sempre es multipliquen en creu.",
+       false
+      ],
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ],
+      [
+       "S'ha equivocat perquè havia de fer això: ${2 · 7|3}$.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {2 · 7|4 · 3}",
+       false
+      ],
+      [
+       "= {2 · 7|3}",
+       false
+      ],
+      [
+       "= {2 · 7|3 · 3}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "4": "En aquesta línia tots els càlculs són correctes.",
+    "5": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $3$."
+   },
+   "nota": "El resultat ${2|7}$ és correcte, però durant el càlcul s'han comès dues errades que es compensen. Per tant, el càlcul és incorrecte, encara que doni el resultat correcte per casualitat.",
+   "solucio": "{2|7}",
+   "compensades": true,
+   "banc": "mostra-M25"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 2,
+   "nivell": 2,
+   "alumne": "la Laia",
+   "linies": [
+    [
+     "{7|6}",
+     "+ ({1|8} : {9|2})"
+    ],
+    [
+     "=",
+     "{7|6}",
+     "+ ({1|8} · {9|2})"
+    ],
+    [
+     "=",
+     "{7|6}",
+     "+ {1 · 2|8 · 9}"
+    ],
+    [
+     "=",
+     "{7|6}",
+     "+ {2|72}"
+    ],
+    [
+     "=",
+     "{7|6}",
+     "+ {1|36}"
+    ],
+    [
+     "=",
+     "{42|36}",
+     "+ {1|36}"
+    ],
+    [
+     "=",
+     "{43|36}"
+    ]
+   ],
+   "errades": {
+    "1": {
+     "tipus": "DIVISIO_SENSE_INVERSA",
+     "terme": 2,
+     "expl": "Dividir per una fracció és multiplicar per la seva inversa: la segona fracció s'ha de girar.",
+     "bona": "= {7|6} + ({1|8} · {2|9})",
+     "fitxesBona": [
+      "=",
+      "{7|6}",
+      "+ ({1|8} · {2|9})"
+     ],
+     "perque": [
+      [
+       "Ha canviat la divisió per una multiplicació, però no ha girat ${9|2}$: havia de multiplicar per la inversa.",
+       true
+      ],
+      [
+       "Ha canviat la divisió per una multiplicació, però havia de girar la primera fracció.",
+       false
+      ],
+      [
+       "És correcte, perquè per dividir fraccions es multipliquen els numeradors entre si i els denominadors entre si.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= {7|5} + ({1|8} · {2|9})",
+       false
+      ],
+      [
+       "= {7|6} + ({8|1} · {9|2})",
+       false
+      ],
+      [
+       "= {7|6} + ({1|8} · {2|9})",
+       true
+      ]
+     ]
+    },
+    "2": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 2,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= {7|6} + {1 · 9|8 · 2}",
+     "fitxesBona": [
+      "=",
+      "{7|6}",
+      "+ {1 · 9|8 · 2}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè havia de fer això: ${1 · 9|8}$.",
+       false
+      ],
+      [
+       "És correcte, perquè les fraccions sempre es multipliquen en creu.",
+       false
+      ],
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {7|6} + {1 · 9|7 · 2}",
+       false
+      ],
+      [
+       "= {7|6} + {1 · 9|9 · 2}",
+       false
+      ],
+      [
+       "= {7|6} + {1 · 9|8 · 2}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$.",
+    "5": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $36$.",
+    "6": "Aquesta línia és correcta: $42 + 1 = 43$, i el denominador no canvia."
+   },
+   "nota": "El resultat ${43|36}$ és correcte, però durant el càlcul s'han comès dues errades que es compensen. Per tant, el càlcul és incorrecte, encara que doni el resultat correcte per casualitat.",
+   "solucio": "{43|36}",
+   "compensades": true,
+   "banc": "mostra-M26"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 5,
+   "nivell": 1,
+   "alumne": "la Lucía",
+   "linies": [
+    [
+     "{7|8}",
+     "+ {3|8}",
+     "+ {2|5}"
+    ],
+    [
+     "=",
+     "{35|40}",
+     "+ {15|40}",
+     "+ {16|40}"
+    ],
+    [
+     "=",
+     "{66|40}"
+    ],
+    [
+     "=",
+     "{33|20}"
+    ]
+   ],
+   "errades": {},
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $40$.",
+    "2": "Aquesta línia és correcta: $35 + 15 + 16 = 66$, i el denominador no canvia.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
+   },
+   "nota": null,
+   "solucio": "{33|20}",
+   "compensades": false,
+   "banc": "mostra-M27"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 6,
+   "nivell": 2,
+   "alumne": "en Pol",
+   "linies": [
+    [
+     "1",
+     "+ {2|9}",
+     ": {8|9}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {2|9}",
+     "· {9|8}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {2 · 9|9 · 8}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {18|72}"
+    ],
+    [
+     "=",
+     "1",
+     "+ {1|4}"
+    ],
+    [
+     "=",
+     "{1|1}",
+     "+ {1|4}"
+    ],
+    [
+     "=",
+     "{4|4}",
+     "+ {1|4}"
+    ],
+    [
+     "=",
+     "{5|4}"
+    ]
+   ],
+   "errades": {},
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha multiplicat per la inversa de ${8|9}$.",
+    "2": "Aquesta línia és correcta: ha multiplicat els numeradors entre si i els denominadors entre si.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $18$.",
+    "5": "Aquesta línia és correcta: ha escrit $1$ com a ${1|1}$.",
+    "6": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $4$.",
+    "7": "Aquesta línia és correcta: $4 + 1 = 5$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "{5|4}",
+   "compensades": false,
+   "banc": "mostra-M28"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 41,
+   "nivell": 2,
+   "alumne": "en Bilal",
+   "linies": [
+    [
+     "{1|8}",
+     "+ ({4|3} · {3|4})"
+    ],
+    [
+     "=",
+     "{1|8}",
+     "+ {4 · 3|3 · 4}"
+    ],
+    [
+     "=",
+     "{1|8}",
+     "+ {12|12}"
+    ],
+    [
+     "=",
+     "{1|8}",
+     "+ 1"
+    ],
+    [
+     "=",
+     "{1|8}",
+     "+ {8|8}"
+    ],
+    [
+     "=",
+     "{9|16}"
+    ]
+   ],
+   "errades": {
+    "5": {
+     "tipus": "SUMA_DENOMINADORS",
+     "terme": 1,
+     "expl": "Quan les fraccions tenen el mateix denominador, se sumen els numeradors i el denominador no canvia.",
+     "bona": "= {9|8}",
+     "fitxesBona": [
+      "=",
+      "{9|8}"
+     ],
+     "perque": [
+      [
+       "És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.",
+       false
+      ],
+      [
+       "S'ha equivocat perquè, quan els denominadors són iguals, s'han de multiplicar els numeradors.",
+       false
+      ],
+      [
+       "Ha sumat correctament els numeradors, però el denominador havia de continuar sent $8$.",
+       true
+      ]
+     ],
+     "opcions": [
+      [
+       "= {11|8}",
+       false
+      ],
+      [
+       "= {9|7}",
+       false
+      ],
+      [
+       "= {9|8}",
+       true
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha fet primer el parèntesi.",
+    "2": "En aquesta línia tots els càlculs són correctes.",
+    "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $12$.",
+    "4": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $8$."
+   },
+   "nota": null,
+   "solucio": "{9|8}",
+   "compensades": false,
+   "banc": "mostra-M29"
+  },
+  {
+   "activitat": "fraccions",
+   "llavor": 57,
+   "nivell": 2,
+   "alumne": "l'Èric",
+   "linies": [
+    [
+     "2",
+     "+ {2|3}",
+     ": {5|3}"
+    ],
+    [
+     "=",
+     "2",
+     "+ {2|3}",
+     "· {3|5}"
+    ],
+    [
+     "=",
+     "2",
+     "+ {2 · 5|3 · 3}"
+    ],
+    [
+     "=",
+     "2",
+     "+ {10|9}"
+    ],
+    [
+     "=",
+     "{2|1}",
+     "+ {10|9}"
+    ],
+    [
+     "=",
+     "{18|9}",
+     "+ {10|9}"
+    ],
+    [
+     "=",
+     "{28|9}"
+    ]
+   ],
+   "errades": {
+    "2": {
+     "tipus": "PRODUCTE_EN_CREU",
+     "terme": 2,
+     "expl": "Per multiplicar fraccions, es multipliquen els numeradors entre si i els denominadors entre si.",
+     "bona": "= 2 + {2 · 3|3 · 5}",
+     "fitxesBona": [
+      "=",
+      "2",
+      "+ {2 · 3|3 · 5}"
+     ],
+     "perque": [
+      [
+       "S'ha equivocat perquè havia de fer això: ${2 · 3|3}$.",
+       false
+      ],
+      [
+       "Ha multiplicat en creu com si fos una divisió de fraccions.",
+       true
+      ],
+      [
+       "Ha multiplicat en creu, però havia de sumar els numeradors i els denominadors.",
+       false
+      ]
+     ],
+     "opcions": [
+      [
+       "= 2 + {2 · 3|3 · 5}",
+       true
+      ],
+      [
+       "= {8|3} · {3|5}",
+       false
+      ],
+      [
+       "= 4 + {2 · 3|3 · 5}",
+       false
+      ]
+     ]
+    }
+   },
+   "correctes": {
+    "1": "Aquesta línia és correcta: ha multiplicat per la inversa de ${5|3}$.",
+    "3": "En aquesta línia tots els càlculs són correctes.",
+    "4": "Aquesta línia és correcta: ha escrit $2$ com a ${2|1}$.",
+    "5": "Aquesta línia és correcta: ha reduït les fraccions a comú denominador, $9$.",
+    "6": "Aquesta línia és correcta: $18 + 10 = 28$, i el denominador no canvia."
+   },
+   "nota": null,
+   "solucio": "{12|5}",
+   "compensades": false,
+   "banc": "mostra-M30"
+  }
+ ]
+}

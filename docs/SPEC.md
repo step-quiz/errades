@@ -203,7 +203,7 @@ written before it is computed (`{2 · 9|3 · 4}`). A5 division = multiply by the
 own (David teaches it that way). A6 simplify each result in the next line, by the gcd; not simplifying is never an
 error. A7 a whole number is sometimes written `n/1` first. A8 plausibility filter on every type. A9 keypad 0–9, «/»,
 «−», ⌫. A10 «Operacions amb fraccions», level 2 «Una errada. Operació amb parèntesis» (later «… o nombres enters», 29/11), centred two-square lines. A11
-code `LF`. A12 no curated bank in the first version. A13 three stages (generator + review sample; page; `LF`).
+code `LF`. A12 no curated bank in the first version (superseded 30/11/2026, B1/B2: `data/banc-fraccions.json`, lot 1 = the approved sample). A13 three stages (generator + review sample; page; `LF`).
 
 | id | Wrong step | Example |
 |---|---|---|
