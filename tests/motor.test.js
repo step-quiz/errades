@@ -5,10 +5,12 @@ import { NIVELLS, capcalera } from '../js/motor/nivells.js';
 import { termesEquivocats, triaPerTipus, tipusSessio, notaCompensades, problemesErrada } from '../js/motor/exemple.js';
 import { llavorExercici } from '../js/motor/activitat.js';
 import { creaAtzar } from '../js/motor/atzar.js';
+import { fm } from '../js/motor/llibreta.js';
 
 // util
 ok(esc(`<a href="x">l'u & d</a>`) === '&lt;a href=&quot;x&quot;&gt;l&#39;u &amp; d&lt;/a&gt;', 'esc');
 ok(menys(-3) === '−3' && menys(4) === '4' && menys(0) === '0', 'menys');
+ok(fm('({2|3} + 1) · {(1)|2}') === '<span class="pg">(</span><span class="fr"><span>2</span><span>3</span></span> + 1<span class="pg">)</span> · <span class="fr"><span>(1)</span><span>2</span></span>', 'fm: parèntesis de fora de les fraccions en span.pg (M11)');
 ok(llista(['a', 'b', 'c']) === 'a, b i c' && llista(['a']) === 'a' && llista([], 'res') === 'res', 'llista «a, b i c»');
 
 // C2 i P12: una sola taula; la capçalera

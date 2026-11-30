@@ -45,12 +45,26 @@ import { nouEstat, selecciona, marcaLlac, llacDubtos, comprova, triaTerme, triaP
 import { avalua, llargada } from './llac.js';
 import { esc, esTactil, puntPrincipalTactil } from './util.js';
 
-/** Una expressió: fraccions {a|b} apilades, la x en cursiva i les potències (3^2) amb l'exponent a dalt. */
+/** Marca els parèntesis que no són dins d'una fracció (\u0001(\u0002), perquè fm els posi en un <span class="pg">. */
+const marcaParentesis = s => {
+    let fondaria = 0,
+        o = '';
+    for (const c of String(s)) {
+        if (c === '{') fondaria++;
+        else if (c === '}') fondaria--;
+        o += fondaria === 0 && (c === '(' || c === ')') ? '\u0001' + c + '\u0002' : c;
+    }
+    return o;
+};
+/** Una expressió: fraccions {a|b} apilades, la x en cursiva i les potències (3^2) amb l'exponent a dalt. Els parèntesis
+ *  de fora de les fraccions van dins de <span class="pg">: a les fraccions, el CSS els fa alts com una fracció apilada
+ *  (mostra de fraccions, M11, el David 30/11/2026); a les altres activitats no canvia res. */
 export const fm = s =>
-    esc(s)
+    esc(marcaParentesis(s))
         .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
         .replace(/x/g, '<i>x</i>')
-        .replace(/\^(\d+)/g, '<sup>$1</sup>');
+        .replace(/\^(\d+)/g, '<sup>$1</sup>')
+        .replace(/\u0001(.)\u0002/g, '<span class="pg">$1</span>');
 /** Els membres d'una línia de fitxes: [esquerre, hi ha «=», dret]. Sense «=» (l'enunciat de prioritat), tot és el dret. */
 export const parts = L => {
     const q = L.indexOf('=');

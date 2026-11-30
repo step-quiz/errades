@@ -80,7 +80,8 @@ site with pupils.
   Code use the `Artifact` tool (`read`, `list`, publish with `capabilities: {db:{}, user:{}}`) and `ArtifactData`
   (`list`, `batch` with `if_version`). David chose (dialog) to republish both open artifacts from Claude Code:
   - sample M01–M30, regenerated with the current generator: https://claude.ai/artifact/UXpXhkwBhYmWYaP2ce4pJQ
-    (**open, no answers yet**; same db layout: `respostes`, `general`, `rep`);
+    — **closed** 30/11: 29 «Sí»; M11 «En parlem»: brackets must be as tall as the fractions → `fm()` wraps brackets
+    outside fractions in `span.pg`, sized only in `.llibreta.fraccions .ln` (`css/llibreta.css`); test in `tests/motor.test.js`;
   - short true sentences C1–C8: https://claude.ai/artifact/9ePP2vPbiqVsu1EpVG6A9w — **closed**. Round 1: all «En
     parlem» with his own rewrites (`frases/C<n>-1`); taken as-is they made the true sentence the *shortest* in 65 %.
     Round 2: Claude's trims of his texts (no «Error:» prefix, C2 «numeradors» not «denominadors», C3 names the fraction
@@ -164,7 +165,7 @@ it. These were not reviewed by David: mention them if he asks why examples chang
 ## What is left (in this order)
 
 1. ~~Check the four ZIPs reached their repos~~ (done 30/11).
-2. When David says «Revisa artifact» about the **sample** (now https://claude.ai/artifact/UXpXhkwBhYmWYaP2ce4pJQ): `db_list` `respostes` and `general`,
+2. ~~Sample~~ (done 30/11). Was: when David says «Revisa artifact» about the **sample**: `db_list` `respostes` and `general`,
    `read_comments`, reply to every example in `rep/M01…M30`, fix what he asked (never rewrite his sentences without
    asking), tests, regenerate and republish the sample, ZIP.
 3. ~~Short sentences~~ (done 30/11). Was: when he says «Revisa artifact» about the **short sentences** (artifact 3): apply the approved ones (table above),

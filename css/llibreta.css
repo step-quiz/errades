@@ -181,6 +181,17 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 .llibreta.fraccions .fr {
     font-size: 0.86em;
 }
+/* Els parèntesis de fora de les fraccions (fm: span.pg), alts com una fracció apilada (M11, el David 30/11/2026).
+   Només a les línies de la llibreta: el text de les frases i de les opcions no canvia */
+.llibreta.fraccions .ln .pg {
+    display: inline-block;
+    font-size: 1.9em;
+    line-height: 1;
+    font-weight: 300;
+    vertical-align: middle;
+    transform: translateY(-0.06em) scaleX(0.7);
+    margin: 0 -0.08em;
+}
 /* Prioritat d'operacions (D3): les línies són «= expressió» i el membre esquerre és buit; les columnes fan l'ample
    just (el de la línia més llarga, --ma i --mb) i el bloc va centrat: el «=» continua alineat */
 .llibreta.prioritat .ex {
