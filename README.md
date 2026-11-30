@@ -306,6 +306,13 @@ to fix), E7-6 written in the project notation (`{2 · 9|3}` instead of LaTeX) wi
 singular when only one fraction changes denominator. Conditions keep distractors true to the numbers (E3-7 only with two
 fractions whose lcm is not the product; E7-6 not when the second denominator is 1; R2-5 only if the divisor is smaller;
 E11-7 only if the true result is larger than the first fraction). E15 has exactly 2 distractors (both always shown).
+**Decimal line (D1, David, 30/11/2026):** at levels 3 and 5 (errors not announced), generated examples (never bank ones)
+get, whenever possible, one correct line where the pupil halves a fraction with an odd numerator before simplifying:
+`{21|18} → {10,5|9} → {7|6}` (`ambDecimal` in `generador.js`, called by `pagina.js`; only on a single-fraction
+simplification line, numerator > 5 and odd, denominator ≥ 10 and even). Both lines are correct under N1; texts
+«Aquesta línia és correcta: ${10,5|9}$ val el mateix que ${21|18}$.» and «… ha simplificat la fracció dividint entre
+$1,5$.». About 1 exercise in 15 at those levels. No comma key is needed (D2): a decimal line is never wrong.
+
 The **true** sentences of E1, E2, E3, E7, E8, E11, E12 and E15 were replaced on 30/11/2026 (review artifact «Frases
 certes més curtes», https://claude.ai/artifact/9ePP2vPbiqVsu1EpVG6A9w, points C1–C8, marked `// C1`… in the code):
 David's own rewrites, trimmed or lengthened by Claude and approved by him, so that the true sentence is neither

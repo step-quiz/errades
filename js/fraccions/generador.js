@@ -892,3 +892,41 @@ export function valida(ex) {
     if (/undefined|NaN|Infinity|\[object|null\)/.test(tot)) p.push('hi ha textos amb undefined, NaN o [object');
     return p;
 }
+
+// ---------- Una línia correcta amb un decimal (D1 del David, 30/11/2026) ----------
+/** Quina part dels exemples on es pot fer porta la línia decimal (nivells 3 i 5). */
+export const PROPORCIO_DECIMAL = 1;
+const ambComa = v => String(v).replace('.', ',');
+/**
+ * Als nivells 3 i 5 (els que no diuen quantes errades hi ha), de tant en tant l'alumne fictici simplifica en dos passos
+ * i en el primer divideix entre 2 una fracció amb el numerador senar: {15|30} → {7,5|15} → {1|2}. Segons N1 les dues
+ * línies són correctes (valen el mateix), i l'alumne real no les ha de marcar. Com a molt una per exemple.
+ * Rep un exemple en format de perPagina() i en torna un de nou (o el mateix, si no s'hi pot fer o r() no ho vol).
+ * Només a la simplificació d'una sola fracció n/d (text L1-6 «dividint entre $g$») amb d parell (≥ 10) i n senar (> 5).
+ */
+export function ambDecimal(ex, r) {
+    const cands = [];
+    for (const [js, t] of Object.entries(ex.correctes || {})) {
+        const j = Number(js),
+            m = /dividint entre \$(\d+)\$/.exec(t);
+        if (!m || j < 2) continue;
+        const g = Number(m[1]);
+        ex.linies[j - 1].forEach((f, k) => {
+            const fs = [...f.matchAll(/\{(\d+)\|(\d+)\}/g)];
+            if (fs.length !== 1) return;
+            const n = Number(fs[0][1]),
+                d = Number(fs[0][2]);
+            // nombres prou grans perquè l'alumne en vulgui fer la meitat (15/30 sí; 3/6 o 45/6, no)
+            if (g > 1 && mcd(n, d) === g && d % 2 === 0 && n % 2 === 1 && n > 5 && d >= 10) cands.push({ j, k, n, d, g });
+        });
+    }
+    if (!cands.length || r() >= PROPORCIO_DECIMAL) return ex;
+    const c = cands[Math.floor(r() * cands.length)];
+    const meitat = `{${ambComa(c.n / 2)}|${c.d / 2}}`;
+    const nova = ex.linies[c.j - 1].map((f, k) => (k === c.k ? f.replace(`{${c.n}|${c.d}}`, meitat) : f));
+    const desplaca = o => Object.fromEntries(Object.entries(o || {}).map(([i, v]) => [Number(i) >= c.j ? Number(i) + 1 : Number(i), v]));
+    const correctes = desplaca(ex.correctes);
+    correctes[c.j] = 'Aquesta línia és correcta: $' + meitat + '$ val el mateix que ${' + c.n + '|' + c.d + '}$.';
+    correctes[c.j + 1] = 'Aquesta línia és correcta: ha simplificat la fracció dividint entre $' + ambComa(c.g / 2) + '$.';
+    return { ...ex, linies: [...ex.linies.slice(0, c.j), nova, ...ex.linies.slice(c.j)], errades: desplaca(ex.errades), correctes, decimal: c.j };
+}
