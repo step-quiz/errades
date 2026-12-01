@@ -113,6 +113,13 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await pg.selectOption('#act-reparteix', '');
     ok(!/llavor/.test(await pg.inputValue('#act-enllac')), 'índex: «Diferents per a cada alumne» treu la llavor');
     ok(/potències/.test(await pg.locator('#act-nivell option[value="2"]').textContent()), "índex: el nivell 2 es descriu segons l'activitat");
+    ok(!(await pg.isVisible('#fila-membre')) && !(await pg.isVisible('#fila-negatius')), 'índex: a prioritat, ni «Paraula» ni «Nombres negatius»');
+    await pg.selectOption('#act-activitat', 'fraccions');
+    ok(await pg.isVisible('#fila-negatius') && !(await pg.isVisible('#fila-membre')), 'índex: a fraccions, «Nombres negatius» (P7) i no «Paraula»');
+    await pg.selectOption('#act-negatius', '1');
+    ok(/fraccions\.html\?.*negatius=1/.test(await pg.inputValue('#act-enllac')), 'índex: enllaç amb negatius=1');
+    await pg.selectOption('#act-negatius', '0');
+    await pg.selectOption('#act-activitat', 'prioritat');
     ok((await pg.getAttribute('a.logo', 'href')) === 'https://step-quiz.net/', 'índex: la sabatilla enllaça a step-quiz.net');
     ok(await pg.isVisible('footer.peu'), 'índex: el peu és visible');
     ok(await lateral(), 'índex: desplaçament lateral');

@@ -27,7 +27,7 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 
 | Path | Role |
 |---|---|
-| `index.html`, `js/index.js`, `css/index.css` | Index and link generator for teachers: one narrow panel of «label | select» rows (like `operacions`). Activity (`pagina()`; the other rows stay hidden until one is chosen), level (short labels, `NIVELLS`; only level 2 depends on the activity), examples (1–10), attempts (1–5), «Repartiment» (different per pupil / same for everyone → `llavorNova()` seed), gesture, `noerrors`, `escriu`, «Paraula» (`membre`, equations only). `enllac()` is pure (tested; the test also reads the link back with `llegeixParametres`). |
+| `index.html`, `js/index.js`, `css/index.css` | Index and link generator for teachers: one narrow panel of «label | select» rows (like `operacions`). Activity (`pagina()`; the other rows stay hidden until one is chosen), level (short labels, `NIVELLS`; only level 2 depends on the activity), examples (1–10), attempts (1–5), «Repartiment» (different per pupil / same for everyone → `llavorNova()` seed), gesture, `noerrors`, `escriu`, «Paraula» (`membre`, equations only), «Nombres negatius» (`negatius`, fractions only, P7). Hidden rows need `.fila-sel[hidden] { display: none }` (`display: grid` would win). `enllac()` is pure (tested; the test also reads the link back with `llegeixParametres`). |
 | `css/peu.css`, `vendor/img/cc-by-nc-sa.svg`, `icon.png` | Index only: floating footer pill (author, school, licences; same look as `operacions`), self-hosted CC badge (a redraw: no third-party requests), and the sneaker logo that links to `https://step-quiz.net/`. |
 | `js/motor/parametres.js` | URL parameters shared by both activities (`llegeixParametres`, `encerclaDe`, `llavorNova`; re-exports `esTactil`). |
 | `js/motor/activitat.js` | What every activity page does (audit 2, C1): `engega({ activitat, taxonomia, dades, exemple })` reads the URL, loads the JSON files (all awaited; a missing one is `null`, the page still runs), restores the saved session, writes the header (`capcalera`) and starts the session; `llavorExercici(base, i)` = base + i·7919; `exempleGenerat(generador, nivell, noerrors, llavor)` (falls back to non-compensating errors). Each page is then only «what is example i». |
@@ -308,8 +308,8 @@ to fix), E7-6 written in the project notation (`{2 · 9|3}` instead of LaTeX) wi
 singular when only one fraction changes denominator. Conditions keep distractors true to the numbers (E3-7 only with two
 fractions whose lcm is not the product; E7-6 not when the second denominator is 1; R2-5 only if the divisor is smaller;
 E11-7 only if the true result is larger than the first fraction). E15 has exactly 2 distractors (both always shown).
-**Negative numbers (N1–N4, David, 30/11/2026; URL `negatius=1`, no index option until David approves the sentences and a
-sample):** `enunciat` makes one statement fraction negative 80 % of the time, in front (`−{2|3} · {3|4}`) or after an operator in
+**Negative numbers (N1–N4, David, 30/11/2026; URL `negatius=1`, index row «Nombres negatius» for fractions only, P7;
+review artifact «Negatius en fraccions», https://claude.ai/artifact/5HwwfCSTM6BLH48KSnLchZ, P1–P7, 30/11/2026):** `enunciat` makes one statement fraction negative 80 % of the time, in front (`−{2|3} · {3|4}`) or after an operator in
 brackets (`{1|2} − (−{1|3})`); denominators are always positive and the sign is always in front (N3: never `{−2|3}`).
 Products carry the sign in front with unsigned factors (`M(n, d, s)`: `−{2 · 3|3 · 4}`); after a + or a −, the sign of a
 product is merged into the operation (`{1|5} + {1|2} · (−{3|4}) → {1|5} − {1 · 3|2 · 4}`); the inverse of a negative fraction
@@ -319,7 +319,9 @@ earlier rules only fire on positive operands (`positiu`, `totsPositius`): their 
 three negative-only types (`DESACTIVADES` = `RESTA_NEGATIVA`, `SIGNE_PRODUCTE`, `MENYS_PER_MENYS`) join the session deck
 (`tipusPer(forma, { negatius })`, used by `exempleGenerat` in `js/motor/activitat.js`) only with `negatius=1`; no bank
 examples then (they are all positive). The «Per què?» sentences of `SIGNE_PRODUCTE` and `MENYS_PER_MENYS` and the `sig` text are
-Claude's proposals awaiting David's review. Without `negatius=1` every example is identical to before (300-example fingerprint).
+Claude's, approved by David (P1, P2, P4), without the «menys per menys és més» / «més per menys és menys» tag (P1:
+«de TOTES les frases»); E17's explanation is his (P3: «$35 − 54 = −19$. Té sentit que sigui un nombre negatiu, perquè el
+nombre que es resta és més gran.»). Sign brackets are allowed at level 1 (P5). Without `negatius=1` every example is identical to before (300-example fingerprint).
 
 **Decimal line (D1, David, 30/11/2026):** at levels 3 and 5 (errors not announced), generated examples (never bank ones)
 get, whenever possible, one correct line where the pupil halves a fraction with an odd numerator before simplifying:

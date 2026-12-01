@@ -148,8 +148,8 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    30/11/2026, all 9 points «Sí»), in three stages: **(1) bank — done** (`data/banc-fraccions.json` = approved sample
    M01–M30, shared `js/motor/banc.js`; B3: order-of-operations bank later); **(2) decimals — done** (D1 (a): now and then a correct
    line like `{15|30} = {7,5|15}`, levels 3 and 5 only, at most one per example, correct-line text «Aquesta línia és
-   correcta: ${7,5|15}$ val el mateix que ${15|30}$.»; no comma key needed (D2); README «Operations with fractions»); (3) negatives — **code done, review pending** (README «Operations with fractions»; `negatius=1` works, the index option
-   stays hidden until David approves the new sentences and a sample): N1–N4: index option
+   correcta: ${7,5|15}$ val el mateix que ${15|30}$.»; no comma key needed (D2); README «Operations with fractions»); (3) negatives — **done** (README «Operations with fractions»; review artifact «Negatius en fraccions» P1–P7 approved
+   30/11/2026, index row «Nombres negatius»): N1–N4: index option
    «Nombres negatius» (`negatius=1`, off by default, all levels), negative fractions in statements and results, sign
    always in front (`−{2|3}`, in brackets after an operator), denominators positive; new types E17 `RESTA_NEGATIVA`
    (enable), sign rule in products/quotients, «menys per menys» `a − (−b) → a − b`; their «Per què?» sentences and a
