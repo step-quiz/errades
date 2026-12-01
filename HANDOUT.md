@@ -75,6 +75,12 @@ site with pupils.
 
 ## Session of 30/11/2026 (update)
 
+- New delivery rule (David): Claude commits, pushes, opens the PR and merges it into `main` (section «Working with David»).
+- Fractions «for later», all approved and merged: bank (`data/banc-fraccions.json` = sample M01–M30, shared
+  `js/motor/banc.js`), decimal line at levels 3 and 5 (`ambDecimal`), negatives (`negatius=1`, index row «Nombres
+  negatius»; three negative-only types; P1: no «menys per menys és més» tags; P3: E17 explanation in David's words).
+  README «Operations with fractions» describes all three.
+
 - All four ZIPs of 29/11 are in their repos (errades `58daded`, operacions `ae707b5`).
 - **The 29/11 artifacts cannot be read from a Claude Code session** (404: they were made from a claude.ai chat). In Claude
   Code use the `Artifact` tool (`read`, `list`, publish with `capabilities: {db:{}, user:{}}`) and `ArtifactData`
@@ -176,8 +182,10 @@ it. These were not reviewed by David: mention them if he asks why examples chang
 3. ~~Short sentences~~ (done 30/11). Was: when he says «Revisa artifact» about the **short sentences** (artifact 3): apply the approved ones (table above),
    reply in `rep/C1…C8`, tests, ZIP. If he answers both artifacts at once, one ZIP for both.
 4. ~~Editor situations SAP, IX, DEN1, DEN2~~ — done 30/11 (STATE «Open work» 3; artifact https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP).
-5. Not started: negatives for fractions (A2: a later version; E17 is ready in `DESACTIVADES`), a curated bank (A12:
-   not in the first version), decimals in fractions (`7,5/15`, E6 comment).
+5. ~~Negatives, bank, decimals for fractions~~ — all done 30/11/2026 (PRs #3, #4, #5 and the P1–P7 follow-up; artifacts
+   «Fraccions: més endavant» https://claude.ai/artifact/LLazw44X11Ybmj6LSNg2xo and «Negatius en fraccions»
+   https://claude.ai/artifact/5HwwfCSTM6BLH48KSnLchZ). Left for later: B3, a bank for the order of operations; more bank
+   lots for fractions (review batches of 30, like the equations lots).
 
 ## Mistakes to avoid (already anticipated)
 

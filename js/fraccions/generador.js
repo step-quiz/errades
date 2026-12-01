@@ -478,7 +478,8 @@ export const REGLES = {
                 return { L: [it(L[0].o, F(L[1].x.n - L[0].x.n, L[0].x.d))], dades: { a: L[0].x.n, b: L[1].x.n, d: L[0].x.d } };
             });
         },
-        expl: d => `$${d.a} − ${d.b}$ no fa $${d.b - d.a}$: el nombre que es resta és més gran.`,
+        // P3 (el David, 30/11/2026)
+        expl: d => `$${d.a} − ${d.b} = −${d.b - d.a}$. Té sentit que sigui un nombre negatiu, perquè el nombre que es resta és més gran.`,
     },
     // N4-2 (negatius=1): la regla dels signes en un producte, (−{2|3}) · (−{3|4}) → −{2 · 3|3 · 4} (com SIGNE_PRODUCTE
     // a la prioritat; Vlassis, 2004)
@@ -493,7 +494,7 @@ export const REGLES = {
                 return { items: [mal], dades: { fa: xTxt(a.x), fb: xTxt(b.x), positiu: pos, dos: negatiu(a.x) && negatiu(b.x) } };
             });
         },
-        expl: d => (d.positiu ? 'En multiplicar dos nombres negatius, el resultat és positiu: menys per menys és més.' : 'En multiplicar un nombre positiu per un de negatiu, el resultat és negatiu: més per menys és menys.'),
+        expl: d => (d.positiu ? 'En multiplicar dos nombres negatius, el resultat és positiu.' : 'En multiplicar un nombre positiu per un de negatiu, el resultat és negatiu.'),
     },
     // N4-3 (negatius=1): menys per menys, {1|2} − (−{1|3}) → {1|2} − {1|3} (Vlassis, 2004)
     MENYS_PER_MENYS: {
@@ -654,12 +655,12 @@ const PERQUE = {
             ],
         };
     },
-    // N4-2 i N4-3: propostes de Claude (30/11/2026), pendents de la revisió del David
+    // N4-2 i N4-3: propostes de Claude, aprovades pel David (artifact «Negatius en fraccions», P1 i P2, 30/11/2026)
     SIGNE_PRODUCTE(d) {
         const expr = `${d.fa} · ${d.fb.startsWith('−') ? `(${d.fb})` : d.fb}`;
         const malNegatiu = d.positiu; // l'alumne ha escrit el resultat amb el signe contrari
         return {
-            bona: d.positiu ? `Ha posat el resultat negatiu, però $${expr}$ és positiu: menys per menys és més.` : `Ha posat el resultat positiu, però $${expr}$ és negatiu: més per menys és menys.`,
+            bona: d.positiu ? `Ha posat el resultat negatiu, però $${expr}$ és positiu.` : `Ha posat el resultat positiu, però $${expr}$ és negatiu.`, // P1 (el David, 30/11: sense «menys per menys és més»)
             dolentes: [
                 // només quan expliquen exactament el que ha escrit (B1–B4)
                 ...(malNegatiu === d.fa.startsWith('−') ? ['És correcte, perquè el resultat porta el signe de la primera fracció.'] : []),
@@ -671,7 +672,7 @@ const PERQUE = {
     },
     MENYS_PER_MENYS(d) {
         return {
-            bona: `Ha escrit $− ${d.b}$, però $− (−${d.b})$ és $+ ${d.b}$: menys per menys és més.`,
+            bona: `Ha escrit $− ${d.b}$, però $− (−${d.b})$ és $+ ${d.b}$.`, // P2 i P1 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè en treure el parèntesi el signe de fora es queda i el de dins desapareix.',
                 "És correcte, perquè dos signes − seguits s'ajunten en un de sol.",
@@ -688,7 +689,7 @@ function textBona(p) {
     const ks = [...new Set(p.fets.map(f => f.k))];
     if (p.etapa === 'par') return 'Aquesta línia és correcta: ha fet primer el parèntesi.'; // L1-7
     if (p.etapa === 'sig') {
-        // negatius (N4, proposta pendent de revisió del David): $− (−{1|3})$ és $+ {1|3}$
+        // negatius (N4; P4 aprovat pel David, 30/11/2026): $− (−{1|3})$ és $+ {1|3}$
         if (p.fets.length !== 1) return 'Aquesta línia és correcta: ha tret els parèntesis dels nombres negatius.';
         const { o, t } = p.fets[0];
         return 'Aquesta línia és correcta: $' + o + ' (' + t + ')$ és $' + (o === '−' ? '+' : '−') + ' ' + t.slice(1) + '$.';

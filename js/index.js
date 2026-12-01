@@ -9,7 +9,8 @@
  * - enllac(base, valors) i pagina(activitat) són purs (tests/index.test.js).
  * - Paràmetres (els llegeix js/motor/parametres.js): nivell, noerrors, escriu,
  *   encercla (auto = no s'escriu), totaloperations, maxintents, llavor (buida =
- *   no s'escriu), membre (només equacions: membre, costat, banda o part), nota (0 = sense
+ *   no s'escriu), membre (només equacions: membre, costat, banda o part), negatius (només
+ *   fraccions: 1 = amb nombres negatius, P7 del David, 30/11/2026), nota (0 = sense
  *   nota ni trofeu a la pantalla final; auditoria P10). Els valors
  *   per defecte no s'escriuen, perquè l'enllaç quedi curt.
  * - Les etiquetes dels nivells (curtes; només el 2 canvia amb l'activitat) són a js/motor/nivells.js.
@@ -22,8 +23,8 @@
 import { llavorNova, PARAULES_MEMBRE } from './motor/parametres.js';
 import { NIVELLS } from './motor/nivells.js';
 
-export const PER_DEFECTE = { nivell: '1', noerrors: '0', escriu: '0', encercla: 'auto', totaloperations: '6', maxintents: '3', llavor: '', membre: 'membre', nota: '1' };
-const LIMITS = { nivell: [1, 5], noerrors: [0, 1], escriu: [0, 1], encercla: [0, 1], totaloperations: [1, 20], maxintents: [1, 5], llavor: [0, 4294967295], nota: [0, 1] };
+export const PER_DEFECTE = { nivell: '1', noerrors: '0', escriu: '0', encercla: 'auto', totaloperations: '6', maxintents: '3', llavor: '', membre: 'membre', nota: '1', negatius: '0' };
+const LIMITS = { nivell: [1, 5], noerrors: [0, 1], escriu: [0, 1], encercla: [0, 1], totaloperations: [1, 20], maxintents: [1, 5], llavor: [0, 4294967295], nota: [0, 1], negatius: [0, 1] };
 export const PAGINES = { equacions: 'equacions.html', prioritat: 'prioritat.html', fraccions: 'fraccions.html' };
 export const pagina = activitat => PAGINES[activitat] || PAGINES.equacions;
 
@@ -61,6 +62,7 @@ if (typeof document !== 'undefined') {
     const avis = document.getElementById('act-copiat');
     const selNivell = document.getElementById('act-nivell');
     const filaMembre = document.getElementById('fila-membre');
+    const filaNegatius = document.getElementById('fila-negatius');
     let activitat = '';
     let llavor = '';
     let nivellsDe = '';
@@ -92,6 +94,9 @@ if (typeof document !== 'undefined') {
         // la paraula «membre» només té sentit a les equacions
         filaMembre.hidden = activitat !== 'equacions';
         if (activitat !== 'equacions') delete valors.membre;
+        // els nombres negatius, només a fraccions (P7 del David, 30/11/2026)
+        filaNegatius.hidden = activitat !== 'fraccions';
+        if (activitat !== 'fraccions') delete valors.negatius;
         const url = enllac(new URL(pagina(activitat), location.href).href, valors);
         camp.value = url;
         obre.href = url;

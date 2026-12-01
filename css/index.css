@@ -68,6 +68,10 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     gap: 10px;
     padding: 4px 0;
 }
+/* una fila amagada (Paraula, Nombres negatius) no es veu: display: grid no ha de passar per davant de [hidden] */
+.fila-sel[hidden] {
+    display: none;
+}
 .fila-sel.separada {
     border-top: 1px solid var(--vora);
     margin-top: 8px;
