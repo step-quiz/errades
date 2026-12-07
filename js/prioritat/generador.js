@@ -23,11 +23,14 @@
  * - El format de l'exemple és el de js/equacions/generador.js (el motor és el
  *   mateix): linies, errades {j: {tipus, terme, termes?, expl, bona, fitxesBona,
  *   perque, opcions}}, correctes, nota, solucio, alumne.
- * DEPENDÈNCIES: js/motor/atzar.js, js/motor/exemple.js.
+ * - El bucle que prova enunciats, l'objecte de l'exemple i valida() són de js/motor/generacio.js (comú amb les
+ *   fraccions); aquí, ACTIVITAT (al final) en diu la matemàtica.
+ * DEPENDÈNCIES: js/motor/atzar.js, js/motor/exemple.js, js/motor/generacio.js.
  * ============================================================================
  */
 import { creaAtzar, enter, tria, barreja } from '../motor/atzar.js';
-import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
+import { perPagina } from '../motor/exemple.js';
+import { ADD, MUL, cadenes, nomOp, creaGenerador, construeixExemple, notaCalcul, validaCalcul } from '../motor/generacio.js';
 import { menys } from '../motor/util.js';
 
 export { perPagina };
@@ -40,8 +43,6 @@ const Pa = e => ({ k: 'p', e });
 const W = (b, e) => ({ k: 'w', b, e });
 const it = (o, x) => ({ o, x });
 export const T = { N, Pa, W, it };
-const ADD = ['+', '−'],
-    MUL = ['·', ':'];
 const copia = E => JSON.parse(JSON.stringify(E));
 
 function xTxt(x, primer) {
@@ -95,7 +96,6 @@ export function etapa(E) {
     return null;
 }
 /** Els inicis de cadena de · i : (la posició del primer factor de cada cadena). */
-const cadenes = L => L.map((t, s) => s).filter(s => s + 1 < L.length && MUL.includes(L[s + 1].o) && (s === 0 || !MUL.includes(L[s].o)));
 
 /**
  * Un pas d'una llista plana de nombres. h.calc(a, o, b) pot canviar un resultat (per a les regles errònies).
@@ -418,7 +418,6 @@ export const REGLES = {
 };
 
 // ---------- «Per què és una errada?» ----------
-const nomOp = o => ({ '·': 'la multiplicació', ':': 'la divisió', '+': 'la suma', '−': 'la resta' })[o];
 const PERQUE = {
     // Distractors: el que podria pensar un alumne amb una concepció errònia (el David, artifact de l'etapa 3b, B1–B3,
     // 28/11/2026): una regla falsa dita com a regla, un criteri que no hi té res a veure (el nombre més gran, el que va
@@ -677,86 +676,6 @@ export function versemblant(id, linies, j) {
     }
     return true;
 }
-function candidates(r, linies, des, forma) {
-    const out = [];
-    for (let j = Math.max(1, des); j < linies.length; j++) {
-        const abans = linies[j - 1],
-            v = valor(abans);
-        for (const [id, regla] of Object.entries(REGLES)) {
-            if (DESACTIVADES.includes(id) || !versemblant(id, linies, j)) continue;
-            const res = regla.fes(abans, r);
-            if (!res) continue;
-            const pass = resol(res.E);
-            if (!pass || valor(res.E) === v || valor(res.E) === null) continue;
-            if (![res.E, ...pass.map(p => p.E)].every(E => dinsMarge(E, forma))) continue;
-            out.push({ j, id, res, pass });
-        }
-    }
-    return out;
-}
-const injecta = (linies, c) => [...linies.slice(0, c.j), c.res.E, ...c.pass.map(p => p.E)];
-
-/**
- * Un exemple nou (pur i determinista).
- * @param {object} o { llavor, nivell (forma 1 o 2), errades (0–2), compensades, e0?, filtre?, tipus? }; tipus: el de la
- *   primera errada (la baralla de la sessió, auditoria 2 P2); si en la meitat dels intents no hi ha cap enunciat, qualsevol
- */
-export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = false, e0: fix = null, filtre = null, tipus = null, prefereix = [] }) {
-    const r = creaAtzar(llavor);
-    const forma = nivell === 2 ? 2 : 1;
-    // amb un enunciat fix (eines del banc i del banc d'errades), el nombre de línies és el que surti
-    const [mn, mx0] = fix ? [2, 20] : LIMITS[forma];
-    const mx = mx0 + (errades === 2 ? 1 : 0); // amb dues errades, una línia més
-    for (let intent = 0; intent < 1500; intent++) {
-        const e0 = fix || enunciat(r, forma);
-        if (!fix && forma === 2 && (!teForma2(e0) || especials(e0) > 2 || nombres(e0) > 6)) continue;
-        if (!fix && forma === 1 && nombres(e0) > 5) continue;
-        if (!fix && !variat(e0)) continue;
-        const pass = fix ? resol(e0) : resolAlumne(e0, r, PROPORCIO_ESQUERRA);
-        if (!pass || !dinsMarge(e0, forma) || !pass.every(p => dinsMarge(p.E, forma))) continue;
-        let linies = [e0, ...pass.map(p => p.E)];
-        const marques = [];
-        let ok = true;
-        const passa = c => !filtre || filtre(c);
-        // tipus: la primera errada ha de ser d'aquest tipus (la meitat dels intents); prefereix: per a les altres, els tipus
-        // preferits, en ordre (les cartes que vénen de la baralla de la sessió)
-        const vol = k => c => !tipus || k > 0 || intent >= 750 || c.id === tipus;
-        if (compensades && errades === 2) {
-            const parells = [];
-            for (const c1 of candidates(r, linies, 1, forma).filter(passa).filter(vol(0))) {
-                const l1 = injecta(linies, c1);
-                for (const c2 of candidates(r, l1, c1.j + 1, forma).filter(passa)) {
-                    const l2 = injecta(l1, c2);
-                    if (valor(l2[l2.length - 1]) === valor(e0)) parells.push([c1, c2, l2]);
-                }
-            }
-            if (!parells.length) continue;
-            const [c1, c2, l2] = tria(r, parells);
-            marques.push(c1, c2);
-            linies = l2;
-        } else {
-            for (let k = 0; k < errades; k++) {
-                const des = marques.length ? marques[marques.length - 1].j + 1 : 1;
-                let cs = candidates(r, linies, des, forma).filter(passa);
-                cs = cs.filter(vol(k));
-                if (k === errades - 1) cs = cs.filter(c => injecta(linies, c).length >= mn && injecta(linies, c).length <= mx);
-                if (!cs.length) {
-                    ok = false;
-                    break;
-                }
-                const c = triaPerTipus(r, cs, prefereix);
-                marques.push(c);
-                linies = injecta(linies, c);
-            }
-        }
-        if (!ok || linies.length < mn || linies.length > mx) continue;
-        if (!compensades && errades === 2 && valor(linies[linies.length - 1]) === valor(e0)) continue;
-        const ex = construeix(r, llavor, nivell, e0, linies, marques, compensades);
-        if (valida(ex).length === 0) return ex;
-    }
-    throw new Error(`No s'ha pogut generar cap exemple de prioritat (llavor ${llavor}, nivell ${nivell})`);
-}
-
 /** Una variant equivocada de la línia bona per a «Corregeix-la»: un resultat calculat amb una altra operació. */
 function retoca(r, abans) {
     const p = pas(abans);
@@ -778,81 +697,78 @@ function retoca(r, abans) {
 }
 
 function construeix(r, llavor, nivell, e0, linies, marques, compensades) {
-    const ex = {
+    const ex = construeixExemple(r, {
         activitat: 'prioritat',
-        llavor,
-        nivell,
-        alumne: tria(r, NOMS),
-        linies: linies.map((E, i) => fitxes(E, i === 0)),
-        errades: {},
-        correctes: {},
-        nota: null,
+        fitxes,
+        textLinia,
         solucio: menys(valor(e0)),
-        _linies: linies,
-    };
-    for (const c of marques) {
-        const abans = linies[c.j - 1];
-        const bona = pas(abans).E;
-        const bonaF = fitxes(bona),
-            malF = fitxes(linies[c.j]);
-        const { terme, termes } = termesEquivocats(malF, bonaF);
-        const fr = PERQUE[c.id](c.res.dades);
-        const perque = opcionsPerque(r, fr.bona, fr.dolentes);
-        const opcions = opcionsCorregeix(r, {
-            bona,
-            mala: linies[c.j],
-            text: textLinia,
-            admet: E => valor(E) !== null && valor(E) !== valor(abans),
-            // la mateixa concepció errònia amb una altra part del pas feta (P5) i les altres regles a la mateixa línia
-            alternatives: [
-                ...passosSolts(linies[c.j]).map(E => () => E),
-                ...Object.entries(REGLES)
-                    .filter(([id]) => id !== c.id && !DESACTIVADES.includes(id))
-                    .map(([, rg]) => () => rg.fes(abans, r)?.E),
-            ],
-            retoca: () => retoca(r, abans),
-        });
-        ex.errades[c.j] = {
-            tipus: c.id,
-            terme,
-            ...(termes.length > 1 ? { termes } : {}),
-            expl: REGLES[c.id].expl(c.res.dades),
-            bona: textLinia(bona),
-            fitxesBona: bonaF,
-            perque,
-            opcions,
-        };
-    }
-    for (let i = 1; i < linies.length; i++) if (!ex.errades[i]) ex.correctes[i] = perQueBona(linies[i - 1], linies[i]);
+        errada: c => {
+            const abans = linies[c.j - 1];
+            return {
+                bona: pas(abans).E,
+                frases: PERQUE[c.id](c.res.dades),
+                expl: REGLES[c.id].expl(c.res.dades),
+                admet: E => valor(E) !== null && valor(E) !== valor(abans),
+                // la mateixa concepció errònia amb una altra part del pas feta (P5) i les altres regles a la mateixa línia
+                alternatives: [
+                    ...passosSolts(linies[c.j]).map(E => () => E),
+                    ...Object.entries(REGLES)
+                        .filter(([id]) => id !== c.id && !DESACTIVADES.includes(id))
+                        .map(([, rg]) => () => rg.fes(abans, r)?.E),
+                ],
+                retoca: () => retoca(r, abans),
+            };
+        },
+        correcta: i => perQueBona(linies[i - 1], linies[i]),
+    }, { llavor, nivell, linies, marques });
     ex.compensades = !!compensades;
-    if (compensades) ex.nota = notaCompensades(ex.solucio, { art: 'el resultat', adj: 'correcte' }, { art: 'el càlcul', adj: 'incorrecte' });
+    if (compensades) ex.nota = notaCalcul(ex.solucio);
     return ex;
 }
 
 /** Comprova un exemple. Torna la llista de problemes ([] si és bo). */
-export function valida(ex) {
-    const p = [];
-    const ls = ex._linies;
-    if (!ls || ls.length < 3) return ['massa poques línies'];
-    const err = Object.keys(ex.errades).map(Number);
-    if (err.includes(0)) p.push("l'enunciat no pot ser una errada");
-    if (ex.linies[0].includes('=')) p.push("l'enunciat no porta «=»");
-    for (let i = 0; i < ls.length; i++) if (valor(ls[i]) === null) p.push(`línia ${i}: una divisió no és exacta`);
-    for (let i = 1; i < ls.length; i++) {
-        if (ex.linies[i][0] !== '=' || ex.linies[i].filter(t => t === '=').length !== 1) p.push(`línia ${i}: ha de començar per un sol «=»`);
-        const igual = valor(ls[i - 1]) === valor(ls[i]);
-        if (err.includes(i) && igual) p.push(`línia ${i}: marcada com a errada però té el mateix valor que l'anterior`);
-        if (!err.includes(i) && !igual) p.push(`línia ${i}: no té el mateix valor que l'anterior però no està marcada`);
-        if (!err.includes(i) && !ex.correctes[i]) p.push(`línia ${i}: falta el text de per què és correcta`);
-    }
-    if (etapa(ls[ls.length - 1]) !== null) p.push("l'última línia no és un sol nombre");
-    for (const [j, e] of Object.entries(ex.errades)) {
-        p.push(...problemesErrada(j, e));
-        if (e.expl.includes(e.bona) || e.expl.includes('$' + e.bona.slice(2) + '$')) p.push(`errada ${j}: l'explicació ja diu com havia de quedar la línia`);
-        if (!(e.terme >= 1 && e.terme < ex.linies[j].length)) p.push(`errada ${j}: terme equivocat fora de lloc`);
-    }
-    const tot = JSON.stringify({ ...ex, _linies: undefined });
-    if (/undefined|NaN|Infinity|\[object|null\)/.test(tot)) p.push('hi ha textos amb undefined, NaN o [object');
-    return p;
-}
+export const valida = ex =>
+    validaCalcul(ex, {
+        valor,
+        teValor: v => v !== null,
+        igual: (a, b) => a === b,
+        etapa,
+        textos: { senseValor: i => `línia ${i}: una divisió no és exacta`, final: "l'última línia no és un sol nombre" },
+    });
 
+// ---------- El bucle comú ----------
+/** L'activitat per al bucle comú (js/motor/generacio.js): la matemàtica de la prioritat d'operacions. */
+const ACTIVITAT = {
+    nom: 'prioritat',
+    regles: REGLES,
+    limits: LIMITS,
+    maxFix: 20,
+    permesa: (id, linies, j) => !DESACTIVADES.includes(id) && versemblant(id, linies, j),
+    fes: (regla, abans, r) => regla.fes(abans, r),
+    resol: E => resol(E),
+    valor: E => valor(E),
+    teValor: v => v !== null,
+    igual: (a, b) => a === b,
+    dinsMarge: (E, ctx, forma) => dinsMarge(E, forma),
+    enunciat(r, { forma, fix }) {
+        const e0 = fix || enunciat(r, forma);
+        if (!fix && forma === 2 && (!teForma2(e0) || especials(e0) > 2 || nombres(e0) > 6)) return null;
+        if (!fix && forma === 1 && nombres(e0) > 5) return null;
+        if (!fix && !variat(e0)) return null;
+        const pass = fix ? resol(e0) : resolAlumne(e0, r, PROPORCIO_ESQUERRA);
+        if (!pass || !dinsMarge(e0, forma) || !pass.every(p => dinsMarge(p.E, forma))) return null;
+        return { e0, linies: [e0, ...pass.map(p => p.E)], ctx: {} };
+    },
+    abandonaCompensades: () => false,
+    parellsPerTipus: false,
+    rebutja: () => false,
+    construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.demanades),
+    valida: ex => valida(ex),
+};
+
+/**
+ * Un exemple nou (pur i determinista).
+ * @param {object} o { llavor, nivell (forma 1 o 2), errades (0–2), compensades, e0?, filtre?, tipus?, prefereix? }; tipus:
+ *   el de la primera errada (la baralla de la sessió); si en la meitat dels intents no hi ha cap enunciat, qualsevol
+ */
+export const generaExemple = creaGenerador(ACTIVITAT);
