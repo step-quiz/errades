@@ -113,8 +113,8 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    `general/general`). 17 «Sí», P5 (a new activity) «Més endavant». Done in stage 1 (README «Audit 3»): B1, B2, B3, B4,
    B5, C2, C4, U1, P1. Stage 2 done: C1 (`js/motor/generacio.js`, fingerprint test `tests/empremta.test.js`), C3
    (`llibreta.js` split in four); 2b: U2 (`EVITA_LINIA`, ceiling 35 % with exceptions at levels 4 and 5 and order of
-   operations level 1: README «Audit 3»). Next stages, each tested by David before the following one: (3) P2 «Veure la
-   resolució correcta» in the report, P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
+   operations level 1: README «Audit 3»); 3a: P2 «Veure la resolució correcta» in the report (`ex.resolucio`). Next
+   stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).
 1. David tests the published site with pupils; expect feedback rounds.

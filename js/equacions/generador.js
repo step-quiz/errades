@@ -1056,6 +1056,7 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
         const passos = resol(e0);
         let linies = [e0, ...passos.map(p => p.linia)];
         let ops = [null, ...passos.map(p => p.op)];
+        const resolucio = linies;
         if (!linies.every(dinsMarge)) continue;
         const marques = [];
         let ok = true;
@@ -1105,6 +1106,8 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
         if (!ok || linies.length < mn || linies.length > mx || (!fix && !linies.every(dinsMarge))) continue;
         if (!compensades && errades === 2 && solucio(linies[linies.length - 1]).igual(solucio(e0))) continue;
         const ex = construeix(r, llavor, nivell, e0, linies, ops, marques, compensades);
+        // les línies de l'enunciat resolt bé, abans de posar-hi les errades (l'informe les ensenya al costat de les de l'alumne)
+        ex.resolucio = resolucio.map(fitxes);
         if (valida(ex).length === 0) return ex;
     }
     throw new Error(`No s'ha pogut generar cap exemple (llavor ${llavor}, nivell ${nivell})`);

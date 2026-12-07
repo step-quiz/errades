@@ -858,7 +858,7 @@ function retoca(r, bona) {
     return x.k === 'f' && x.n === x.d ? null : E;
 }
 
-function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc) {
+function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc, resolucio) {
     const ex = construeixExemple(r, {
         activitat: 'fraccions',
         fitxes,
@@ -879,7 +879,7 @@ function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc) {
             };
         },
         correcta: i => perQueBona(linies[i - 1], linies[i]),
-    }, { llavor, nivell, linies, marques });
+    }, { llavor, nivell, linies, marques, resolucio });
     // les línies bones que simplifiquen una sola fracció, i entre quin nombre: ambDecimal les busca aquí, no al text de
     // la frase, que pot canviar. No crida l'atzar: les llavors donen els mateixos exemples.
     ex.simplifica = {};
@@ -976,7 +976,7 @@ const ACTIVITAT = {
     parellsPerTipus: true,
     evita: EVITA_LINIA,
     limitEvita: 900,
-    construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.compensades, o.ctx),
+    construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.compensades, o.ctx, o.resolucio),
     valida: ex => valida(ex),
 };
 

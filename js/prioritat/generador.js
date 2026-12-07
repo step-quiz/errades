@@ -704,7 +704,18 @@ function retoca(r, abans) {
     return q && q.E;
 }
 
-function construeix(r, llavor, nivell, e0, linies, marques, compensades) {
+/**
+ * La resolució correcta per a l'informe. L'alumne fictici a vegades fa primer una suma de l'esquerra (també és correcte,
+ * PROPORCIO_ESQUERRA), però la línia bona d'una errada és el pas de sempre (pas): a partir de la primera errada, la
+ * resolució continua des de la línia bona, perquè les dues columnes de l'informe i la línia bona diguin el mateix.
+ */
+function resolucioDes(resolucio, linies, marques) {
+    if (!marques.length) return resolucio;
+    const j = Math.min(...marques.map(c => c.j));
+    const bona = pas(linies[j - 1]).E;
+    return [...linies.slice(0, j), bona, ...(resol(bona) || []).map(p => p.E)];
+}
+function construeix(r, llavor, nivell, e0, linies, marques, compensades, resolucio) {
     const ex = construeixExemple(r, {
         activitat: 'prioritat',
         fitxes,
@@ -728,7 +739,7 @@ function construeix(r, llavor, nivell, e0, linies, marques, compensades) {
             };
         },
         correcta: i => perQueBona(linies[i - 1], linies[i]),
-    }, { llavor, nivell, linies, marques });
+    }, { llavor, nivell, linies, marques, resolucio: resolucioDes(resolucio, linies, marques) });
     ex.compensades = !!compensades;
     if (compensades) ex.nota = notaCalcul(ex.solucio);
     return ex;
@@ -771,7 +782,7 @@ const ACTIVITAT = {
     parellsPerTipus: false,
     evita: EVITA_LINIA,
     limitEvita: 900,
-    construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.demanades),
+    construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.demanades, o.resolucio),
     valida: ex => valida(ex),
 };
 

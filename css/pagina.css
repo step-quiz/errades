@@ -329,6 +329,61 @@ html:not(.tacte) .b.pri:hover {
     color: var(--text-suau);
     font-style: italic;
 }
+/* «Veure la resolució correcta»: plegat; text pla, no un botó gros (una pantalla tranquil·la) */
+.inf-res {
+    margin-top: 8px;
+}
+.inf-res summary {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+}
+html:not(.tacte) .inf-res summary:hover {
+    background: var(--hover-fons);
+    border-color: var(--hover-vora);
+    box-shadow: inset 0 0 0 1.5px var(--hover-vora);
+}
+.inf-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 18px;
+    margin-top: 6px;
+}
+@media (max-width: 560px) {
+    .inf-cols {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.inf-ls {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+    font: 21px/1.45 var(--lletra-alumne);
+    color: var(--tinta);
+}
+.inf-ls li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+}
+.inf-n {
+    min-width: 1.2em;
+    font: 13px var(--lletra-ui);
+    color: var(--text-suau);
+    text-align: right;
+}
+.inf-tx {
+    overflow-wrap: anywhere;
+}
+.inf-mal-l .inf-tx {
+    text-decoration: line-through;
+    text-decoration-color: var(--errada);
+}
 
 /* La icona «Codi» (css/codi.css, auditoria 2 W1) és fixa a dalt a la dreta: la capçalera li deixa lloc perquè no tapi
    els punts de progrés ni el nivell. */
