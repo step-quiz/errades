@@ -41,123 +41,17 @@
  * DEPENDÈNCIES: js/motor/estat.js.
  * ============================================================================
  */
-import { nouEstat, selecciona, marcaLlac, llacDubtos, comprova, triaTerme, triaPerque, triaCorreccio, escriuAra, escriuCorreccio, capMes, errades, punts, seleccionable, arrossega, intentsQueden } from './estat.js';
-import { avalua, llargada } from './llac.js';
+import { nouEstat, selecciona, comprova, triaTerme, triaPerque, triaCorreccio, escriuAra, escriuCorreccio, capMes, errades, punts, seleccionable, arrossega, intentsQueden } from './estat.js';
 import { esc, esTactil, puntPrincipalTactil } from './util.js';
+import { fm, parts, partsTxt, TEXTOS, TEXTOS_ETAPA2, textSolucio, txtSolucio, txt, maj, llegible, textPla } from './llibreta-text.js';
+import { creaLlac } from './llibreta-llac.js';
+import { creaTeclat } from './llibreta-teclat.js';
 
-/** Marca els parèntesis que no són dins d'una fracció (\u0001(\u0002), perquè fm els posi en un <span class="pg">. */
-const marcaParentesis = s => {
-    let fondaria = 0,
-        o = '';
-    for (const c of String(s)) {
-        if (c === '{') fondaria++;
-        else if (c === '}') fondaria--;
-        o += fondaria === 0 && (c === '(' || c === ')') ? '\u0001' + c + '\u0002' : c;
-    }
-    return o;
-};
-/** Una expressió: fraccions {a|b} apilades, la x en cursiva i les potències (3^2) amb l'exponent a dalt. Els parèntesis
- *  de fora de les fraccions van dins de <span class="pg">: a les fraccions, el CSS els fa alts com una fracció apilada
- *  (mostra de fraccions, M11, el David 30/11/2026); a les altres activitats no canvia res. */
-export const fm = s =>
-    esc(marcaParentesis(s))
-        .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
-        .replace(/x/g, '<i>x</i>')
-        .replace(/\^(\d+)/g, '<sup>$1</sup>')
-        .replace(/\u0001(.)\u0002/g, '<span class="pg">$1</span>');
-/** Els membres d'una línia de fitxes: [esquerre, hi ha «=», dret]. Sense «=» (l'enunciat de prioritat), tot és el dret. */
-export const parts = L => {
-    const q = L.indexOf('=');
-    return q < 0 ? [[], false, L, 0] : [L.slice(0, q), true, L.slice(q + 1), q + 1];
-};
-/** El mateix per a una línia en text: «2x + 4 = 13», «= 3 + 8» o «3 + 4 · 2». */
-const partsTxt = s => {
-    if (s.startsWith('= ')) return ['', true, s.slice(2)];
-    const k = s.indexOf(' = ');
-    return k < 0 ? ['', false, s] : [s.slice(0, k), true, s.slice(k + 3)];
-};
-const TEXTOS = {
-    equacions: {
-        fet: 'ha resolt aquesta equació',
-        on: "que no es pot deduir de l'anterior",
-        ons: 'que, cadascuna, no es pot deduir de la línia anterior',
-        teclat: ['7', '8', '9', '⌫', '4', '5', '6', 'x', '1', '2', '3', '/', '+', '0', '−'],
-        exemple: '+8',
-    },
-    prioritat: { fet: 'ha calculat aquesta expressió', on: "on s'ha equivocat", ons: "on s'ha equivocat", teclat: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '0'], exemple: '12' },
-    // A9 (el David, 29/11/2026): la fracció s'escriu 13/12
-    fraccions: { fet: 'ha calculat aquesta expressió', on: "on s'ha equivocat", ons: "on s'ha equivocat", teclat: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '/', '0'], exemple: '3/4' },
-};
-/**
- * Els textos fixos de l'auditoria del 28/11/2026, etapa 2 (aprovats pel David, artifact «Auditoria UI/UX»,
- * categoria X; X2 amb els seus canvis): la consigna de cada fase (C1), les etiquetes de les respostes
- * (C6), la demostració del traç (C8) i els rètols (C9).
- */
-export const TEXTOS_ETAPA2 = {
-    terme: n => `Toca el terme equivocat de la línia ${n}.`,
-    perque: 'Tria per què és una errada.',
-    corregeix: n => `Tria com ha de quedar la línia ${n}.`,
-    escriu: 'Escriu com ha de ser el terme encerclat.',
-    laTeva: 'la teva',
-    laCorrecta: 'la correcta',
-    laTevaCorrecta: 'la teva: és la correcta',
-    trobades: (k, n) => `Trobades: ${k}${n === null ? '' : ` de ${n}`}`,
-    intents: 'Intents',
-    intentsAria: (q, m) => `Et queden ${q} intents de ${m}`,
-    demo: "Així s'encercla: fes una volta amb el dit al voltant de la línia.",
-    compara: 'Compara-la amb aquesta',
-    arrossega: "Aquestes línies arrosseguen l'errada",
-    // la mateixa frase quan només n'hi ha una
-    arrossegaUna: "Aquesta línia arrossega l'errada",
-};
-/**
- * La solució correcta, al final d'un exercici amb errades que no es compensen: sense
- * aquesta línia, el resultat bo no sortia enlloc. Amb errades compensades ja ho diu ex.nota.
- */
-export const textSolucio = (activitat, solucio) =>
-    activitat === 'prioritat' || activitat === 'fraccions' ? `El resultat correcte és $${solucio}$.` : `La solució correcta és $${solucio}$.`;
-/** El text, amb la fórmula amb la lletra i el bolígraf del professor (.corr-tx). */
-const txtSolucio = s => {
-    const [a, f, b] = s.split('$');
-    return `${esc(a)}<span class="corr-tx">${fm(f)}</span>${esc(b)}`;
-};
+// els textos i el format de les fórmules, per a qui ja els importava d'aquí (sessio.js, proves)
+export { fm, parts, TEXTOS_ETAPA2, textSolucio, txt, llegible, textPla };
+
 const DEMO_CLAU = 'errades-demo-encercla'; // localStorage: la demostració del traç ja s'ha vist en aquest navegador (C8)
 let demoFeta = false; // i, en tot cas, només un cop per pàgina
-/** Un text amb fórmules entre $…$ i **negreta** (les frases de «Per què?»). */
-export const txt = s =>
-    String(s)
-        .split('$')
-        .map((p, k) => (k % 2 ? `<span class="fx">${fm(p)}</span>` : esc(p).replace(/\n/g, '<br>')))
-        .join('')
-        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
-/**
- * Una expressió per al lector de pantalla (auditoria E3, 28/11/2026): «{35|x} = 5» → «35 partit per x igual a 5».
- * Accepta una línia de fitxes o un text de fórmula.
- */
-export const llegible = s =>
-    String(Array.isArray(s) ? s.join(' ') : s)
-        .replace(/\*\*/g, '')
-        .replace(/\$/g, '')
-        .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$1 partit per $2')
-        .replace(/\^(\d+)/g, ' elevat a $1')
-        .replace(/·/g, ' per ')
-        .replace(/ : /g, ' entre ')
-        .replace(/=/g, ' igual a ')
-        .replace(/\+/g, ' més ')
-        .replace(/−|-(?=[\dx(])/g, ' menys ')
-        .replace(/\s+/g, ' ')
-        .trim();
-/** Un missatge en text pla per a la regió aria-live: les fórmules ($…$) es llegeixen amb llegible(). */
-export const textPla = s =>
-    String(s)
-        .replace(/\*\*/g, '')
-        .split('$')
-        .map((p, k) => (k % 2 ? llegible(p) : p))
-        .join('')
-        .replace(/\s+/g, ' ')
-        .trim();
-
 // El «hover» només amb el ratolí (auditoria T1): amb el dit o el llapis, el navegador deixa el gris i la vora negra
 // enganxats al lloc tocat, i el botó nou que hi surt semblaria triat. html.tacte = l'últim punter no és un ratolí.
 if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
@@ -176,13 +70,14 @@ const BLOQUEIG_MS = 300;
 export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = {}) {
     // estat: el d'una sessió desada (auditoria E2): l'exemple continua on era
     const S = estat ? Object.assign(nouEstat(), estat) : nouEstat();
+    // ui: el que comparteixen la llibreta, el traç i el teclat. tsel: el terme amb el focus del teclat a la fase del
+    // terme; ignoraClic: després d'un traç, el clic que el navegador hi afegeix no compta
+    const ui = { tsel: null, ignoraClic: false };
     let acabat = false,
-        tsel = null, // terme amb el focus del teclat a la fase del terme
         valorEscrit = '', // el que l'alumne porta escrit a «Corregeix-la» (es conserva en tornar a pintar)
         bloqueig = 0; // fins quan no compten els tocs (T2)
     const n = errades(ex).length;
     const T = TEXTOS[cfg.activitat] || TEXTOS.equacions;
-    let ignoraClic = false; // després d'un traç, el clic que el navegador hi afegeix no compta
     contenidor.classList.toggle('encercla', !!cfg.encercla);
     // Una sola regió aria-live per a tots els exercicis, fora de la llibreta (que es torna a pintar sencera): auditoria E3
     let anunci = document.getElementById('anunci-llibreta');
@@ -241,7 +136,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         const cercle = trobada && e && (S.termes[i] || S.ajuda.includes(i));
         const terme = (t, j) =>
             tria
-                ? `<button type="button" class="tb${tsel === j ? ' sel' : ''}" data-tm="${j}" aria-label="Terme ${esc(llegible(t))}">${fm(t)}</button>`
+                ? `<button type="button" class="tb${ui.tsel === j ? ' sel' : ''}" data-tm="${j}" aria-label="Terme ${esc(llegible(t))}">${fm(t)}</button>`
                 : `<span class="t${cercle && (e.termes || [e.terme]).includes(j) ? ' mal' : ''}" data-j="${j}">${fm(t)}</span>`;
         const a = esq.map((t, j) => terme(t, j)).join(''),
             b = dre.map((t, j) => terme(t, j + des)).join('');
@@ -460,7 +355,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         // La consigna de la fase d'ara (C1); la del David hi és sempre, amagada a les fases, perquè l'alçada no canviï
         const cf = consignaFase();
         h += `<div class="ins-pila"><p class="ins${cf ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
-        h += `<div class="linies${llacActiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}">`;
+        h += `<div class="linies${llac.actiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}">`;
         const arr = inicArrossega();
         const una = arr === ex.linies.length - 1;
         const mb = msgBusca();
@@ -479,7 +374,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             }
         }
         if (arr !== null) h += (una ? '' : '<span class="parent esq" aria-hidden="true"></span><span class="parent dre" aria-hidden="true"></span>') + '</div>';
-        if (cfg.encercla) h += `<svg class="traca" aria-hidden="true"><path d="${S.traca ? cami(S.traca) : ''}"/></svg>`;
+        if (cfg.encercla) h += `<svg class="traca" aria-hidden="true"><path d="${S.traca ? llac.cami(S.traca) : ''}"/></svg>`;
         h += '</div>';
         if (S.msg && !mb && !msgPosat) h += `<div class="sota sense-linia">${msgHTML()}</div>`;
         if (!S.fi && S.fase === 'busca' && (n === 0 || !cfg.anuncia))
@@ -519,84 +414,12 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         if (typeof onCanvi === 'function') onCanvi(S);
     }
 
-    // ---------- Encerclar amb el dit (R3) ----------
-    const llacActiu = () => !!cfg.encercla && !S.fi && S.fase === 'busca';
-    const cami = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
-    let dib = null; // { lin, r, id, pts, actiu }
-    function llacInici(ev) {
-        if (!llacActiu() || ev.button > 0) return;
-        const lin = ev.target.closest('.linies');
-        // el traç comença sobre una línia; la columna de l'esquerra és per desplaçar la pàgina amb el dit (T3)
-        if (!lin || !contenidor.contains(lin) || ev.target.closest('[data-a]') || !ev.target.closest('.ln')) return;
-        const r = lin.getBoundingClientRect();
-        dib = { lin, r, id: ev.pointerId, pts: [[ev.clientX - r.left, ev.clientY - r.top]], actiu: false };
-    }
-    function llacMou(ev) {
-        if (!dib || ev.pointerId !== dib.id) return;
-        const p = [ev.clientX - dib.r.left, ev.clientY - dib.r.top],
-            ult = dib.pts[dib.pts.length - 1];
-        if (Math.hypot(p[0] - ult[0], p[1] - ult[1]) < 2) return;
-        dib.pts.push(p);
-        // fins que el traç no fa 8 px, encara pot ser un toc
-        if (!dib.actiu && llargada(dib.pts) >= 8) {
-            dib.actiu = true;
-            // mentre es dibuixa, cap línia no es veu marcada: es marca quan s'aixeca el dit (el David, 26/11/2026)
-            contenidor.classList.add('dibuixant');
-            try {
-                dib.lin.setPointerCapture(ev.pointerId);
-            } catch (e) {
-                /* sense captura també funciona */
-            }
-        }
-        if (dib.actiu) {
-            ev.preventDefault();
-            const path = dib.lin.querySelector('svg.traca path');
-            if (path) path.setAttribute('d', cami(dib.pts));
-        }
-    }
-    function llacFi(ev) {
-        if (!dib || ev.pointerId !== dib.id) return;
-        const d = dib;
-        dib = null;
-        contenidor.classList.remove('dibuixant');
-        if (!d.actiu) return; // un toc: el clic normal tria la línia
-        ignoraClic = true;
-        setTimeout(() => (ignoraClic = false), 0);
-        // les caixes de les línies i dels termes, en les coordenades del traç
-        const rel = el => {
-            const r = el.getBoundingClientRect();
-            return { l: r.left - d.r.left, t: r.top - d.r.top, r: r.right - d.r.left, b: r.bottom - d.r.top };
-        };
-        const linies = [...d.lin.querySelectorAll('.fila')].map(f => {
-            const ln = f.querySelector('.ln'),
-                rl = rel(ln),
-                ex1 = ln.querySelector(':scope > .ex');
-            const termes = ex1
-                ? [...ex1.querySelectorAll(':scope > .ma > .t, :scope > .mb > .t')].map(t => {
-                      const r = rel(t);
-                      return { j: +t.dataset.j, cx: (r.l + r.r) / 2, cy: (r.t + r.b) / 2 };
-                  })
-                : [];
-            return { i: +f.dataset.i, t: rl.t, b: rl.b, termes };
-        });
-        const res = avalua(d.pts, linies);
-        if (res.torna) llacDubtos(S, res.torna);
-        else if (res.linia === 0) llacDubtos(S, "en l'enunciat no pot haver-hi cap errada.");
-        else if (!seleccionable(S, ex, res.linia)) llacDubtos(S, 'aquesta línia ja està revisada.');
-        else marcaLlac(S, ex, res.linia, res.termes, d.pts);
-        pinta();
-    }
-    function llacCancel(ev) {
-        if (dib && ev.pointerId === dib.id) {
-            dib = null;
-            contenidor.classList.remove('dibuixant');
-            pinta();
-        }
-    }
+    // Encerclar amb el dit (R3): js/motor/llibreta-llac.js
+    const llac = creaLlac({ contenidor, ex, cfg, S, ui, pinta });
 
     function clic(ev) {
         // ev.detail = 0: un clic del teclat (Enter, espai), que no es bloqueja
-        if (ignoraClic || (ev.detail > 0 && performance.now() < bloqueig)) return;
+        if (ui.ignoraClic || (ev.detail > 0 && performance.now() < bloqueig)) return;
         const b = ev.target.closest('button');
         if (!b || !contenidor.contains(b)) return;
         const d = b.dataset;
@@ -608,7 +431,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             return;
         }
         if (d.tm !== undefined) {
-            tsel = null;
+            ui.tsel = null;
             // les zones tàctils (44 px) de dos termes estrets es poden encavalcar: mana el terme que hi ha sota el dit
             let tm = +d.tm;
             if (ev.detail > 0) {
@@ -632,59 +455,8 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         pinta();
     }
 
-    /** Fase del terme amb el teclat: ←/→ recorren els termes de la línia, Enter tria. */
-    function teclaTerme(ev) {
-        const L = ex.linies[S.actual],
-            ids = L.map((t, j) => (t === '=' ? -1 : j)).filter(j => j >= 0);
-        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-            ev.preventDefault();
-            let p = ids.indexOf(tsel);
-            p = p < 0 ? (ev.key === 'ArrowRight' ? 0 : ids.length - 1) : (p + (ev.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length;
-            tsel = ids[p];
-            pinta();
-            const b = contenidor.querySelector(`[data-tm="${tsel}"]`);
-            if (b) b.focus({ preventScroll: true });
-        }
-    }
-
-    function tecla(ev) {
-        if (!S.fi && S.fase === 'terme') return teclaTerme(ev);
-        if (S.fi || S.fase !== 'busca') return;
-        const k = ev.key,
-            ult = ex.linies.length - 1;
-        const busca = (des, pas) => {
-            for (let i = des; i >= 0 && i <= ult; i += pas) if (seleccionable(S, ex, i)) return i;
-            return S.sel;
-        };
-        let s = S.sel;
-        if (/^[0-9]$/.test(k)) s = seleccionable(S, ex, +k) ? +k : S.sel;
-        else if (k === 'ArrowDown') s = busca(s === null ? 0 : s + 1, 1);
-        else if (k === 'ArrowUp') s = busca(s === null ? ult : s - 1, -1);
-        else if (k === 'Escape') {
-            S.sel = null;
-            S.msg = null;
-            pinta();
-            contenidor.focus();
-            return;
-        } else if (k === 'Enter') {
-            if (S.sel !== null && (ev.target === contenidor || ev.target === document.body)) {
-                ev.preventDefault();
-                comprova(S, ex, cfg);
-                pinta(); // si s'obre una fase, el focus ja és al seu primer botó
-                if (!contenidor.querySelector('.fase .b') && !S.fi) contenidor.focus();
-            }
-            return;
-        } else return;
-        ev.preventDefault();
-        if (seleccionable(S, ex, s)) S.sel = s;
-        pinta();
-        contenidor.focus();
-    }
-
-    // Si el focus no és enlloc (en obrir la pàgina), el teclat també mana sobre la llibreta
-    const teclaDocument = ev => {
-        if (document.activeElement === document.body || document.activeElement === null) tecla(ev);
-    };
+    // El teclat (G6): js/motor/llibreta-teclat.js
+    const { tecla, teclaDocument } = creaTeclat({ contenidor, ex, cfg, S, ui, pinta });
     function envia(ev) {
         if (!ev.target.matches('[data-escriu]')) return;
         ev.preventDefault();
@@ -701,10 +473,10 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     contenidor.addEventListener('click', clic);
     contenidor.addEventListener('keydown', tecla);
     document.addEventListener('keydown', teclaDocument);
-    contenidor.addEventListener('pointerdown', llacInici);
-    contenidor.addEventListener('pointermove', llacMou);
-    contenidor.addEventListener('pointerup', llacFi);
-    contenidor.addEventListener('pointercancel', llacCancel);
+    contenidor.addEventListener('pointerdown', llac.inici);
+    contenidor.addEventListener('pointermove', llac.mou);
+    contenidor.addEventListener('pointerup', llac.fi);
+    contenidor.addEventListener('pointercancel', llac.cancel);
     // la mida de la lletra canvia amb l'amplada (560px) i quan s'acaben de carregar les lletres
     addEventListener('resize', alinea);
     // en passar d'una mida de pantalla a una altra, el missatge i «Comprova» canvien de lloc
@@ -726,10 +498,10 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             contenidor.removeEventListener('input', escriuInput);
             contenidor.removeEventListener('keydown', tecla);
             document.removeEventListener('keydown', teclaDocument);
-            contenidor.removeEventListener('pointerdown', llacInici);
-            contenidor.removeEventListener('pointermove', llacMou);
-            contenidor.removeEventListener('pointerup', llacFi);
-            contenidor.removeEventListener('pointercancel', llacCancel);
+            contenidor.removeEventListener('pointerdown', llac.inici);
+            contenidor.removeEventListener('pointermove', llac.mou);
+            contenidor.removeEventListener('pointerup', llac.fi);
+            contenidor.removeEventListener('pointercancel', llac.cancel);
             removeEventListener('resize', alinea);
             AMPLE.removeEventListener('change', pinta);
             ESTRET.removeEventListener('change', pinta);

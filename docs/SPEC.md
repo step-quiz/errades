@@ -94,7 +94,7 @@ errades/
 ├── index.html  js/index.js  css/index.css      ← index + link generator
 ├── equacions.html  js/equacions/pagina.js       ← first activity
 ├── js/equacions/generador.js                    ← pure seeded generator (§5)
-├── js/motor/estat.js  llibreta.js  sessio.js     ← state machine, notebook DOM, session
+├── js/motor/estat.js  llibreta*.js  sessio.js    ← state machine, notebook DOM (+ text, lasso, keyboard), session
 ├── js/comu/punts.js  seguent.js  css/seguent.css ← from step-quiz-commons (never edit here)
 ├── css/tokens.css  pagina.css  llibreta.css
 ├── data/errors.json                              ← taxonomy (C4)

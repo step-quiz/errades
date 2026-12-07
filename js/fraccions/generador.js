@@ -25,24 +25,20 @@
  *   vegades (o.enter, A7) s'escriu primer com a {n|1}; si no, s'opera directament.
  * - REGLES: les regles errònies aprovades (fes torna { E, dades } o null) amb
  *   l'explicació (expl) i les frases de «Per què?» (PERQUE), triades pel David.
- * - El format de l'exemple és el de js/prioritat/generador.js (el motor és el mateix).
- * DEPENDÈNCIES: js/motor/atzar.js, js/motor/exemple.js, js/motor/util.js.
+ * - El format de l'exemple és el de js/prioritat/generador.js (el motor és el mateix). El bucle que prova enunciats,
+ *   l'objecte de l'exemple i valida() són de js/motor/generacio.js; aquí, ACTIVITAT (al final) en diu la matemàtica.
+ * DEPENDÈNCIES: js/motor/atzar.js, js/motor/exemple.js, js/motor/generacio.js, js/motor/util.js.
  * ============================================================================
  */
 import { creaAtzar, enter, tria, barreja } from '../motor/atzar.js';
-import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
-import { llista } from '../motor/util.js';
+import { perPagina } from '../motor/exemple.js';
+import { ADD, MUL, cadenes, nomOp, creaGenerador, construeixExemple, notaCalcul, validaCalcul } from '../motor/generacio.js';
+import { llista, mcd, mcm } from '../motor/util.js';
 
 export { perPagina, creaAtzar };
 
 // ---------- Racionals ----------
-export const mcd = (a, b) => {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b) [a, b] = [b, a % b];
-    return a;
-};
-export const mcm = (a, b) => (a / mcd(a, b)) * b;
+export { mcd, mcm };
 const Q = (n, d) => {
     if (d === 0) return null;
     const g = mcd(n, d) || 1,
@@ -67,8 +63,6 @@ const M = (n, d, s = 1) => (s < 0 ? { k: 'm', n, d, s: -1 } : { k: 'm', n, d });
 const Pa = e => ({ k: 'p', e });
 const it = (o, x) => ({ o, x });
 export const T = { F, En, M, Pa, it };
-const ADD = ['+', '−'],
-    MUL = ['·', ':'];
 
 // una fracció negativa porta el signe davant: −{2|3} (N3; el numerador del text, sempre sense signe)
 const fr = (n, d) => (typeof n === 'number' && n < 0 ? `−{${-n}|${d}}` : `{${n}|${d}}`);
@@ -129,7 +123,6 @@ export function etapa(E) {
     return null;
 }
 /** Els inicis de cadena de · i : (la posició del primer factor de cada cadena). */
-const cadenes = L => L.map((t, s) => s).filter(s => s + 1 < L.length && MUL.includes(L[s + 1].o) && (s === 0 || !MUL.includes(L[s].o)));
 const simplifica = x => {
     const g = mcd(x.n, x.d);
     return x.d / g === 1 ? En(x.n / g) : F(x.n / g, x.d / g);
@@ -315,7 +308,6 @@ function aCadena(E, r, opc, canvia) {
         return p && dades && { L: p.L, dades };
     });
 }
-const nomOp = o => ({ '·': 'la multiplicació', ':': 'la divisió', '+': 'la suma', '−': 'la resta' })[o];
 const xT = x => (x.k === 'f' ? fr(x.n, x.d) : String(x.v));
 const totesF = L => L.every(i => i.x.k === 'f');
 // les regles d'abans dels negatius només s'apliquen a nombres positius (les seves frases parlen de positius)
@@ -842,95 +834,6 @@ export function versemblant(id, linies, j, opc = {}) {
     }
     return true;
 }
-function candidates(r, linies, des, opc, forma) {
-    const out = [];
-    const deLaForma = tipusPer(forma, opc);
-    for (let j = Math.max(1, des); j < linies.length; j++) {
-        const abans = linies[j - 1],
-            v = valor(abans);
-        for (const [id, regla] of Object.entries(REGLES)) {
-            if (!actiu(id, opc) || !deLaForma.includes(id) || !versemblant(id, linies, j, opc)) continue;
-            const res = regla.fes(abans, r, opc);
-            if (!res) continue;
-            const pass = resol(res.E, opc);
-            if (!pass || igualQ(valor(res.E), v) || !valor(res.E)) continue;
-            if (![res.E, ...pass.map(p => p.E)].every(E => dinsMarge(E, opc.negatius))) continue;
-            out.push({ j, id, res, pass });
-        }
-    }
-    return out;
-}
-const injecta = (linies, c) => [...linies.slice(0, c.j), c.res.E, ...c.pass.map(p => p.E)];
-
-/**
- * Un exemple nou (pur i determinista).
- * @param {object} o { llavor, nivell (forma 1 o 2), errades (0–2), compensades, e0?, filtre?, tipus?, prefereix? }
- */
-export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = false, e0: fix = null, filtre = null, tipus = null, prefereix = [], negatius = false }) {
-    const r = creaAtzar(llavor);
-    const forma = nivell === 2 ? 2 : 1;
-    const [mn, mx0] = fix ? [2, 25] : LIMITS[forma];
-    const mx = mx0 + (errades === 2 ? 1 : 0);
-    for (let intent = 0; intent < 1500; intent++) {
-        const e0 = fix || enunciat(r, forma, negatius);
-        const opc = { enter: r() < PROPORCIO_ENTER, ...(negatius ? { negatius: true } : {}) };
-        if (!fix && !variat(e0)) continue;
-        const pass = resol(e0, opc);
-        if (!pass || !dinsMarge(e0, negatius) || !pass.every(p => dinsMarge(p.E, negatius))) continue;
-        let linies = [e0, ...pass.map(p => p.E)];
-        const marques = [];
-        let ok = true;
-        const passa = c => !filtre || filtre(c);
-        const vol = k => c => !tipus || k > 0 || intent >= 750 || c.id === tipus;
-        // Les parelles que es compensen gairebé sempre són DIVISIO_SENSE_INVERSA + PRODUCTE_EN_CREU: si la carta de la
-        // baralla no en té cap després de 600 enunciats, l'exemple té dues errades que no es compensen (P2)
-        const comp = compensades && errades === 2 && !(tipus && intent >= 600);
-        if (comp) {
-            const parells = [];
-            for (const c1 of candidates(r, linies, 1, opc, forma).filter(passa).filter(vol(0))) {
-                const l1 = injecta(linies, c1);
-                for (const c2 of candidates(r, l1, c1.j + 1, opc, forma).filter(passa)) {
-                    const l2 = injecta(l1, c2);
-                    if (igualQ(valor(l2[l2.length - 1]), valor(e0))) parells.push([c1, c2, l2]);
-                }
-            }
-            if (!parells.length) continue;
-            // la carta de la baralla (o la primera preferida que hi sigui), com triaPerTipus: si no, un parell de
-            // DIVISIO_SENSE_INVERSA + PRODUCTE_EN_CREU (que es compensen sovint) ompliria les sessions (P2)
-            const ids = [...new Set(parells.map(p => p[0].id))];
-            const id = [tipus, ...prefereix].find(t => ids.includes(t)) || tria(r, ids);
-            const [c1, c2, l2] = tria(r, parells.filter(p => p[0].id === id));
-            if (c1.j === 1 && intent < 900 && r() < EVITA_LINIA_1) continue;
-            marques.push(c1, c2);
-            linies = l2;
-        } else {
-            for (let k = 0; k < errades; k++) {
-                const des = marques.length ? marques[marques.length - 1].j + 1 : 1;
-                let cs = candidates(r, linies, des, opc, forma).filter(passa).filter(vol(k));
-                if (k === errades - 1) cs = cs.filter(c => injecta(linies, c).length >= mn && injecta(linies, c).length <= mx);
-                if (!cs.length) {
-                    ok = false;
-                    break;
-                }
-                const c = triaPerTipus(r, cs, prefereix);
-                // P1: moltes errades només es poden fer a la primera línia (la primera operació de l'enunciat); sovint
-                // es busca un altre enunciat perquè la primera errada no caigui gairebé sempre a la línia 1
-                if (k === 0 && c.j === 1 && intent < 900 && c.id !== 'DIVISIO_DENOMINADOR_IGUAL' && r() < EVITA_LINIA_1) {
-                    ok = false;
-                    break;
-                }
-                marques.push(c);
-                linies = injecta(linies, c);
-            }
-        }
-        if (!ok || linies.length < mn || linies.length > mx) continue;
-        if (!comp && errades === 2 && igualQ(valor(linies[linies.length - 1]), valor(e0))) continue;
-        const ex = construeix(r, llavor, nivell, e0, linies, marques, comp, opc);
-        if (valida(ex).length === 0) return ex;
-    }
-    throw new Error(`No s'ha pogut generar cap exemple de fraccions (llavor ${llavor}, nivell ${nivell})`);
-}
-
 /** Una variant equivocada de la línia bona per a «Corregeix-la»: un numerador o un denominador canviat. */
 function retoca(r, bona) {
     const E = JSON.parse(JSON.stringify(bona));
@@ -951,49 +854,27 @@ function retoca(r, bona) {
 }
 
 function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc) {
-    const sol = valor(linies[0]);
-    const ex = {
+    const ex = construeixExemple(r, {
         activitat: 'fraccions',
-        llavor,
-        nivell,
-        alumne: tria(r, NOMS),
-        linies: linies.map((E, i) => fitxes(E, i === 0)),
-        errades: {},
-        correctes: {},
-        nota: null,
-        solucio: qText(sol),
-        _linies: linies,
-    };
-    for (const c of marques) {
-        const abans = linies[c.j - 1];
-        const bona = pas(abans, opc).E;
-        const bonaF = fitxes(bona),
-            malF = fitxes(linies[c.j]);
-        const { terme, termes } = termesEquivocats(malF, bonaF);
-        const fr2 = PERQUE[c.id](c.res.dades);
-        const perque = opcionsPerque(r, fr2.bona, fr2.dolentes);
-        const opcions = opcionsCorregeix(r, {
-            bona,
-            mala: linies[c.j],
-            text: textLinia,
-            admet: E => !!valor(E) && !igualQ(valor(E), valor(abans)),
-            alternatives: Object.entries(REGLES)
-                .filter(([id]) => id !== c.id && actiu(id, opc))
-                .map(([, rg]) => () => rg.fes(abans, r, opc)?.E),
-            retoca: () => retoca(r, bona),
-        });
-        ex.errades[c.j] = {
-            tipus: c.id,
-            terme,
-            ...(termes.length > 1 ? { termes } : {}),
-            expl: REGLES[c.id].expl(c.res.dades),
-            bona: textLinia(bona),
-            fitxesBona: bonaF,
-            perque,
-            opcions,
-        };
-    }
-    for (let i = 1; i < linies.length; i++) if (!ex.errades[i]) ex.correctes[i] = perQueBona(linies[i - 1], linies[i]);
+        fitxes,
+        textLinia,
+        solucio: qText(valor(linies[0])),
+        errada: c => {
+            const abans = linies[c.j - 1];
+            const bona = pas(abans, opc).E;
+            return {
+                bona,
+                frases: PERQUE[c.id](c.res.dades),
+                expl: REGLES[c.id].expl(c.res.dades),
+                admet: E => !!valor(E) && !igualQ(valor(E), valor(abans)),
+                alternatives: Object.entries(REGLES)
+                    .filter(([id]) => id !== c.id && actiu(id, opc))
+                    .map(([, rg]) => () => rg.fes(abans, r, opc)?.E),
+                retoca: () => retoca(r, bona),
+            };
+        },
+        correcta: i => perQueBona(linies[i - 1], linies[i]),
+    }, { llavor, nivell, linies, marques });
     // les línies bones que simplifiquen una sola fracció, i entre quin nombre: ambDecimal les busca aquí, no al text de
     // la frase, que pot canviar. No crida l'atzar: les llavors donen els mateixos exemples.
     ex.simplifica = {};
@@ -1003,37 +884,20 @@ function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc) {
         if (p && p.etapa === 'simp' && p.fets.length === 1 && textLinia(p.E) === textLinia(linies[i])) ex.simplifica[i] = p.fets[0].g;
     }
     ex.compensades = !!compensades;
-    if (compensades) ex.nota = notaCompensades(ex.solucio, { art: 'el resultat', adj: 'correcte' }, { art: 'el càlcul', adj: 'incorrecte' });
+    if (compensades) ex.nota = notaCalcul(ex.solucio);
     return ex;
 }
 
 /** Comprova un exemple. Torna la llista de problemes ([] si és bo). */
-export function valida(ex) {
-    const p = [];
-    const ls = ex._linies;
-    if (!ls || ls.length < 3) return ['massa poques línies'];
-    const err = Object.keys(ex.errades).map(Number);
-    if (err.includes(0)) p.push("l'enunciat no pot ser una errada");
-    if (ex.linies[0].includes('=')) p.push("l'enunciat no porta «=»");
-    for (let i = 0; i < ls.length; i++) if (!valor(ls[i])) p.push(`línia ${i}: no té valor`);
-    for (let i = 1; i < ls.length; i++) {
-        if (ex.linies[i][0] !== '=' || ex.linies[i].filter(t => t === '=').length !== 1) p.push(`línia ${i}: ha de començar per un sol «=»`);
-        const igual = igualQ(valor(ls[i - 1]), valor(ls[i]));
-        if (err.includes(i) && igual) p.push(`línia ${i}: marcada com a errada però té el mateix valor que l'anterior`);
-        if (!err.includes(i) && !igual) p.push(`línia ${i}: no té el mateix valor que l'anterior però no està marcada`);
-        if (!err.includes(i) && !ex.correctes[i]) p.push(`línia ${i}: falta el text de per què és correcta`);
-        if (textLinia(ls[i]) === textLinia(ls[i - 1])) p.push(`línia ${i}: és igual que l'anterior`);
-    }
-    if (etapa(ls[ls.length - 1]) !== null) p.push("l'última línia no és una fracció irreductible o un enter");
-    for (const [j, e] of Object.entries(ex.errades)) {
-        p.push(...problemesErrada(j, e));
-        if (e.expl.includes(e.bona) || e.expl.includes('$' + e.bona.slice(2) + '$')) p.push(`errada ${j}: l'explicació ja diu com havia de quedar la línia`);
-        if (!(e.terme >= 1 && e.terme < ex.linies[j].length)) p.push(`errada ${j}: terme equivocat fora de lloc`);
-    }
-    const tot = JSON.stringify({ ...ex, _linies: undefined });
-    if (/undefined|NaN|Infinity|\[object|null\)/.test(tot)) p.push('hi ha textos amb undefined, NaN o [object');
-    return p;
-}
+export const valida = ex =>
+    validaCalcul(ex, {
+        valor,
+        teValor: v => !!v,
+        igual: igualQ,
+        etapa,
+        textos: { senseValor: i => `línia ${i}: no té valor`, final: "l'última línia no és una fracció irreductible o un enter" },
+        extra: (ls, i) => (textLinia(ls[i]) === textLinia(ls[i - 1]) ? [`línia ${i}: és igual que l'anterior`] : []),
+    });
 
 // ---------- Una línia correcta amb un decimal (D1 del David, 30/11/2026) ----------
 /** Quina part dels exemples on es pot fer porta la línia decimal (nivells 3 i 5). */
@@ -1073,3 +937,48 @@ export function ambDecimal(ex, r) {
     simplifica[c.j + 1] = c.g / 2;
     return { ...ex, linies: [...ex.linies.slice(0, c.j), nova, ...ex.linies.slice(c.j)], errades: desplaca(ex.errades), correctes, simplifica, decimal: c.j };
 }
+
+// ---------- El bucle comú ----------
+/** L'activitat per al bucle comú (js/motor/generacio.js): la matemàtica de les operacions amb fraccions. */
+const ACTIVITAT = {
+    nom: 'fraccions',
+    regles: REGLES,
+    limits: LIMITS,
+    maxFix: 25,
+    permeses: (opc, forma) => {
+        const deLaForma = tipusPer(forma, opc);
+        return (id, linies, j) => actiu(id, opc) && deLaForma.includes(id) && versemblant(id, linies, j, opc);
+    },
+    fes: (regla, abans, r, opc) => regla.fes(abans, r, opc),
+    resol: (E, opc) => resol(E, opc),
+    valor: E => valor(E),
+    teValor: v => !!v,
+    igual: igualQ,
+    dinsMarge: (E, opc) => dinsMarge(E, opc.negatius),
+    enunciat(r, { forma, fix, o }) {
+        const negatius = !!o.negatius;
+        const e0 = fix || enunciat(r, forma, negatius);
+        const opc = { enter: r() < PROPORCIO_ENTER, ...(negatius ? { negatius: true } : {}) };
+        if (!fix && !variat(e0)) return null;
+        const pass = resol(e0, opc);
+        if (!pass || !dinsMarge(e0, negatius) || !pass.every(p => dinsMarge(p.E, negatius))) return null;
+        return { e0, linies: [e0, ...pass.map(p => p.E)], ctx: opc };
+    },
+    // Les parelles que es compensen gairebé sempre són DIVISIO_SENSE_INVERSA + PRODUCTE_EN_CREU: si la carta de la
+    // baralla no en té cap després de 600 enunciats, l'exemple té dues errades que no es compensen; i el parell es tria
+    // primer pel tipus de la carta (o d'un preferit), perquè aquell parell no omplís les sessions
+    abandonaCompensades: (intent, tipus) => !!(tipus && intent >= 600),
+    parellsPerTipus: true,
+    // moltes errades només es poden fer a la primera línia (la primera operació de l'enunciat): sovint es busca un
+    // altre enunciat perquè la primera errada no caigui gairebé sempre a la línia 1
+    rebutja: (c, { k, intent, r, compensades }) =>
+        compensades ? c.j === 1 && intent < 900 && r() < EVITA_LINIA_1 : k === 0 && c.j === 1 && intent < 900 && c.id !== 'DIVISIO_DENOMINADOR_IGUAL' && r() < EVITA_LINIA_1,
+    construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.compensades, o.ctx),
+    valida: ex => valida(ex),
+};
+
+/**
+ * Un exemple nou (pur i determinista).
+ * @param {object} o { llavor, nivell (forma 1 o 2), errades (0–2), compensades, e0?, filtre?, tipus?, prefereix?, negatius? }
+ */
+export const generaExemple = creaGenerador(ACTIVITAT);

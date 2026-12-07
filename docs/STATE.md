@@ -111,8 +111,9 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
 0. **Audit 3 («Auditoria integral», 7/12/2026)**: review artifact https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc
    (slug `1c1739a9-3152-4499-85be-95df7914db97`; db `respostes/<id>` = David `{decisio, comentari}`, `rep/<id>` = Claude,
    `general/general`). 17 «Sí», P5 (a new activity) «Més endavant». Done in stage 1 (README «Audit 3»): B1, B2, B3, B4,
-   B5, C2, C4, U1, P1. Next stages, each tested by David before the following one: (2) C1 shared generation loop with a
-   same-seeds fingerprint test, C3 split `llibreta.js`, then U2 (line-concentration ceiling 35 %); (3) P2 «Veure la
+   B5, C2, C4, U1, P1. Stage 2 done: C1 (`js/motor/generacio.js`, fingerprint test `tests/empremta.test.js`), C3
+   (`llibreta.js` split in four). Next stages, each tested by David before the following one: (2b) U2
+   (line-concentration ceiling 35 %; changes examples: update the fingerprints); (3) P2 «Veure la
    resolució correcta» in the report, P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).

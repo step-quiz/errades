@@ -34,7 +34,7 @@
 import { perque as frasesPerque } from './frases.js';
 import { creaAtzar, enter, tria, signe, barreja } from '../motor/atzar.js';
 import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
-import { menys, llista } from '../motor/util.js';
+import { menys, llista, mcd as mcdComu } from '../motor/util.js';
 
 export { perPagina };
 
@@ -42,12 +42,8 @@ export { perPagina };
 export { creaAtzar };
 
 // ---------- Racionals ----------
-function mcd(a, b) {
-    a = Math.abs(a);
-    b = Math.abs(b);
-    while (b) [a, b] = [b, a % b];
-    return a || 1;
-}
+// el mcd comú (js/motor/util.js), però 1 en lloc de 0 quan tots dos són 0
+const mcd = (a, b) => mcdComu(a, b) || 1;
 export class Q {
     constructor(n, d = 1) {
         if (d === 0) throw new Error('Q: denominador 0');
