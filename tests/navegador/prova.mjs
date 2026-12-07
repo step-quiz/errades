@@ -268,6 +268,17 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await clica('#informe');
     ok((await pg.locator('#final .inf-i').count()) === 2 && (await pg.locator('#final .inf-t').count()) === 2 && (await pg.locator('#final .inf-bona').count()) >= 1, 'E3: l\'informe, amb els encerts, les errades i la línia bona de cada errada');
     ok(/\S/.test(await pg.textContent('#final .inf-l')) && !/undefined/.test(await pg.textContent('#final')), 'E3: l\'informe diu el tipus de cada errada');
+    {
+        // P2 (auditoria 3): «Veure la resolució correcta», plegat; obert, la llibreta de l'alumne al costat de la resolució bona
+        const res = pg.locator('#final .inf-res').first();
+        ok((await pg.locator('#final .inf-res').count()) === 2 && !(await res.locator('.inf-cols').isVisible()), 'P2: «Veure la resolució correcta» a cada exercici amb errades, plegat');
+        await res.locator('summary').click();
+        const cols = res.locator('.inf-col');
+        ok((await cols.count()) === 2 && (await cols.nth(0).locator('.inf-mal-l').count()) >= 1 && (await cols.nth(1).locator('.inf-mal-l').count()) === 0, 'P2: dues columnes, la línia equivocada marcada només a la de l\'alumne');
+        const llargades = [sessio(11, 0), sessio(11, 1)].map(e => e.resolucio.length);
+        ok(llargades.includes(await cols.nth(1).locator('li').count()) && /^Com ho ha fet /.test(await cols.nth(0).locator('.inf-l').textContent()), 'P2: totes les línies de la resolució correcta');
+        if (process.env.CAPTURES) await res.screenshot({ path: path.join(process.env.CAPTURES, `resolucio-${mida.width}.png`) });
+    }
     // E2: la pantalla final també es desa: en recarregar, hi torna
     await pg.reload();
     await pg.waitForSelector('#final:not([hidden])');

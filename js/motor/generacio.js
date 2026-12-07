@@ -60,7 +60,8 @@ export function candidates(A, r, linies, des, ctx, forma) {
  * - abandonaCompensades(intent, tipus): true si en aquest intent les errades ja no s'han de compensar;
  * - parellsPerTipus: a les compensades, primer el tipus de la carta (o d'un preferit), després el parell;
  * - evita, limitEvita: les línies on la primera errada no ha de caure gaire sovint (evitaLinia, a exemple.js);
- * - construeix(r, { llavor, nivell, e0, linies, marques, compensades, ctx }) i valida(ex).
+ * - construeix(r, { llavor, nivell, e0, linies, marques, compensades, ctx, resolucio }) i valida(ex); resolucio: les línies
+ *   de l'enunciat resolt bé, abans de posar-hi les errades (l'informe les ensenya al costat de les de l'alumne).
  */
 export function creaGenerador(A) {
     return function generaExemple(o) {
@@ -125,7 +126,7 @@ export function creaGenerador(A) {
             if (!ok || linies.length < mn || linies.length > mx) continue;
             if (!comp && errades === 2 && A.igual(A.valor(linies[linies.length - 1]), A.valor(e0))) continue;
             // compensades: si de debò es compensen; demanades: el que es va demanar (la prioritat ho fa servir)
-            const ex = A.construeix(r, { llavor, nivell, e0, linies, marques, compensades: comp, demanades: compensades, ctx });
+            const ex = A.construeix(r, { llavor, nivell, e0, linies, marques, compensades: comp, demanades: compensades, ctx, resolucio: en.linies });
             if (A.valida(ex).length === 0) return ex;
         }
         throw new Error(`No s'ha pogut generar cap exemple de ${A.nom} (llavor ${llavor}, nivell ${nivell})`);
@@ -137,7 +138,7 @@ export function creaGenerador(A) {
  * { bona, frases: { bona, dolentes }, expl, admet, alternatives, retoca }, correcta(i) → el text de la línia bona i.
  * L'atzar: el nom de l'alumne, i de cada errada les opcions de «Per què?» i després les de «Corregeix-la».
  */
-export function construeixExemple(r, A, { llavor, nivell, linies, marques, compensades }) {
+export function construeixExemple(r, A, { llavor, nivell, linies, marques, resolucio }) {
     const ex = {
         activitat: A.activitat,
         llavor,
@@ -148,6 +149,7 @@ export function construeixExemple(r, A, { llavor, nivell, linies, marques, compe
         correctes: {},
         nota: null,
         solucio: A.solucio,
+        resolucio: resolucio.map((E, i) => A.fitxes(E, i === 0)),
         _linies: linies,
     };
     for (const c of marques) {

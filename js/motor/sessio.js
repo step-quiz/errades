@@ -23,7 +23,8 @@
  *   una línia per exercici amb els punts, «La nota és: 7,5 / 10», el trofeu i els
  *   botons «📋 Informe», «🎯 Repassa les que t'han costat» (W2), «📝 Copiar codi» (W1) i «🔄 Tornar a jugar» (amb confirmació). L'informe: els
  *   encerts (10 punts) i les errades, cada exercici amb l'enunciat i, de cada errada,
- *   el tipus (nomTipus), la línia equivocada i la bona. Colors R1: lila i gris, mai
+ *   el tipus (nomTipus), la línia equivocada i la bona, i «Veure la resolució correcta» (les línies de l'alumne al costat
+ *   de les de la resolució bona, ex.resolucio). Colors R1: lila i gris, mai
  *   verd ni vermell; la línia bona, amb la lletra i el bolígraf del professor. Cap enllaç a
  *   l'índex (E1: és del professorat).
  * - Amb cfg.nota === false (paràmetre nota=0, auditoria P10), la pantalla final no mostra la nota ni el trofeu:
@@ -199,7 +200,25 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
                   })
                   .join('')
             : '<div class="inf-l">No hi havia cap errada.</div>';
-        return `<li class="inf-i ${p === PUNTS_MAX ? 'ok' : 'ko'}"><div class="inf-cap"><b>Exercici ${i + 1}</b><span>${textPunts(p).replace('+', '')}</span></div><div class="inf-enunciat">${fm(lin(ex.linies[0]))}</div>${errs}</li>`;
+        return `<li class="inf-i ${p === PUNTS_MAX ? 'ok' : 'ko'}"><div class="inf-cap"><b>Exercici ${i + 1}</b><span>${textPunts(p).replace('+', '')}</span></div><div class="inf-enunciat">${fm(lin(ex.linies[0]))}</div>${errs}${ks.length ? resolucioInforme(ex) : ''}</li>`;
+    }
+
+    /**
+     * «Veure la resolució correcta»: les línies de l'alumne fictici al costat de les de l'enunciat resolt bé. Els
+     * exemples erronis ensenyen més quan l'alumne els pot comparar amb la resolució correcta (Booth et al., 2013;
+     * Durkin i Rittle-Johnson, 2012). Plegat, perquè l'informe no s'allargui; un <details> no necessita JavaScript.
+     */
+    function resolucioInforme(ex) {
+        if (!Array.isArray(ex.resolucio) || !ex.resolucio.length) return '';
+        const columna = (titol, ls, mal = {}) =>
+            `<div class="inf-col"><div class="inf-l">${esc(titol)}</div><ol class="inf-ls">${ls
+                .map((L, k) => `<li${mal[k] ? ' class="inf-mal-l"' : ''}><span class="inf-n" aria-hidden="true">${k}</span><span class="inf-tx">${fm(lin(L))}</span></li>`)
+                .join('')}</ol></div>`;
+        return `<details class="inf-res"><summary>Veure la resolució correcta</summary><div class="inf-cols">${columna(
+            'Com ho ha fet ' + (ex.alumne || "l'alumne"),
+            ex.linies,
+            ex.errades
+        )}${columna('La resolució correcta', ex.resolucio)}</div></details>`;
     }
 
     /**
