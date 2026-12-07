@@ -532,6 +532,20 @@ sup {
     font: 24px/1.3 var(--lletra-correccio);
     color: var(--errada);
 }
+/* La solució correcta, en acabar: el text en lletra d'interfície i la fórmula amb el bolígraf
+   del professor, com la línia corregida */
+.solucio {
+    margin: 14px 0 0;
+    font: 600 16px/1.5 var(--lletra-ui);
+    color: var(--text);
+    text-align: center;
+}
+.solucio .corr-tx {
+    font: 24px/1.3 var(--lletra-correccio);
+    color: var(--errada);
+    margin-left: 0.3em;
+    white-space: nowrap;
+}
 /* Les línies que vénen d'una errada ja corregida: esvaïdes i entre dos grans parèntesis negres */
 .arrossega {
     /* sense marges propis: si en tingués, les línies de dins serien més estretes i el «=» es desalinearia */
@@ -720,10 +734,8 @@ i {
     background: var(--noencert-fons);
     border-color: var(--noencert);
 }
-.resp li.triada .tx {
-    text-decoration: line-through;
-    text-decoration-color: var(--noencert);
-}
+/* Sense ratlla: sobre una fórmula, la ratlla travessava els «−» i les ratlles de
+   fracció («5x = −2» es llegia «−5x = −2»). El fons gris i l'etiqueta «la teva» ja diuen que no era la bona (R1). */
 .resp li.bona {
     background: var(--encert-fons);
     border-color: var(--encert);

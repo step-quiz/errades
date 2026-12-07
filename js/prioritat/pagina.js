@@ -6,7 +6,7 @@
  *      prioritat d'operacions. La resta (adreça, sessió, capçalera) és de
  *      js/motor/activitat.js.
  * ARQUITECTURA:
- * - Nivells: js/motor/nivells.js (comuns a les dues activitats); la forma 1
+ * - Nivells: js/motor/nivells.js (comuns a les tres activitats); la forma 1
  *   (nivell 1) és sense parèntesis ni potències, i la forma 2 (nivells 2–5) en té.
  * - No hi ha banc: tots els exemples surten del generador.
  * DEPENDÈNCIES: generador.js, js/motor/activitat.js.

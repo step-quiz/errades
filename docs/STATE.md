@@ -1,4 +1,4 @@
-# Localitza l'errada — current state (2026-11-28)
+# Localitza l'errada — current state (2026-12-07)
 
 What the project is **today**, for an AI or a developer. Update it in the same commit as any change, by editing the
 paragraph that changed (do not append a dated log: the log of 25–28/11 is `docs/HISTORY.md`, historical only).
@@ -17,17 +17,20 @@ Authority: the code, then this file and `README.md` (how it works, file table, r
 | 6 «Caça l'errada del solucionari» in `step-quiz/sol` | pending |
 | 7 Other topics: order of operations | done (`prioritat.html`); fractions: stages 1–3 done 29/11/2026 (`fraccions.html`; `LF` ZIP for operacions delivered) |
 
-## The two activities
+## The three activities
 
-- **Equations** (`equacions.html`) and **order of operations** (`prioritat.html`) share `js/motor/*`: state machine,
-  notebook, lasso, session, URL parameters, levels (`js/motor/nivells.js`), randomness (`js/motor/atzar.js`) and the
-  «Per què?» options (`js/motor/exemple.js`). Each activity has its generator, its taxonomy (`data/errors.json`,
-  `data/errors-prioritat.json`) and its page script.
-- **Levels** (both activities): 1 one error, announced, form 1 (equations: no brackets, forms A, B, G, I, 4–6 lines;
+- **Equations** (`equacions.html`), **order of operations** (`prioritat.html`) and **operations with fractions**
+  (`fraccions.html`) share `js/motor/*`: state machine, notebook, lasso, session, URL parameters, levels
+  (`js/motor/nivells.js`), randomness (`js/motor/atzar.js`), bank (`js/motor/banc.js`) and the «Per què?» options
+  (`js/motor/exemple.js`). Each activity has its generator, its taxonomy (`data/errors.json`,
+  `data/errors-prioritat.json`, `data/errors-fraccions.json`) and its page script.
+- **Levels** (all three): 1 one error, announced, form 1 (equations: no brackets, forms A, B, G, I, 4–6 lines;
   order of operations: no brackets, powers or negatives); 2 one error, announced, form 2 (equations forms C, D, E,
   F, H, K, L, 6–8 lines); 3 one error, not announced; 4 two errors, announced, ≈30 % compensating; 5 one or two,
-  not announced. `noerrors=1`: ≈1 example in 5 without errors and the count is never announced.
-- **Equations only:** curated bank `data/banc.json` (39 examples reviewed by David; ≈1 in 3 examples when one fits
+  not announced. `noerrors=1`: ≈1 example in 5 without errors and the count is never announced. The page header of
+  levels 3 and 5 never says how many errors there are either: «Nivell 3 · no et diem quantes errades hi ha» (audit 3,
+  B1, 7/12/2026; before, it said «una errada, sense dir-ho»).
+- **Banks:** fractions `data/banc-fraccions.json` (30 examples, sample M01–M30); equations: curated bank `data/banc.json` (39 examples reviewed by David; ≈1 in 3 examples when one fits
   the level; the 3 `DIST_SUMA` examples lot3-D06–D08 never show because the rule is deactivated) and the URL
   parameter `membre` (word for the sides of the equation in «Per què?»).
 
@@ -105,6 +108,14 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
 
 ## Open work
 
+0. **Audit 3 («Auditoria integral», 7/12/2026)**: review artifact https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc
+   (slug `1c1739a9-3152-4499-85be-95df7914db97`; db `respostes/<id>` = David `{decisio, comentari}`, `rep/<id>` = Claude,
+   `general/general`). 17 «Sí», P5 (a new activity) «Més endavant». Done in stage 1 (README «Audit 3»): B1, B2, B3, B4,
+   B5, C2, C4, U1, P1. Next stages, each tested by David before the following one: (2) C1 shared generation loop with a
+   same-seeds fingerprint test, C3 split `llibreta.js`, then U2 (line-concentration ceiling 35 %); (3) P2 «Veure la
+   resolució correcta» in the report, P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
+   term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
+   (needs `step-quiz/operacions`).
 1. David tests the published site with pupils; expect feedback rounds.
 2. UI/UX audit (artifact «Auditoria UI/UX · Localitza l'errada», slug `1aa80142-a720-405f-8115-e8a5ce6e7593`, db
    collections `rep` = David's answers, `respostes` = mine). Stage 1 (touch and stability) and stage 2 (feedback

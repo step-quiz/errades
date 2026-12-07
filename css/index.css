@@ -112,8 +112,21 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     color: var(--text-suau);
     font-style: italic;
 }
+/* L'ajuda del camp triat: dues línies reservades, perquè res no es mogui quan canvia el text */
+.ajuda {
+    min-height: 2.9em;
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-suau);
+}
+@media (max-width: 480px) {
+    .ajuda {
+        min-height: 4.35em;
+    }
+}
 .bloc-enllac {
-    margin-top: 10px;
+    margin-top: 6px;
 }
 .lbl {
     display: block;

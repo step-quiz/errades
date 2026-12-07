@@ -103,6 +103,16 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok(await pg.isVisible('#act-params'), "índex: en triar l'activitat apareixen els paràmetres");
     // el David, 7/12/2026: amb el menú desplegat, «Obre» es veu sense desplaçar la pàgina i el peu no el tapa
     if (!tactil) ok(await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().bottom <= document.querySelector('.peu').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight), "índex: amb el menú desplegat, «Obre» es veu sense fer scroll");
+    // U1 (auditoria 3): l'ajuda de cada camp surt a #act-ajuda en posar-hi el focus, sense moure «Obre»
+    {
+        const abans = await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top);
+        await pg.focus('#act-noerrors');
+        ok(/consigna no diu mai/.test(await pg.textContent('#act-ajuda')), "U1: l'ajuda de «Sense errada» surt sota els camps");
+        await pg.focus('#act-reparteix');
+        ok(/Iguals per a tothom/.test(await pg.textContent('#act-ajuda')), "U1: l'ajuda de «Repartiment»");
+        ok((await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top)) === abans, "U1: canviar l'ajuda no mou «Obre»");
+        ok((await pg.locator('#form-act select[title]').count()) === 0, 'U1: cap desplegable amb title');
+    }
     await pg.selectOption('#act-nivell', '2');
     ok((await pg.inputValue('#act-enllac')).endsWith('equacions.html?nivell=2'), 'índex: enllaç amb nivell 2');
     await pg.selectOption('#act-activitat', 'prioritat');
@@ -213,6 +223,11 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         const exS = sessio(11, 0), esp = 10 - 2 - (globalThis.__bonaPq === 0 ? 0 : 1) - (exS.errades[errada].opcions[0][1] ? 0 : 1);
         ok((await pg.textContent('.franja-final .franja-punts')).includes(`+${esp} punts`), `C5-A: ${esp} punts`);
         ok((await pg.locator('#llibreta .bloc .resposta').count()) === 2, 'C6: en acabar, les dues respostes es queden a la vista');
+        // P1 (auditoria 3): en acabar, la solució correcta amb la lletra del professor
+        const sol = exS.compensades ? null : exS.solucio;
+        if (sol) ok((await pg.textContent('#llibreta .solucio')).startsWith('La solució correcta és') && (await pg.locator('#llibreta .solucio .corr-tx').count()) === 1, 'P1: en acabar, «La solució correcta és …»');
+        // B2: l'opció triada i equivocada ja no surt ratllada
+        ok(await pg.evaluate(() => [...document.querySelectorAll('#llibreta .resp li.triada .tx')].every(t => !getComputedStyle(t).textDecorationLine.includes('line-through'))), 'B2: la resposta triada no surt ratllada');
     }
     ok((await pg.locator('#llibreta .corr').count()) === 1, 'la correcció del professor és a la llibreta');
     ok(await pg.locator('#llibreta .ln.enunciat .ex').evaluate(e => !/Kalam/.test(getComputedStyle(e).fontFamily)), "l'enunciat va en lletra d'impremta");
@@ -554,7 +569,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok((await pg.textContent('#nivell')) === 'Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada', `P12: capçalera amb noerrors (${await pg.textContent('#nivell')})`);
     await pg.goto(BASE + 'prioritat.html?nivell=5&llavor=3');
     await pg.waitForSelector('#llibreta .ln');
-    ok((await pg.textContent('#nivell')) === 'Nivell 5 · una o dues errades, sense dir-ho', 'C2: capçalera de la prioritat');
+    ok((await pg.textContent('#nivell')) === 'Nivell 5 · no et diem quantes errades hi ha', 'B1: la capçalera del nivell 5 no diu quantes errades hi ha');
     await pg.goto(BASE + 'index.html');
     ok(!(await pg.content()).includes('advertir'), "C2: l'índex ja no diu «sense advertir-ho»");
 

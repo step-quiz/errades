@@ -71,6 +71,9 @@ Hard rules (David's, all approved in the review artifact «Localitza l'errada»)
 - Work in stages, human-in-the-loop (R8): say what the stage will do, deliver, let David test, then continue.
 - **A ZIP cannot delete files** (`unzip-upload.yml` only adds and overwrites). To remove a file, give David the
   `git rm` commands for the Codespace, step by step.
+- **Code comments say why, not when (audit 3, C4, 7/12/2026):** no decision IDs or dates in new comments («auditoria 2,
+  C1», «el David, 28/11/2026»); those go to `docs/SPEC.md` / `README.md`. Clean the old ones in a file when you touch it,
+  never in a sweep of their own.
 - **«Per què?» sentences are David's** (sentence editor, `eines/frases-editor/`; `HANDOUT.md` has the procedure).
   Never add or move `\bold` in them, and never rewrite his text without asking.
 

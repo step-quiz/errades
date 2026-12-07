@@ -20,6 +20,12 @@ ok(capcalera('equacions', 1, false) === 'Nivell 1 · una errada, sense parèntes
 ok(capcalera('equacions', 4, false) === 'Nivell 4 · dues errades', 'capçalera nivell 4');
 ok(capcalera('equacions', 1, true) === 'Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada', 'P12: amb noerrors no es diu quantes errades hi ha');
 ok(capcalera('equacions', 4, true) === 'Nivell 4 · pot ser que no hi hagi cap errada', 'P12: nivell 4 amb noerrors');
+// B1 (auditoria integral, 7/12/2026): els nivells 3 i 5 no diuen quantes errades hi ha, ni a la capçalera
+for (const act of ['equacions', 'prioritat', 'fraccions'])
+    for (const n of [3, 5]) {
+        ok(capcalera(act, n, false) === `Nivell ${n} · no et diem quantes errades hi ha`, `B1: capçalera ${act} ${n}`);
+        ok(capcalera(act, n, true) === `Nivell ${n} · no et diem quantes errades hi ha · pot ser que no hi hagi cap errada`, `B1: capçalera ${act} ${n} amb noerrors`);
+    }
 ok(capcalera('prioritat', 2, false) === 'Nivell 2 · una errada, amb parèntesis o potències', 'capçalera prioritat 2');
 ok(capcalera('fraccions', 2, false) === 'Nivell 2 · una errada, amb parèntesis o nombres enters', 'capçalera fraccions 2 (A10, el David 29/11/2026)');
 for (const act of ['equacions', 'prioritat', 'fraccions']) for (let n = 1; n <= 5; n++) ok(!/errades?,|una errada ·|dues errades ·/.test(capcalera(act, n, true)), `P12: ${act} ${n} amb noerrors no compta errades`);
@@ -46,4 +52,11 @@ ok(problemesErrada(1, { perque: [['a', true], ['a', false], ['c', false]], opcio
 // C1
 ok(llavorExercici(5, 2) === 5 + 2 * 7919 && llavorExercici(4294967295, 1) === (4294967295 + 7919) >>> 0, 'llavorExercici');
 
+// P1 (auditoria 3): el text de la solució correcta
+{
+    const { textSolucio } = await import('../js/motor/llibreta.js');
+    ok(textSolucio('equacions', 'x = −{2|5}') === 'La solució correcta és $x = −{2|5}$.', 'P1: equacions');
+    ok(textSolucio('prioritat', '8') === 'El resultat correcte és $8$.', 'P1: prioritat');
+    ok(textSolucio('fraccions', '{67|21}') === 'El resultat correcte és ${67|21}$.', 'P1: fraccions');
+}
 informe('motor');

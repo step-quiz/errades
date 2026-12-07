@@ -5,7 +5,7 @@
  * ROL: Punt d'entrada d'equacions.html: com és l'exemple i-èsim d'una sessió
  *      d'equacions (del banc o del generador).
  * ARQUITECTURA:
- * - Paràmetres: js/motor/parametres.js (comuns a les dues activitats).
+ * - Paràmetres: js/motor/parametres.js (comuns a les tres activitats).
  * - Què vol dir cada nivell: js/equacions/nivells.js.
  * - Banc (R6): més o menys 1 exemple de cada 3 surt de data/banc.json, si n'hi
  *   ha cap que encaixi amb el nivell; la resta, del generador. Dins d'una sessió,

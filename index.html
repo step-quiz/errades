@@ -45,14 +45,14 @@
                 </div>
                 <div class="fila-sel">
                     <label for="act-reparteix">Repartiment</label>
-                    <select id="act-reparteix" name="reparteix" title="Amb «Iguals per a tothom», tota la classe té els mateixos exemples.">
+                    <select id="act-reparteix" name="reparteix" aria-describedby="act-ajuda" data-ajuda="Amb «Iguals per a tothom», tota la classe té els mateixos exemples.">
                         <option value="" selected>Diferents per a cada alumne</option>
                         <option value="1">Iguals per a tothom</option>
                     </select>
                 </div>
                 <div class="fila-sel separada">
                     <label for="act-encercla">Marcar la línia</label>
-                    <select id="act-encercla" name="encercla" title="Automàtic: encerclant amb el dit a les pantalles tàctils i tocant amb el ratolí.">
+                    <select id="act-encercla" name="encercla" aria-describedby="act-ajuda" data-ajuda="Automàtic: encerclant amb el dit a les pantalles tàctils i tocant amb el ratolí.">
                         <option value="auto" selected>Automàtic</option>
                         <option value="1">Encerclant</option>
                         <option value="0">Tocant</option>
@@ -60,28 +60,28 @@
                 </div>
                 <div class="fila-sel">
                     <label for="act-noerrors">Sense errada</label>
-                    <select id="act-noerrors" name="noerrors" title="Si hi pot haver exemples sense cap errada, la consigna no diu mai quantes n'hi ha.">
+                    <select id="act-noerrors" name="noerrors" aria-describedby="act-ajuda" data-ajuda="Si hi pot haver exemples sense cap errada, la consigna no diu mai quantes n'hi ha.">
                         <option value="0" selected>No n'hi ha mai</option>
                         <option value="1">Hi pot haver exemples</option>
                     </select>
                 </div>
                 <div class="fila-sel">
                     <label for="act-escriu">Correcció</label>
-                    <select id="act-escriu" name="escriu" title="Escriure el terme només val quan l'errada és d'un sol terme.">
+                    <select id="act-escriu" name="escriu" aria-describedby="act-ajuda" data-ajuda="Escriure el terme només val quan l'errada és d'un sol terme.">
                         <option value="0" selected>Triar la línia</option>
                         <option value="1">Escriure el terme</option>
                     </select>
                 </div>
                 <div class="fila-sel">
                     <label for="act-nota">Nota final</label>
-                    <select id="act-nota" name="nota" title="La pantalla final pot mostrar la nota sobre 10 i el trofeu, o només els punts de cada exercici.">
+                    <select id="act-nota" name="nota" aria-describedby="act-ajuda" data-ajuda="La pantalla final pot mostrar la nota sobre 10 i el trofeu, o només els punts de cada exercici.">
                         <option value="1" selected>Es mostra</option>
                         <option value="0">Només els punts</option>
                     </select>
                 </div>
                 <div class="fila-sel" id="fila-membre">
                     <label for="act-membre">Paraula</label>
-                    <select id="act-membre" name="membre" title="Com s'anomenen, a les frases de «Per què?», les dues parts de l'equació separades pel «=».">
+                    <select id="act-membre" name="membre" aria-describedby="act-ajuda" data-ajuda="Com s'anomenen, a les frases de «Per què?», les dues parts de l'equació separades pel «=».">
                         <option value="membre" selected>membre</option>
                         <option value="costat">costat</option>
                         <option value="banda">banda</option>
@@ -90,11 +90,12 @@
                 </div>
                 <div class="fila-sel" id="fila-negatius" hidden>
                     <label for="act-negatius">Nombres negatius</label>
-                    <select id="act-negatius" name="negatius" title="Amb nombres negatius: fraccions negatives a l'enunciat, i les errades de signes.">
+                    <select id="act-negatius" name="negatius" aria-describedby="act-ajuda" data-ajuda="Amb nombres negatius: fraccions negatives a l'enunciat, i les errades de signes.">
                         <option value="0" selected>No</option>
                         <option value="1">Sí</option>
                     </select>
                 </div>
+                <p id="act-ajuda" class="ajuda">Passa per un camp per veure què vol dir.</p>
                 <div class="bloc-enllac">
                     <label for="act-enllac" class="lbl">Enllaç per a l'alumnat</label>
                     <input id="act-enllac" class="enllac" type="text" readonly>

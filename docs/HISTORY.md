@@ -736,3 +736,126 @@ lifts (`.dibuixant`, `.toc`; `docs/STATE.md` «Lasso: mark the line only when th
 
 Everything that matters is in the repo. The review artifacts and their databases persist on claude.ai and can be
 read with the artifact tools (`db_list`, `read_artifact`) using the slugs above.
+
+## Sessions of 29–30/11/2026 (moved from HANDOUT.md on 7/12/2026; history only)
+
+### Where things stand
+
+Audit 2 (28/11/2026) is **complete** (stages 1–4; P8 and W3 not done, by David's decision; README «Audit 2»). Its
+review artifacts are closed (audit `01cf84b6-…`, stage-3b texts `a8de492e-…`). Still open from before (STATE «Open
+work»): the editor situations SAP, IX, DEN1, DEN2 (reviewed and done 30/11/2026). David tests the
+site with pupils.
+
+### Session of 30/11/2026 (update)
+
+- New delivery rule (David): Claude commits, pushes, opens the PR and merges it into `main` (section «Working with David»).
+- Fractions «for later», all approved and merged: bank (`data/banc-fraccions.json` = sample M01–M30, shared
+  `js/motor/banc.js`), decimal line at levels 3 and 5 (`ambDecimal`), negatives (`negatius=1`, index row «Nombres
+  negatius»; three negative-only types; P1: no «menys per menys és més» tags; P3: E17 explanation in David's words).
+  README «Operations with fractions» describes all three.
+
+- All four ZIPs of 29/11 are in their repos (errades `58daded`, operacions `ae707b5`).
+- **The 29/11 artifacts cannot be read from a Claude Code session** (404: they were made from a claude.ai chat). In Claude
+  Code use the `Artifact` tool (`read`, `list`, publish with `capabilities: {db:{}, user:{}}`) and `ArtifactData`
+  (`list`, `batch` with `if_version`). David chose (dialog) to republish both open artifacts from Claude Code:
+  - sample M01–M30, regenerated with the current generator: https://claude.ai/artifact/UXpXhkwBhYmWYaP2ce4pJQ
+    — **closed** 30/11: 29 «Sí»; M11 «En parlem»: brackets must be as tall as the fractions → `fm()` wraps brackets
+    outside fractions in `span.pg`, sized only in `.llibreta.fraccions .ln` (`css/llibreta.css`); test in `tests/motor.test.js`;
+  - short true sentences C1–C8: https://claude.ai/artifact/9ePP2vPbiqVsu1EpVG6A9w — **closed**. Round 1: all «En
+    parlem» with his own rewrites (`frases/C<n>-1`); taken as-is they made the true sentence the *shortest* in 65 %.
+    Round 2: Claude's trims of his texts (no «Error:» prefix, C2 «numeradors» not «denominadors», C3 names the fraction
+    instead of «la primera fracció»); he said «tot bé» (C4, C6 still showed «En parlem», taken as approved). Applied in
+    `PERQUE` (`// C1`…`// C8`), tests, README, SPEC, STATE. P3 for fractions: longest 14 %, shortest 29 % (no warning).
+- Editor situations SAP, IX, DEN1, DEN2: review artifact https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP (8 points,
+  all «Sí»), applied in `dades.json` (Claude's sentences F71, F74, F76, F79, F81, F85), `exporta.mjs` (cond
+  `menysFraccio`), `frases.js` (marker `[termes sense denominador]`, apostrophe before 1/11), generator dades
+  (`menys`, `sense`), editor `plantilla.html`/`index.html`, tests. The published editor artifact is not readable here
+  and still shows the old texts.
+- Pages republished from Claude Code are built from scratchpad copies of `eines/fraccions-mostra.mjs` output; their
+  title is shortened to «Mostra de fraccions».
+
+### Session of 29/11/2026: chapter 3, operations with fractions — what was done
+
+The previous session stopped because the weekly token budget ran out. Everything below is verified unless marked.
+
+**Delivered to David as ZIPs (he uploads each to `_uploads/`):**
+
+| ZIP | Repo | Content | In the repo? |
+|---|---|---|---|
+| `errades-fraccions-etapa1.zip` | errades | stage 1: `js/fraccions/generador.js`, `data/errors-fraccions.json`, `tests/fraccions.test.js`, `eines/fraccions-mostra.mjs`, docs | **yes** (commit `9be526a`) |
+| `errades-fraccions-etapa2.zip` | errades | stage 2: `fraccions.html`, `js/fraccions/pagina.js`, registration in `index.html`, `js/index.js`, `js/motor/nivells.js`, `activitat.js` (`CODIS.fraccions='LF'`), `llibreta.js` (`TEXTOS.fraccions`, 13-key keypad with «/», classes `.prioritat` + `.fraccions`), `css/llibreta.css`, tests incl. browser test, docs; generator P1/P2 fixes (below) | **check** (`git log`, `ls fraccions.html`) |
+| `errades-fraccions-etapa2b.zip` | errades | level-2 label «Una errada. Operació amb parèntesis o nombres enters» (David, dialog 29/11), fractions added to the P3/P4 report in `tests/estadistica.test.js`, docs, this HANDOUT | **check** |
+| `operacions-errades-fraccions-LF.zip` | **operacions** | `'errades-fraccions': 'LF'` in `js/exercise-codes.js`, README line | **check** (`git clone --depth 1 https://github.com/step-quiz/operacions`; grep `errades-fraccions`) |
+
+If a ZIP is not in its repo, remind David to upload it (numbered steps). `etapa2b` contains every file of `etapa2`
+too (all files changed since commit `9be526a`), so uploading `etapa2b` alone is enough.
+
+**Tests at delivery:** errades `node tests/run-all.js` all green (fraccions 8400 checks, estadistica 332, docs 129) and
+`tests/navegador/prova.mjs` 254 checks green (desktop + 360 px). operacions: `check-repo`, `modules`, `esm`,
+`codi-verificacio`, `llegeix-codi`, `intents` green; its browser tests (`tests/navegador/prova-pissarra.js`,
+`prova-activitats.js`) timed out in the cloud workspace (no local server/browser setup tried; not caused by a one-line
+table change) and the full `run-all.js` was not completed: say so if David asks, and run it if you have time.
+
+**Design decisions (all David's), artifacts and his answers.** All artifacts are on David's claude.ai account; read
+them with the `claude-artifacts` tools (`read_artifact`, `db_list`, `db_write`, `read_comments`). Each page autosaves in
+its db: `respostes/<id>` = `{decisio: 'si'|'no'|'despres'|'parlem', comentari}`, `frases/<id>-<n>` = `{tick, text}`
+(text = his rewrite), `noves/<id>` = `{text}`, `general/general` = `{text}`, `rep/<id>` = `{text}` (Claude's replies,
+shown in the page). `db_write` needs `ifVersion` for an existing doc (get it with `db_list`), ≤ 50 ops per call.
+
+1. **«Fraccions · proposta · Localitza l'errada»** — slug `9643cb56-7bdc-4867-a9f1-79201ba2a0a8`
+   (https://claude.ai/artifact/KZDAeYQ7sLmTzZdzBQnm3D). **Closed.** Points A1–A13 (design), E1–E17 (error types with
+   sources and sentences), L1 (correct-line texts), R1–R5 (sentences rewritten for division by the inverse). Every
+   answer and every reply is in its db; the outcome is in README «Operations with fractions» and SPEC §5.5. Summary:
+   all A points «Sí» except A5 («En parlem»: «Jo explico la divisió com multiplicar per la fracció inversa») → division
+   = multiply by the inverse, inverse in a line of its own (dialog). E4, E5, E6, E14, E16 «No» (E6 comment: pupils write
+   `15/30 = 7,5/15` — not an error under N1; noted for the future). E17 «Sí» but needs negatives, which A2 excludes →
+   kept in `DESACTIVADES` (dialog). R1–R5 «Sí» with no ticks → taken as «all sentences of the point» (told him).
+   Typos he approved fixing: E2-4 «perquè», E11-7 «Està malament: havia».
+2. **«Fraccions · mostra d'exemples · Localitza l'errada»** (superseded 30/11 by https://claude.ai/artifact/UXpXhkwBhYmWYaP2ce4pJQ) — slug `e372af5f-66a5-4a6e-b991-5e374f961d1b`
+   (https://claude.ai/artifact/V618szidxjMxmtbQNjNwtn). **Open, no answers yet (29/11 16:00).** 30 generated examples
+   (M01–M30), one per error type and form, two-error, compensated, error-free. Buttons «Sí, és bo / No / Més endavant /
+   En parlem» + comment. Generated by `node eines/fraccions-mostra.mjs out.html` **before** the P1/P2 generator
+   changes, so the same seeds now give other examples; the content (procedure, sentences) is unchanged. If you change
+   the generator or sentences after his review, regenerate and republish the same slug (`list_files` first,
+   `publish_files` with `slug` + `base_version`; capabilities `{db:{}, user:{}}` stay).
+3. **«Fraccions · frases certes més curtes»** (superseded and **done** 30/11, see above) — slug `ffd84af4-0834-4bd0-b905-c8fbe44d545a`
+   (https://claude.ai/artifact/YbPEwn36rXC47vjxJNwM7F). **Open, no answers yet.** P3 of the audit: the true «Per
+   què?» sentence is the longest of the three in **88 %** of fraction examples (threshold 45 %). David chose (dialog)
+   «Proposa'm frases». Points C1–C8 propose a shorter true sentence for E1, E2, E3, E7, E8, E11, E12, E15 (one tick +
+   ✎ each). Measured with all 8: longest 12 %, shortest 15 %. The exact replacement strings (with the generator's
+   template variables) are below; apply only the ones he approves («Sí, fes-ho»), with his ✎ text if he rewrote it:
+
+   | Point | Type | New `bona` in `PERQUE` |
+   |---|---|---|
+   | C1 | `SUMA_NUM_DEN` | `Ha sumat els numeradors i els denominadors: primer havia de reduir a comú denominador.` |
+   | C2 | `SUMA_DENOMINADORS` | `` `Ha sumat també els denominadors, però el denominador havia de continuar sent $${d.d}$.` `` |
+   | C3 | `NUMERADORS_IGUALS` | `` `Ha canviat els denominadors per $${d.m}$, però els numeradors no els ha multiplicat pel mateix nombre.` `` and singular `` `Ha canviat el denominador per $${d.m}$, però el numerador no l'ha multiplicat pel mateix nombre.` `` |
+   | C4 | `PRODUCTE_EN_CREU` | `Ha multiplicat en creu, i en una multiplicació es multiplica en línia.` |
+   | C5 | `PRODUCTE_DENOMINADOR_IGUAL` | `` `Ha deixat el denominador $${d.d}$: en una multiplicació, també es multipliquen.` `` |
+   | C6 | `DIVISIO_DENOMINADOR_IGUAL` | `` `Ha deixat el denominador $${d.d}$, com en una suma: havia de multiplicar per la inversa.` `` |
+   | C7 | `ENTER_DALT_I_BAIX` | `` `Ha multiplicat també el denominador per $${d.n}$, i no s'havia de fer.` `` |
+   | C8 | `ESQUERRA_DRETA` | `` `Ha fet $${fet}$ primer, però ${nomOp(d.m)} va abans.` `` |
+
+   Then update the sentence comments (`// C1`…), the test that asserts E15-2's text in `tests/fraccions.test.js`, the
+   README paragraph on sentences, and re-measure P3 (`node tests/estadistica.test.js | grep P3`).
+
+**Generator changes made after stage 1 (in the etapa2 ZIP):** `EVITA_LINIA_1 = 0.85` — when the first error falls
+on line 1, look for another statement (not for the rare `DIVISIO_DENOMINADOR_IGUAL`); `MAX_LINIA['fraccions 4'] = 0.55`
+in `tests/estadistica.test.js` (level 4 floor ≈ 47 %; same exception as the order of operations); compensated pairs
+are almost always `DIVISIO_SENSE_INVERSA` + `PRODUCTE_EN_CREU`, so when the deck card has no pair after 600 statements
+the example gets two non-compensating errors (`comp` in `generaExemple`). README «Operations with fractions» explains
+it. These were not reviewed by David: mention them if he asks why examples changed.
+
+### What is left (in this order)
+
+1. ~~Check the four ZIPs reached their repos~~ (done 30/11).
+2. ~~Sample~~ (done 30/11). Was: when David says «Revisa artifact» about the **sample**: `db_list` `respostes` and `general`,
+   `read_comments`, reply to every example in `rep/M01…M30`, fix what he asked (never rewrite his sentences without
+   asking), tests, regenerate and republish the sample, ZIP.
+3. ~~Short sentences~~ (done 30/11). Was: when he says «Revisa artifact» about the **short sentences** (artifact 3): apply the approved ones (table above),
+   reply in `rep/C1…C8`, tests, ZIP. If he answers both artifacts at once, one ZIP for both.
+4. ~~Editor situations SAP, IX, DEN1, DEN2~~ — done 30/11 (STATE «Open work» 3; artifact https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP).
+5. ~~Negatives, bank, decimals for fractions~~ — all done 30/11/2026 (PRs #3, #4, #5 and the P1–P7 follow-up; artifacts
+   «Fraccions: més endavant» https://claude.ai/artifact/LLazw44X11Ybmj6LSNg2xo and «Negatius en fraccions»
+   https://claude.ai/artifact/5HwwfCSTM6BLH48KSnLchZ). Left for later: B3, a bank for the order of operations; more bank
+   lots for fractions (review batches of 30, like the equations lots).

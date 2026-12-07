@@ -3,7 +3,7 @@
  * PROJECTE: Localitza l'errada (step-quiz/errades)
  * FITXER: js/motor/nivells.js
  * ROL: Què vol dir cada nivell (N5 amb el retoc de R5, docs/SPEC.md §6), igual a
- *      les dues activitats: de quina forma és l'enunciat, quantes errades té cada
+ *      les tres activitats: de quina forma és l'enunciat, quantes errades té cada
  *      exemple i si es diu quantes n'hi ha (la fase del terme és a tots els nivells).
  * ARQUITECTURA:
  * - parametres(nivell, noerrors, llavor) és pur i determinista: la mateixa
@@ -20,8 +20,9 @@
  *   text del desplegable de l'índex, errades i detall fan la capçalera de la pàgina.
  *   capcalera(activitat, nivell, noerrors): «Nivell 1 · una errada, sense parèntesis»; amb
  *   noerrors=1 no es diu quantes errades hi ha (P12, el David, 28/11/2026): «Nivell 1 ·
- *   sense parèntesis · pot ser que no hi hagi cap errada».
- * - El banc és només de les equacions (js/equacions/nivells.js).
+ *   sense parèntesis · pot ser que no hi hagi cap errada». Els nivells 3 i 5 no diuen el nombre d'errades ni a la
+ *   capçalera: «Nivell 3 · no et diem quantes errades hi ha».
+ * - Bancs: equacions (js/equacions/nivells.js) i fraccions (js/motor/banc.js).
  * DEPENDÈNCIES: js/motor/atzar.js.
  * ============================================================================
  */
@@ -59,9 +60,14 @@ export const NIVELLS = {
     fraccions: { ...COMUNS, 2: { index: 'Una errada. Operació amb parèntesis o nombres enters', errades: 'una errada', detall: 'amb parèntesis o nombres enters' } },
 };
 
+/** Als nivells que no diuen quantes errades hi ha (3 i 5), la capçalera tampoc no ho diu. */
+export const SENSE_NOMBRE = 'no et diem quantes errades hi ha';
+
 /** El text de la capçalera de la pàgina d'una activitat. */
 export function capcalera(activitat, nivell, noerrors) {
     const n = NIVELLS[activitat][nivell];
-    const parts = noerrors ? [n.detall, 'pot ser que no hi hagi cap errada'] : [[n.errades, n.detall].filter(Boolean).join(', ')];
+    const anuncia = nivell !== 3 && nivell !== 5;
+    const detall = anuncia ? n.detall : SENSE_NOMBRE;
+    const parts = noerrors ? [detall, 'pot ser que no hi hagi cap errada'] : anuncia ? [[n.errades, detall].filter(Boolean).join(', ')] : [detall];
     return ['Nivell ' + nivell, ...parts.filter(Boolean)].join(' · ');
 }

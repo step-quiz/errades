@@ -102,6 +102,18 @@ if (typeof document !== 'undefined') {
         obre.href = url;
         avis.textContent = '';
     };
+    // L'ajuda de cada camp: abans era un rètol emergent (title), que a una tauleta no
+    // surt mai; ara, a la línia #act-ajuda, que té el lloc reservat (no mou res), quan el camp té el focus o el ratolí.
+    const ajuda = document.getElementById('act-ajuda');
+    const ajudaBuida = ajuda.textContent;
+    const mostraAjuda = el => {
+        const fila = el && el.closest && el.closest('.fila-sel');
+        if (!fila) return;
+        const s = fila.querySelector('[data-ajuda]');
+        ajuda.textContent = s ? s.dataset.ajuda : ajudaBuida;
+    };
+    form.addEventListener('focusin', e => mostraAjuda(e.target));
+    form.addEventListener('pointerover', e => mostraAjuda(e.target));
     form.addEventListener('input', posa);
     form.addEventListener('change', posa);
     form.addEventListener('submit', e => e.preventDefault());

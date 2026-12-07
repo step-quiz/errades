@@ -15,7 +15,7 @@
  * - Decimals (D1 del David, 30/11/2026): als nivells 3 i 5, de tant en tant una línia
  *   correcta amb un decimal, {15|30} = {7,5|15} (generador.ambDecimal); no als exemples del banc.
  * - Negatius (N1–N4, 30/11/2026): amb negatius=1 a l'adreça, el generador fa servir
- *   nombres negatius i els tres tipus d'errada dels negatius (de moment sense opció a l'índex).
+ *   nombres negatius i els tres tipus d'errada dels negatius (opció «Nombres negatius» de l'índex).
  * DEPENDÈNCIES: generador.js, js/motor/banc.js, js/motor/activitat.js.
  * ============================================================================
  */
