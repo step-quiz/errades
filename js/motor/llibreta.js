@@ -25,7 +25,7 @@
  *   (més estretes; al mòbil també «Comprova»), per sobre del contingut (T5).
  *   Tornar a tocar la línia triada = «Comprova» (C10). Després de pintar, 300 ms
  *   sense tocs (T2). El «hover», només amb el ratolí (html.tacte, T1).
- * - Feedback (auditoria, etapa 2): xip d'intents, passos de cada errada i consigna
+ * - Feedback (auditoria, etapa 2): xip d'intents i consigna
  *   de la fase d'ara (sense canviar l'alçada), un sol bloc sota la línia amb les
  *   respostes ja contestades a la vista, rètols i la demostració del traç (un cop
  *   per navegador). Els textos nous, a TEXTOS_ETAPA2.
@@ -90,11 +90,10 @@ const TEXTOS = {
 };
 /**
  * Els textos fixos de l'auditoria del 28/11/2026, etapa 2 (aprovats pel David, artifact «Auditoria UI/UX»,
- * categoria X; X2 amb els seus canvis): els passos (C1), la consigna de cada fase (C1), les etiquetes de les respostes
+ * categoria X; X2 amb els seus canvis): la consigna de cada fase (C1), les etiquetes de les respostes
  * (C6), la demostració del traç (C8) i els rètols (C9).
  */
 export const TEXTOS_ETAPA2 = {
-    passos: ['Línia', 'Terme', 'Per què', 'Corregeix'],
     terme: n => `Toca el terme equivocat de la línia ${n}.`,
     perque: 'Tria per què és una errada.',
     corregeix: n => `Tria com ha de quedar la línia ${n}.`,
@@ -325,17 +324,6 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         return `<div class="sota"><div class="bloc">${h}</div></div>`;
     }
 
-    /** Els passos de cada errada, amb el d'ara marcat (C1): ✓ Línia › Terme › Per què › Corregeix. */
-    function pasHTML() {
-        const P = TEXTOS_ETAPA2.passos.filter((p, k) => (k === 2 ? cfg.perque : k === 3 ? cfg.corregeix : true));
-        // en un exemple sense errades, al final només s'ha fet el pas de la línia (auditoria E2)
-        const ara = S.fi ? (n ? P.length : 1) : { busca: 0, terme: 1, perque: 2, corregeix: cfg.perque ? 3 : 2 }[S.fase] ?? 0;
-        // text simple, sense requadres: «✓ Línia › Terme › Per què › Corregeix» (pantalla més neta, el David 28/11/2026)
-        return `<ol class="passos" aria-label="Passos">${P.map(
-            (p, k) => `<li class="${k < ara ? 'fet' : k === ara ? 'ara' : ''}"${k === ara ? ' aria-current="step"' : ''}>${k < ara ? '✓ ' : ''}${esc(p)}</li>`
-        ).join('')}</ol>`;
-    }
-
     /** Què ha de fer ara l'alumne, a les fases (C1); a la fase de buscar, la consigna del David. */
     function consignaFase() {
         if (S.fi || S.fase === 'busca') return null;
@@ -458,7 +446,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         h += `<span class="chip intents" aria-label="${esc(TEXTOS_ETAPA2.intentsAria(q, cfg.maxIntents))}">${esc(TEXTOS_ETAPA2.intents)}: <span class="punts-i">${boles}</span></span></div></div>`;
         // La consigna de la fase d'ara (C1); la del David hi és sempre, amagada a les fases, perquè l'alçada no canviï
         const cf = consignaFase();
-        h += `${pasHTML()}<div class="ins-pila"><p class="ins${cf ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
+        h += `<div class="ins-pila"><p class="ins${cf ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
         h += `<div class="linies${llacActiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}">`;
         const arr = inicArrossega();
         const mb = msgBusca();

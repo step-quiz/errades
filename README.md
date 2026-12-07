@@ -114,7 +114,7 @@ detected with `any-pointer: coarse`, so a touch Chromebook in laptop mode also g
 
 Beside the notebook's first sentence, two chips: «Trobades: 0 de 1» («Trobades: 0» when the count is not
 announced) and «Intents: ●●○» (the attempts left of `maxintents`, audit C3); under it, the steps of each error as
-plain text (`.passos`: «✓ Línia › Terme › Per què › Corregeix», the current one blue and bold; C1) and the instruction: David's search instruction, or the current phase's
+the instruction (the «Línia › Terme › Per què › Corregeix» step trail of audit C1 was removed on 7/12/2026, David: less on screen): David's search instruction, or the current phase's
 (`consignaFase()`); both are stacked in one grid cell (`.ins-pila`), the hidden one keeps its height, so the header
 never changes height. Under the line, one block (`.bloc`, C2): the questions already answered (`.resposta`: only the
 chosen option, grey and struck, and the right one, lilac, with «la teva» / «la correcta» / «la teva: és la
@@ -125,6 +125,16 @@ bracketed lines. With the lasso, the first time in a browser (`localStorage` `er
 itself around the statement (line 0: no hint) with a caption (C8). Each example is an «Exercici» (`Exercici 1 de 6`,
 C11); the band at its end always says «Exercici finalitzat» and the points (C4). All the new fixed texts are in
 `TEXTOS_ETAPA2` (`js/motor/llibreta.js`).
+
+## Layout notes (David, 7/12/2026)
+
+- **Index:** the logo (40 px; 30 px under 700 px of height) and the title (22–28 px) sit at the top and the panel rows are
+  tight, so that with an activity chosen (all rows + link) «Obre» is visible without scrolling and not covered by the
+  fixed footer, on a ~750 px viewport and on a 650 px Chromebook (`tests/navegador/prova.mjs` checks it at 1366×768).
+- **Notebook, equations:** `.ex` has `justify-content: start`, so the block of the line (columns `--ma`, «=», `--mb`, equal
+  on every line, hence «=» still aligned) sits next to the line number and to «Comprova» (just left of the number)
+  instead of being centred in a 900–1140 px wide line. `.llibreta.prioritat .ex` (also used by fractions) is still
+  centred (D3), by decision pending David's.
 
 ## Lasso (R3)
 

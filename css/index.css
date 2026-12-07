@@ -8,12 +8,14 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
 ============================================================================
 */
 .pagina {
+    /* compacte (el David, 7/12/2026): amb el menú desplegat, «Obre» s'ha de veure sense desplaçar la pàgina */
+    padding-top: 6px;
     padding-bottom: calc(var(--peu-reserva) + 16px);
 }
 .logo {
     display: block;
     width: max-content;
-    margin: 3vh auto 0;
+    margin: 0 auto;
     padding: 2px 12px;
     line-height: 0;
     border: 1.5px solid transparent;
@@ -21,7 +23,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
 }
 .logo img {
     display: block;
-    height: 64px;
+    height: 40px;
     width: auto;
 }
 .logo:hover {
@@ -30,9 +32,9 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     box-shadow: inset 0 0 0 1.5px var(--hover-vora);
 }
 .titol {
-    margin: 4px 0 20px;
+    margin: 0 0 8px;
     text-align: center;
-    font-size: clamp(32px, 6vw, 44px);
+    font-size: clamp(22px, 4vw, 28px);
     line-height: 1.1;
     letter-spacing: -0.02em;
 }
@@ -42,7 +44,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     background: var(--paper);
     border: 1px solid var(--vora);
     border-radius: 16px;
-    padding: 16px 20px 20px;
+    padding: 10px 20px 14px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
 }
 #act-params:not([hidden]) {
@@ -66,7 +68,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     grid-template-columns: 120px minmax(0, 1fr);
     align-items: center;
     gap: 10px;
-    padding: 4px 0;
+    padding: 2px 0;
 }
 /* una fila amagada (Paraula, Nombres negatius) no es veu: display: grid no ha de passar per davant de [hidden] */
 .fila-sel[hidden] {
@@ -74,8 +76,8 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
 }
 .fila-sel.separada {
     border-top: 1px solid var(--vora);
-    margin-top: 8px;
-    padding-top: 12px;
+    margin-top: 6px;
+    padding-top: 8px;
 }
 .fila-sel label {
     font-size: 14px;
@@ -84,7 +86,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
 .fila-sel select {
     appearance: none;
     width: 100%;
-    min-height: 36px;
+    min-height: 34px;
     padding: 0 28px 0 10px;
     font: inherit;
     font-size: 14px;
@@ -111,7 +113,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     font-style: italic;
 }
 .bloc-enllac {
-    margin-top: 16px;
+    margin-top: 10px;
 }
 .lbl {
     display: block;
@@ -125,22 +127,31 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     width: 100%;
     margin-top: 4px;
     font: 12px ui-monospace, Menlo, Consolas, monospace;
-    padding: 10px;
+    padding: 8px 10px;
     border: 1.5px solid var(--vora);
     border-radius: 8px;
     background: var(--fons);
     color: var(--text);
 }
 .bloc-enllac .acc {
-    margin-top: 12px;
+    margin-top: 8px;
 }
 .bloc-enllac .acc .b {
     flex: 1;
 }
 .avis {
-    min-height: 1.5em;
-    margin-top: 6px;
+    min-height: 1.3em;
+    margin-top: 4px;
     text-align: center;
     font-weight: 700;
     color: var(--text-suau);
+}
+/* Pantalles baixes (el Chromebook: ~650 px útils): encara una mica més compacte, perquè «Obre» no quedi sota el peu */
+@media (max-height: 700px) {
+    .logo img {
+        height: 30px;
+    }
+    .fila-sel {
+        padding: 1px 0;
+    }
 }

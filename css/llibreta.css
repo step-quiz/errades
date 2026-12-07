@@ -275,30 +275,6 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     margin: -4px 0 0;
     color: var(--text-suau);
 }
-/* Els passos de cada errada (C1): text simple, sense requadres; el d'ara en blau i negreta, els fets amb ✓ */
-.passos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    list-style: none;
-    margin: 6px 0 4px;
-    padding: 0;
-    font: 500 14px/1.4 var(--lletra-ui);
-    color: var(--text-suau);
-}
-.passos li + li::before {
-    content: '›';
-    margin: 0 8px;
-    color: var(--vora);
-    font-weight: 700;
-}
-.passos li.fet {
-    color: var(--text);
-}
-.passos li.ara {
-    color: var(--blau);
-    font-weight: 800;
-}
 /* La consigna: la del David i la de la fase d'ara, una sobre l'altra; la que no toca, amagada però ocupant lloc,
    perquè l'alçada no canviï mai (C1, regla «res no es mou») */
 .ins-pila {
@@ -508,7 +484,11 @@ sup {
     /* --ma i --mb: l'ample del membre més llarg de totes les línies (alinea() a llibreta.js) */
     /* la columna del «=» té un ample fix en rem: el «=» de la lletra d'impremta, el de l'alumne i el del
        professor no fan el mateix ample, i així el centre de tots queda a la mateixa vertical */
-    grid-template-columns: minmax(var(--ma, max-content), 1fr) 1.6rem minmax(var(--mb, max-content), 1fr);
+    grid-template-columns: var(--ma, max-content) 1.6rem var(--mb, max-content);
+    /* el bloc va enganxat al número de línia (i a «Comprova», que és just a l'esquerra del número), no centrat a la
+       línia: a pantalla ampla, l'expressió quedava a 250 px del número (el David, 7/12/2026). El «=» continua
+       alineat: totes les línies tenen les mateixes columnes (--ma, --mb) */
+    justify-content: start;
     column-gap: 0.4rem;
     align-items: center;
 }

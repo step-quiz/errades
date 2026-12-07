@@ -101,6 +101,8 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok(!(await pg.isVisible('#act-params')), "índex: sense activitat triada, els paràmetres són amagats");
     await pg.selectOption('#act-activitat', 'equacions');
     ok(await pg.isVisible('#act-params'), "índex: en triar l'activitat apareixen els paràmetres");
+    // el David, 7/12/2026: amb el menú desplegat, «Obre» es veu sense desplaçar la pàgina i el peu no el tapa
+    if (!tactil) ok(await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().bottom <= document.querySelector('.peu').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight), "índex: amb el menú desplegat, «Obre» es veu sense fer scroll");
     await pg.selectOption('#act-nivell', '2');
     ok((await pg.inputValue('#act-enllac')).endsWith('equacions.html?nivell=2'), 'índex: enllaç amb nivell 2');
     await pg.selectOption('#act-activitat', 'prioritat');
@@ -135,10 +137,12 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     const errada = primera(sessio(11, 0));
     const bona = errada === 1 ? 2 : 1;
     ok((await pg.locator('#llibreta [data-a=comprova]').count()) === 0, 'al principi no hi ha cap botó «Comprova»');
-    // Etapa 2: «Exercici n de N», el xip d'intents, els passos i la consigna de cada fase sense canviar d'alçada
+    // Etapa 2: «Exercici n de N», el xip d'intents i la consigna de cada fase sense canviar d'alçada
     ok(/Exercici 1 de 2/.test(await pg.textContent('#progres')), 'C11: «Exercici 1 de 2»');
     ok(/Intents: ●●●/.test(await pg.textContent('#llibreta .chip.intents')), 'C3: «Intents: ●●●»');
-    ok((await pg.textContent('#llibreta .passos li.ara')).includes('Línia'), 'C1: pas d\'ara, «Línia»');
+    ok((await pg.locator('#llibreta .passos').count()) === 0, 'C1: sense «Línia › Terme › Per què › Corregeix» (el David, 7/12/2026)');
+    // el David, 7/12/2026: l'expressió, enganxada al número de línia (no centrada a la línia, a 250 px del número)
+    if (!tactil) ok(await pg.evaluate(() => { const n = document.querySelector('.fila[data-i="1"] .n').getBoundingClientRect(), t = document.querySelector('.fila[data-i="1"] .ex .t').getBoundingClientRect(); return t.left - n.right < 140; }), "llibreta: l'expressió és a prop del número de línia");
     const altCap = async () => pg.evaluate(() => Math.round(document.querySelector('#llibreta .cap-ex').getBoundingClientRect().height));
     const alt0 = await altCap();
     const abans = await posicions();
@@ -187,7 +191,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     }, errada);
     ok(vista.dins, 'la línia anterior, la línia equivocada i les opcions es veuen a la pantalla');
     ok(vista.opcions === 3, '«Per què?» amb 3 opcions');
-    ok((await pg.textContent('#llibreta .passos li.ara')).includes('Per què') && (await pg.locator('#llibreta .passos li.fet').count()) === 2, 'C1: pas d\'ara, «Per què» (Línia i Terme fets)');
+    ok((await pg.locator('#llibreta .passos').count()) === 0, 'C1: tampoc a «Per què»');
     ok((await pg.textContent('#llibreta .ins-pila')).includes('Tria per què és una errada.'), 'C1: la consigna diu la tasca d\'ara');
     ok((await altCap()) === alt0, `C1: la capçalera de l'exercici no canvia d'alçada (${alt0})`);
     ok((await pg.locator('#llibreta .bloc').count()) === 1 && (await pg.locator('#llibreta .bloc .msg + .fase').count()) === 1, 'C2: el missatge i la pregunta, en un sol bloc');
