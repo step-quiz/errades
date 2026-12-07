@@ -2,7 +2,7 @@
 import { ok, informe } from './lib.js';
 import { esc, menys, llista } from '../js/motor/util.js';
 import { NIVELLS, capcalera } from '../js/motor/nivells.js';
-import { termesEquivocats, triaPerTipus, tipusSessio, notaCompensades, problemesErrada } from '../js/motor/exemple.js';
+import { termesEquivocats, triaPerTipus, tipusSessio, notaCompensades, problemesErrada, evitaLinia } from '../js/motor/exemple.js';
 import { llavorExercici } from '../js/motor/activitat.js';
 import { creaAtzar } from '../js/motor/atzar.js';
 import { fm } from '../js/motor/llibreta.js';
@@ -58,5 +58,18 @@ ok(llavorExercici(5, 2) === 5 + 2 * 7919 && llavorExercici(4294967295, 1) === (4
     ok(textSolucio('equacions', 'x = −{2|5}') === 'La solució correcta és $x = −{2|5}$.', 'P1: equacions');
     ok(textSolucio('prioritat', '8') === 'El resultat correcte és $8$.', 'P1: prioritat');
     ok(textSolucio('fraccions', '{67|21}') === 'El resultat correcte és ${67|21}$.', 'P1: fraccions');
+}
+// U2: evitaLinia només descarta la primera errada, a les línies de la taula, abans del límit, i no els tipus fixos
+{
+    const taula = { 2: { 1: { 1: 1 } }, fixos: ['DENOMINADORS'] };
+    let crides = 0;
+    const r = () => (crides++, 0.5);
+    const o = { k: 0, intent: 0, forma: 2, errades: 1 };
+    ok(evitaLinia(r, { id: 'CALCUL', j: 1 }, o, taula, 10) === true, 'U2: línia de la taula');
+    ok(evitaLinia(r, { id: 'DENOMINADORS', j: 1 }, o, taula, 10) === false, 'U2: tipus fix');
+    ok(evitaLinia(r, { id: 'CALCUL', j: 1 }, { ...o, k: 1 }, taula, 10) === false, 'U2: només la primera errada');
+    ok(evitaLinia(r, { id: 'CALCUL', j: 1 }, { ...o, intent: 10 }, taula, 10) === false, 'U2: passat el límit');
+    ok(evitaLinia(r, { id: 'CALCUL', j: 2 }, o, taula, 10) === false && evitaLinia(r, { id: 'CALCUL', j: 1 }, { ...o, forma: 1 }, taula, 10) === false, 'U2: fora de la taula');
+    ok(crides === 1, `U2: l'atzar només es fa servir amb p > 0 (${crides} crides)`);
 }
 informe('motor');

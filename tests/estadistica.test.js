@@ -1,4 +1,4 @@
-// tests/estadistica.test.js — el que surt a la llarga (auditoria 2, etapa 3): on cau l'errada (P1), quins tipus surten
+// tests/estadistica.test.js — el que surt a la llarga: on cau l'errada (P1), quins tipus surten
 // (P2) i d'on surten les opcions falses de «Corregeix-la» (P5). P3 i P4 només s'informen (avís): depenen de les frases
 // del David, que encara s'han de revisar a l'editor.
 import { ok, informe } from './lib.js';
@@ -12,13 +12,13 @@ import { DIAGNOSI_CORREGEIX } from '../js/motor/exemple.js';
 import { parametres } from '../js/motor/nivells.js';
 
 const SESSIONS = 40;
-// Màxim que una sola línia concentra de les primeres errades. La prioritat de nivell 1 té enunciats de 4–6 línies, i
-// les errades només hi caben a la línia 1 o la 2: allà el sostre és més alt (abans de P1 era el 87 % a la línia 1). Amb
-// dues errades (nivell 4), la primera ha de deixar lloc a la segona i cau més sovint a la línia 1 (abans: 47 %).
-// Fraccions de nivell 4 (29/11/2026): igual, i a més moltes errades només es poden fer a la primera operació de
-// l'enunciat (ESQUERRA_DRETA, DIVISIO_DENOMINADOR_IGUAL, ENTER_DALT_I_BAIX); el generador ja busca un altre enunciat
-// el 85 % de les vegades que la primera errada cau a la línia 1 (EVITA_LINIA_1; sense: 72 %).
-const MAX_LINIA = { 'prioritat 1': 0.6, 'prioritat 4': 0.55, 'fraccions 4': 0.55 };
+// Màxim que una sola línia concentra de les primeres errades: el 35 %, perquè un alumne no aprengui «mira primer la
+// línia 1» (els generadors fan servir EVITA_LINIA). Excepcions, perquè no es pot baixar més sense canviar quins tipus
+// surten: la prioritat de nivell 1 té enunciats de 4–6 línies i les errades només hi caben a la línia 1 o la 2. Amb dues
+// errades (nivell 4, i la meitat del 5), la primera ha de deixar lloc a la segona i cau més sovint a les primeres
+// línies; i a les equacions, treure parèntesis o denominadors sempre es fa a la línia 1.
+const MAX_LINIA = { 'prioritat 1': 0.6, 4: 0.45, 5: 0.4 };
+const sostre = (act, nivell) => MAX_LINIA[`${act} ${nivell}`] || MAX_LINIA[nivell] || 0.35;
 // Amb dues errades, la carta de la primera no sempre es pot complir (sobretot si es compensen): més marge.
 const MAX_REPETITS = nivell => (nivell >= 4 ? 0.3 : 0.1);
 const avis = m => console.log('  avís: ' + m);
@@ -45,9 +45,9 @@ for (const [act, sessio, G] of [['equacions', (i, o) => sessioEq(i, { ...o, banc
         }
         // P1
         const max = Math.max(...Object.values(pos)) / n,
-            lim = MAX_LINIA[`${act} ${nivell}`] || 0.45;
+            lim = sostre(act, nivell);
         ok(max <= lim, `P1: ${act}, nivell ${nivell}: una sola línia té el ${Math.round(100 * max)} % de les errades (màxim ${Math.round(100 * lim)} %) ${JSON.stringify(pos)}`);
-        if (max > 0.4 && lim <= 0.45) avis(`P1: ${act}, nivell ${nivell}: ${Math.round(100 * max)} % a una sola línia`);
+        if (max > lim - 0.02) avis(`P1: ${act}, nivell ${nivell}: ${Math.round(100 * max)} % a una sola línia (sostre ${Math.round(100 * lim)} %)`);
         // P2: cap tipus fora de la llista de la forma; tots els de la llista surten; la primera errada segueix la baralla
         const llista = G.TIPUS_PER_FORMA[forma];
         for (const t of Object.keys(tipus)) ok(llista.includes(t), `P2: ${act}, nivell ${nivell}: ${t} no és a TIPUS_PER_FORMA[${forma}]`);

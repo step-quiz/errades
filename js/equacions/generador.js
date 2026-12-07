@@ -33,7 +33,7 @@
 
 import { perque as frasesPerque } from './frases.js';
 import { creaAtzar, enter, tria, signe, barreja } from '../motor/atzar.js';
-import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina } from '../motor/exemple.js';
+import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, perPagina, evitaLinia } from '../motor/exemple.js';
 import { menys, llista, mcd as mcdComu } from '../motor/util.js';
 
 export { perPagina };
@@ -361,6 +361,16 @@ const pTx = t => termeTxt(t, true);
  * per recuperar-ne una, treu-la d'aquesta llista. Els exemples del banc d'aquests tipus tampoc no surten.
  */
 export const DESACTIVADES = ['DIST_SUMA', 'CANVI_SIGNE_PARCIAL', 'SUMA_ABANS_PRODUCTE:x'];
+/**
+ * On no ha de caure gaire sovint la primera errada (evitaLinia, a js/motor/exemple.js): per forma i nombre d'errades,
+ * la probabilitat de buscar un altre enunciat quan cau a cada línia. fixos: els tipus que només poden anar a la
+ * primera línia (es fan en treure parèntesis o denominadors).
+ */
+export const LIMIT_EVITA = 150;
+export const EVITA_LINIA = {
+    2: { 1: { 1: 0.9 }, 2: { 1: 0.9 } },
+    fixos: ['DISTRIBUTIVA', 'DIST_SIGNE', 'SUMA_ABANS_PRODUCTE', 'DENOMINADORS'],
+};
 /** Els tipus que poden sortir amb cada forma d'enunciat (la baralla de la sessió, auditoria 2 P2; tests/estadistica.test.js ho comprova). */
 export const TIPUS_PER_FORMA = {
     1: ['SIGNE_TRANSPOSAR', 'SIGNE_COPIAT', 'TERMES_NO_SEMBLANTS', 'COEFICIENT_U', 'CALCUL', 'OPERACIO_INVERSA', 'COEFICIENT_OBLIDAT', 'DIVISIO_SIGNE', 'QUOCIENT_INVERTIT', 'INVERS_X'],
@@ -1037,6 +1047,7 @@ function injecta(linies, ops, c) {
  */
 export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = false, e0: fix = null, filtre = null, tipus = null, prefereix = [] }) {
     const r = creaAtzar(llavor);
+    const forma = nivell === 2 ? 2 : 1;
     // amb un enunciat fix (eines del banc i del banc d'errades), el nombre de línies és el que surti
     const [mn, mx] = fix ? [2, 20] : LIMITS[nivell] || LIMITS[1];
     for (let intent = 0; intent < 400; intent++) {
@@ -1063,6 +1074,7 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
             }
             if (!parells.length) continue;
             const [c1, c2, p2] = tria(r, parells);
+            if (evitaLinia(r, c1, { k: 0, intent, forma, errades }, EVITA_LINIA, LIMIT_EVITA)) continue;
             marques.push(c1, c2);
             ({ linies, ops } = p2);
         } else {
@@ -1081,6 +1093,10 @@ export function generaExemple({ llavor, nivell = 1, errades = 1, compensades = f
                     break;
                 }
                 const c = triaPerTipus(r, cs, prefereix);
+                if (evitaLinia(r, c, { k, intent, forma, errades }, EVITA_LINIA, LIMIT_EVITA)) {
+                    ok = false;
+                    break;
+                }
                 marques.push(c);
                 ({ linies, ops } = injecta(linies, ops, c));
             }

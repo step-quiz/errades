@@ -19,7 +19,7 @@
  * ============================================================================
  */
 import { creaAtzar, tria } from './atzar.js';
-import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada } from './exemple.js';
+import { opcionsPerque, opcionsCorregeix, termesEquivocats, NOMS, triaPerTipus, notaCompensades, problemesErrada, evitaLinia } from './exemple.js';
 
 export const ADD = ['+', '−'],
     MUL = ['·', ':'];
@@ -59,7 +59,7 @@ export function candidates(A, r, linies, des, ctx, forma) {
  * - enunciat(r, { forma, fix, intent, o }) → { e0, linies, ctx } o null (es prova un altre enunciat);
  * - abandonaCompensades(intent, tipus): true si en aquest intent les errades ja no s'han de compensar;
  * - parellsPerTipus: a les compensades, primer el tipus de la carta (o d'un preferit), després el parell;
- * - rebutja(c, { k, intent, r, compensades }): true per buscar un altre enunciat (pot fer servir l'atzar);
+ * - evita, limitEvita: les línies on la primera errada no ha de caure gaire sovint (evitaLinia, a exemple.js);
  * - construeix(r, { llavor, nivell, e0, linies, marques, compensades, ctx }) i valida(ex).
  */
 export function creaGenerador(A) {
@@ -79,6 +79,7 @@ export function creaGenerador(A) {
             const marques = [];
             let ok = true;
             const passa = c => !filtre || filtre(c);
+            const fuig = (c, k) => evitaLinia(r, c, { k, intent, forma, errades }, A.evita, A.limitEvita);
             // tipus: la primera errada ha de ser d'aquest tipus (la meitat dels intents); prefereix: per a les altres, els
             // tipus preferits, en ordre (les cartes que vénen de la baralla de la sessió)
             const vol = k => c => !tipus || k > 0 || intent >= 750 || c.id === tipus;
@@ -100,7 +101,7 @@ export function creaGenerador(A) {
                     triats = parells.filter(p => p[0].id === id);
                 }
                 const [c1, c2, l2] = tria(r, triats);
-                if (A.rebutja(c1, { k: 0, intent, r, compensades: true })) continue;
+                if (fuig(c1, 0)) continue;
                 marques.push(c1, c2);
                 linies = l2;
             } else {
@@ -113,7 +114,7 @@ export function creaGenerador(A) {
                         break;
                     }
                     const tri = triaPerTipus(r, c, prefereix);
-                    if (A.rebutja(tri, { k, intent, r, compensades: false })) {
+                    if (fuig(tri, k)) {
                         ok = false;
                         break;
                     }
