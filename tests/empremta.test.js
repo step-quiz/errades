@@ -1,6 +1,6 @@
 // tests/empremta.test.js — les mateixes llavors donen exactament els mateixos exemples.
 //
-// Una reorganització del codi (C1 i C3 de l'auditoria 3) no ha de canviar cap exemple. Aquesta prova genera
+// Una reorganització del codi no ha de canviar cap exemple. Aquesta prova genera
 // milers d'exemples de les tres activitats (tots els nivells, amb i sense «Sense errada», banc, repàs, decimals,
 // negatius, errades compensades, enunciats fixos de les eines) i en compara una empremta (SHA-1) amb la desada.
 //
@@ -11,9 +11,9 @@ import crypto from 'node:crypto';
 import { ok, informe } from './lib.js';
 
 const EMPREMTES = {
-    equacions: '350412e3657c1d86fb1a6b64e67009e2ac4ed6fa',
-    prioritat: 'd779d3b3f5e16bd913298936e02497e0bbc8acec',
-    fraccions: '4db759e815dd2d22dc6efb11f5e70e41292dbd50',
+    equacions: '758fef053f103f1fd84328f0c227eafa847590f9',
+    prioritat: '05a85bd73d87f0abb3fc65afc8565700db8ad316',
+    fraccions: '7ca151ee4c94eae3eb0234de9ddcbbed5c2b987d',
 };
 
 const llegeix = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));

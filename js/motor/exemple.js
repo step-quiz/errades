@@ -77,6 +77,19 @@ export function triaPerTipus(r, cs, prefereix = []) {
 }
 
 /**
+ * Que la primera errada no caigui gairebé sempre a la mateixa línia: un alumne aprendria «mira primer la línia 1».
+ * evita = { [forma]: { [errades]: { [línia]: p } }, fixos: [...] }: si la primera errada (k = 0) cau a una línia de la
+ * taula, es busca un altre enunciat amb probabilitat p. Els tipus de fixos només poden anar a una línia (treure
+ * denominadors, la distributiva…): descartar-los no mouria res, i només gastaria intents. Passat el límit d'intents,
+ * s'accepta el que surti. Només fa servir l'atzar quan p > 0.
+ */
+export function evitaLinia(r, c, { k, intent, forma, errades }, evita, limit) {
+    if (k !== 0 || intent >= limit || evita.fixos.includes(c.id)) return false;
+    const p = ((evita[forma] || {})[errades] || {})[c.j] || 0;
+    return p > 0 && r() < p;
+}
+
+/**
  * El tipus d'errada que es vol a l'exercici i d'una sessió (P2): els tipus surten com les cartes d'una baralla
  * barrejada amb la llavor de la sessió, i no se'n repeteix cap fins que no han sortit tots.
  */

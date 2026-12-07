@@ -272,6 +272,14 @@ const opTxt = (a, o, b) => `${a < 0 && MUL.includes(o) ? '(' + menys(a) + ')' : 
 export const DESACTIVADES = ['PARENTESI_IGNORAT'];
 /** Quantes vegades l'alumne fictici fa primer una suma o resta que encara no tocava, si el valor no canvia (P1). */
 export const PROPORCIO_ESQUERRA = 1;
+/**
+ * On no ha de caure gaire sovint la primera errada (evitaLinia, a js/motor/exemple.js): per forma i nombre d'errades,
+ * la probabilitat de buscar un altre enunciat quan cau a cada línia.
+ */
+export const EVITA_LINIA = {
+    2: { 1: { 1: 0.3, 2: 0.6 }, 2: { 1: 0.5 } },
+    fixos: [],
+};
 /** Els tipus que poden sortir amb cada forma d'enunciat (la baralla de la sessió, auditoria 2 P2; tests/estadistica.test.js ho comprova). */
 export const TIPUS_PER_FORMA = {
     1: ['ESQUERRA_DRETA', 'SUMA_ABANS_RESTA', 'PRODUCTE_ABANS_DIVISIO'],
@@ -761,7 +769,8 @@ const ACTIVITAT = {
     },
     abandonaCompensades: () => false,
     parellsPerTipus: false,
-    rebutja: () => false,
+    evita: EVITA_LINIA,
+    limitEvita: 900,
     construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.demanades),
     valida: ex => valida(ex),
 };

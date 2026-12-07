@@ -181,8 +181,18 @@ Stage 2 (code only; nothing changes on screen): **C1** the generation loop the o
 generators had in two copies is now one, `js/motor/generacio.js` (each generator keeps its rules, texts and hooks;
 `mcd`/`mcm` moved to `js/motor/util.js`); **C3** `js/motor/llibreta.js` (738 lines) split into `llibreta.js`
 (drawing, clicks), `llibreta-text.js` (pure text helpers), `llibreta-llac.js` (lasso) and `llibreta-teclat.js`
-(keyboard). `tests/empremta.test.js` proves the same seeds still give exactly the same examples. U2 was left for a
-later stage (it does change the examples). The next stages are listed in `docs/STATE.md` («Open work», item 0).
+(keyboard). `tests/empremta.test.js` proves the same seeds still give exactly the same examples. Stage 2b: **U2** the
+first error no longer falls so often on the same line (a pupil would learn «look at line 1 first»): `evitaLinia()` in
+`js/motor/exemple.js`, used by the three generators with their table `EVITA_LINIA` ({form: {errors: {line:
+probability}}, `fixos`}): when the first error falls on a listed line, another statement is tried with that
+probability, except for the `fixos` types, which can only go on one line (removing brackets or denominators, the
+first operation of a fraction statement…), and only during the first `limitEvita` attempts. Ceiling in
+`tests/estadistica.test.js`: 35 % (was 45 %), with three exceptions that cannot go lower without changing which types
+appear: order of operations level 1 (60 %, lines 1–2 only), level 4 (45 %, was 55 %) and level 5 (40 %), where the
+first of two errors must leave room for the second. Measured on 600 sessions: one-error levels 28–35 %, level 4
+39–46 %, level 5 34–38 % (before: up to 45 % at one-error levels, 51 % at level 4). Examples change (new fingerprints);
+generation time unchanged (fractions worst case: 0.3 → 0.4 s for 6 exercises). The next stages are listed in
+`docs/STATE.md` («Open work», item 0).
 
 ## Audit 2 (28/11/2026), stage 1
 
@@ -217,8 +227,8 @@ errors of the previous exercises): the first error of each exercise is forced to
 attempts (`generaExemple({ …, tipus, prefereix })`), the second one prefers the next cards. `TIPUS_PER_FORMA` in each
 generator lists the types that fit each statement form. **P1** the left-to-right correct step (order of operations,
 above) and the uniform choice of the line. **P5** misconception-based «Corregeix-la» options (above). Statistics in
-`tests/estadistica.test.js` (fails): no single line holds more than 45 % of the first errors (order of operations,
-level 1: 60 %, structurally only lines 1–2; level 4: 55 %); every listed type appears and none outside the list; at most
+`tests/estadistica.test.js` (fails): no single line holds more than 35 % of the first errors (order of operations
+level 1: 60 %, structurally only lines 1–2; level 4: 45 %; level 5: 40 %; audit 3, U2); every listed type appears and none outside the list; at most
 10 % of sessions repeat a first-error type 3 times (30 % at levels 4–5); at most 55 % (order of operations) / 35 %
 (equations) of the shown false «Corregeix-la» options are retouched (`DIAGNOSI_CORREGEIX`). It also prints warnings
 (no failure) for P3 (true sentence the only one with digits > 30 %, the longest > 45 %) and P4 (true sentence gives a
@@ -333,9 +343,8 @@ written `n/n`, E16 the minus sign before a bracket. `TIPUS_PER_FORMA`: the nine 
 forms, plus `ENTER_DALT_I_BAIX` and `ENTER_AL_NUMERADOR` at form 2; `candidates()` never injects a type outside the
 form (a whole can appear in a level-1 result, but level 1 stays free of whole-number errors). P1 (first error not
 always on the same line): many types can only happen at the statement's first operation, so `generaExemple` looks for
-another statement 85 % of the times the first error falls on line 1 (`EVITA_LINIA_1`; not for the rare
-`DIVISIO_DENOMINADOR_IGUAL`); level 4 keeps a 55 % ceiling in `tests/estadistica.test.js`, like the order of
-operations. Compensating pairs are almost always `DIVISIO_SENSE_INVERSA` + `PRODUCTE_EN_CREU` (not inverting, then
+another statement 95 % of the times the first error falls on line 1 (`EVITA_LINIA`; not for `DIVISIO_DENOMINADOR_IGUAL`,
+`ESQUERRA_DRETA` and `ENTER_DALT_I_BAIX`, which only fit there); ceilings: README «Audit 3», U2. Compensating pairs are almost always `DIVISIO_SENSE_INVERSA` + `PRODUCTE_EN_CREU` (not inverting, then
 multiplying crosswise, gives the right value): when the session's deck card has no pair after 600 statements, the
 example gets two errors that do not compensate (P2).
 

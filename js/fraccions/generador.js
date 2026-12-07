@@ -322,10 +322,15 @@ const nomesSumes = L => L.slice(1).every(i => i.o === '+');
 export const DESACTIVADES = ['RESTA_NEGATIVA', 'SIGNE_PRODUCTE', 'MENYS_PER_MENYS'];
 const actiu = (id, opc) => !DESACTIVADES.includes(id) || !!opc.negatius;
 /**
- * P1 (auditoria 2): la probabilitat de buscar un altre enunciat quan la primera errada cau a la línia 1. No val per a
- * DIVISIO_DENOMINADOR_IGUAL, que és rara (cal el mateix denominador i numeradors divisibles) i gairebé sempre és a la línia 1.
+ * On no ha de caure gaire sovint la primera errada (evitaLinia, a js/motor/exemple.js): per forma i nombre d'errades,
+ * la probabilitat de buscar un altre enunciat quan cau a cada línia. Moltes errades només es poden fer a la primera
+ * operació de l'enunciat; fixos: les que només poden anar a la línia 1 (DIVISIO_DENOMINADOR_IGUAL, a més, és rara).
  */
-export const EVITA_LINIA_1 = 0.85;
+export const EVITA_LINIA = {
+    1: { 1: { 1: 0.95 } },
+    2: { 1: { 1: 0.95 }, 2: { 1: 0.95 } },
+    fixos: ['DIVISIO_DENOMINADOR_IGUAL', 'ESQUERRA_DRETA', 'ENTER_DALT_I_BAIX'],
+};
 /** Quantes vegades l'alumne fictici escriu un enter com a {n|1} abans d'operar-lo (A7). */
 export const PROPORCIO_ENTER = 0.5;
 /** Els tipus que poden sortir amb cada forma d'enunciat (la baralla de la sessió). Els enters, només a la forma 2. */
@@ -969,10 +974,8 @@ const ACTIVITAT = {
     // primer pel tipus de la carta (o d'un preferit), perquè aquell parell no omplís les sessions
     abandonaCompensades: (intent, tipus) => !!(tipus && intent >= 600),
     parellsPerTipus: true,
-    // moltes errades només es poden fer a la primera línia (la primera operació de l'enunciat): sovint es busca un
-    // altre enunciat perquè la primera errada no caigui gairebé sempre a la línia 1
-    rebutja: (c, { k, intent, r, compensades }) =>
-        compensades ? c.j === 1 && intent < 900 && r() < EVITA_LINIA_1 : k === 0 && c.j === 1 && intent < 900 && c.id !== 'DIVISIO_DENOMINADOR_IGUAL' && r() < EVITA_LINIA_1,
+    evita: EVITA_LINIA,
+    limitEvita: 900,
     construeix: (r, o) => construeix(r, o.llavor, o.nivell, o.e0, o.linies, o.marques, o.compensades, o.ctx),
     valida: ex => valida(ex),
 };
