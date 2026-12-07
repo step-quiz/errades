@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Localitza l'errada (step-quiz/errades)
  * FITXER: js/motor/atzar.js
- * ROL: L'atzar sembrat de les dues activitats: la mateixa llavor dona sempre
+ * ROL: L'atzar sembrat de les tres activitats: la mateixa llavor dona sempre
  *      els mateixos nombres (sessions reproduïbles amb el paràmetre llavor).
  * ARQUITECTURA:
  * - creaAtzar(llavor) → r(), un generador mulberry32 amb valors a [0, 1).

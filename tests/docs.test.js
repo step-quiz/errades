@@ -49,4 +49,22 @@ for (const f of fs.readdirSync(new URL('../js/', import.meta.url), { recursive: 
 for (const f of ['index.html', 'equacions.html', 'prioritat.html', 'fraccions.html']) ok(!/<script>|<style>|style="|\son[a-z]+="/.test(llegeix(f)), `${f}: cap script, estil ni gestor en línia (CSP)`);
 // C6: la còpia del workflow de proves passa també la prova del navegador
 ok(/tests\/navegador\/prova\.mjs/.test(llegeix('docs/workflows/tests.yml')), 'docs/workflows/tests.yml no passa la prova del navegador');
+// B4 (auditoria 3): el workflow de GitHub és la còpia de docs/workflows (la prova del navegador també corre a la CI)
+ok(llegeix('.github/workflows/tests.yml') === llegeix('docs/workflows/tests.yml'), '.github/workflows/tests.yml i docs/workflows/tests.yml no són iguals');
+// B3 (auditoria integral, 7/12/2026): les constants que els documents citen amb el seu valor («`NOM` = 0.6») valen
+// això al codi (el README deia PROPORCIO_ESQUERRA = 0.6 i el codi tenia 1)
+{
+    const moduls = ['js/motor/exemple.js', 'js/motor/banc.js', 'js/motor/sessio.js', 'js/motor/nivells.js', 'js/motor/estat.js', 'js/equacions/generador.js', 'js/prioritat/generador.js', 'js/fraccions/generador.js'];
+    const exp = {};
+    for (const m of moduls) Object.assign(exp, await import('../' + m));
+    const valor = s => (s.includes('/') ? s.split('/').map(Number).reduce((a, b) => a / b) : Number(s.replace(',', '.')));
+    let n = 0;
+    for (const f of ['README.md', 'docs/STATE.md', 'docs/SPEC.md', 'HANDOUT.md'])
+        for (const [, nom, v] of llegeix(f).matchAll(/`([A-Z][A-Z0-9_]{3,})` *= *(\d+(?:[.,]\d+)?(?:\/\d+)?)/g)) {
+            if (!(nom in exp)) continue;
+            n++;
+            ok(Math.abs(exp[nom] - valor(v)) < 1e-9, `${f}: ${nom} = ${v}, però el codi diu ${exp[nom]}`);
+        }
+    ok(n >= 5, `B3: s'han trobat poques constants citades als documents (${n})`);
+}
 informe('docs');

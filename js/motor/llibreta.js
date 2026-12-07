@@ -107,6 +107,19 @@ export const TEXTOS_ETAPA2 = {
     demo: "Així s'encercla: fes una volta amb el dit al voltant de la línia.",
     compara: 'Compara-la amb aquesta',
     arrossega: "Aquestes línies arrosseguen l'errada",
+    // la mateixa frase quan només n'hi ha una
+    arrossegaUna: "Aquesta línia arrossega l'errada",
+};
+/**
+ * La solució correcta, al final d'un exercici amb errades que no es compensen: sense
+ * aquesta línia, el resultat bo no sortia enlloc. Amb errades compensades ja ho diu ex.nota.
+ */
+export const textSolucio = (activitat, solucio) =>
+    activitat === 'prioritat' || activitat === 'fraccions' ? `El resultat correcte és $${solucio}$.` : `La solució correcta és $${solucio}$.`;
+/** El text, amb la fórmula amb la lletra i el bolígraf del professor (.corr-tx). */
+const txtSolucio = s => {
+    const [a, f, b] = s.split('$');
+    return `${esc(a)}<span class="corr-tx">${fm(f)}</span>${esc(b)}`;
 };
 const DEMO_CLAU = 'errades-demo-encercla'; // localStorage: la demostració del traç ja s'ha vist en aquest navegador (C8)
 let demoFeta = false; // i, en tot cas, només un cop per pàgina
@@ -449,11 +462,14 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         h += `<div class="ins-pila"><p class="ins${cf ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
         h += `<div class="linies${llacActiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}">`;
         const arr = inicArrossega();
+        const una = arr === ex.linies.length - 1;
         const mb = msgBusca();
         filaMsg = mb && AMPLE.matches ? (S.msgLinia ?? 1) : null;
         let msgPosat = false;
         for (let i = 0; i < ex.linies.length; i++) {
-            if (i === arr) h += `<div class="arrossega"><span class="etiqueta" aria-hidden="true">${esc(TEXTOS_ETAPA2.arrossega)}</span>`;
+            // amb una sola línia, sense els parèntesis grans: quedaven als extrems de la llibreta, lluny de la línia
+            if (i === arr)
+                h += `<div class="arrossega${una ? ' una' : ''}"><span class="etiqueta" aria-hidden="true">${esc(una ? TEXTOS_ETAPA2.arrossegaUna : TEXTOS_ETAPA2.arrossega)}</span>`;
             h += liniaHTML(i);
             // El missatge i la fase, just a sota de la línia de què parlen: així la línia anterior, la línia,
             // el missatge i les opcions queden junts i caben a la pantalla. Els de la fase de buscar no hi van (T5).
@@ -462,13 +478,15 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
                 msgPosat = true;
             }
         }
-        if (arr !== null) h += '<span class="parent esq" aria-hidden="true"></span><span class="parent dre" aria-hidden="true"></span></div>';
+        if (arr !== null) h += (una ? '' : '<span class="parent esq" aria-hidden="true"></span><span class="parent dre" aria-hidden="true"></span>') + '</div>';
         if (cfg.encercla) h += `<svg class="traca" aria-hidden="true"><path d="${S.traca ? cami(S.traca) : ''}"/></svg>`;
         h += '</div>';
         if (S.msg && !mb && !msgPosat) h += `<div class="sota sense-linia">${msgHTML()}</div>`;
         if (!S.fi && S.fase === 'busca' && (n === 0 || !cfg.anuncia))
             h += `<div class="acc"><button type="button" class="b" data-a="cap">${S.trobades.length ? 'No hi ha cap més errada' : 'No hi ha cap errada'}</button></div>`;
         if (S.fi && ex.nota) h += `<div class="msg info">${txt(ex.nota)}</div>`;
+        // la solució correcta, amb la lletra del professor, si la de l'alumne fictici no ho és
+        else if (S.fi && n > 0 && ex.solucio) h += `<p class="solucio">${txtSolucio(textSolucio(cfg.activitat, ex.solucio))}</p>`;
         h += barraHTML();
         contenidor.innerHTML = h;
         bloqueig = performance.now() + BLOQUEIG_MS;

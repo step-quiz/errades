@@ -21,15 +21,14 @@
  *   pantalla final. «Torna a començar» l'esborra. Cap dada personal.
  * - Pantalla final com la d'operacions (auditoria E3, el David, 28/11/2026): «Resum»,
  *   una línia per exercici amb els punts, «La nota és: 7,5 / 10», el trofeu i els
- *   botons «📋 Informe» i «🔄 Tornar a jugar» (amb confirmació). L'informe: els
+ *   botons «📋 Informe», «🎯 Repassa les que t'han costat» (W2), «📝 Copiar codi» (W1) i «🔄 Tornar a jugar» (amb confirmació). L'informe: els
  *   encerts (10 punts) i les errades, cada exercici amb l'enunciat i, de cada errada,
  *   el tipus (nomTipus), la línia equivocada i la bona. Colors R1: lila i gris, mai
- *   verd ni vermell; la línia bona, amb la lletra i el bolígraf del professor. Sense
- *   «Copiar codi» (el codi de verificació és l'etapa 3 del projecte). Cap enllaç a
+ *   verd ni vermell; la línia bona, amb la lletra i el bolígraf del professor. Cap enllaç a
  *   l'índex (E1: és del professorat).
  * - Amb cfg.nota === false (paràmetre nota=0, auditoria P10), la pantalla final no mostra la nota ni el trofeu:
  *   només els punts de cada exercici.
- * - Sense codi de verificació (etapa 3).
+ * - Codi per al professor (W1): js/motor/codi-finestra.js, es fa un sol cop en acabar i es desa amb la sessió.
  * DEPENDÈNCIES: js/motor/llibreta.js, js/comu/seguent.js, js/comu/punts.js.
  * ============================================================================
  */

@@ -38,7 +38,7 @@ export function llegeixParametres(cerca) {
         llavor: Number.isInteger(llavor) && llavor >= 0 ? llavor : null,
         membre: PARAULES_MEMBRE.includes(p.get('membre')) ? p.get('membre') : 'membre',
         nota: ent('nota', 1, 0, 1) === 1,
-        // fraccions: nombres negatius (N1 del David, 30/11/2026); de moment sense opció a l'índex
+        // fraccions: nombres negatius (N1 del David, 30/11/2026); opció «Nombres negatius» de l'índex
         negatius: ent('negatius', 0, 0, 1) === 1,
     };
 }

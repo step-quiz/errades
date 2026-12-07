@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Localitza l'errada (step-quiz/errades)
  * FITXER: js/motor/exemple.js
- * ROL: La bastida comuna dels exemples de les dues activitats (auditoria 2, C3):
+ * ROL: La bastida comuna dels exemples de les tres activitats (auditoria 2, C3):
  *      el que els generadors fan igual, sigui quina sigui la matemàtica.
  * ARQUITECTURA:
  * - DISTRACTORS_PERQUE: quantes frases falses acompanyen la bona (el David,
@@ -93,7 +93,7 @@ export function tipusSessio(base, i, tipus) {
 export const notaCompensades = (valor, resultat, proces) =>
     `${resultat.art[0].toUpperCase() + resultat.art.slice(1)} $${valor}$ és ${resultat.adj}, però durant ${proces.art} s'han comès dues errades que es compensen. Per tant, ${proces.art} és ${proces.adj}, encara que doni ${resultat.art} ${resultat.adj} per casualitat.`;
 
-/** Les comprovacions de valida() que valen per a les dues activitats: les opcions de «Per què?» i de «Corregeix-la». */
+/** Les comprovacions de valida() que valen per a les tres activitats: les opcions de «Per què?» i de «Corregeix-la». */
 export function problemesErrada(j, e) {
     const p = [];
     if (e.perque.length !== DISTRACTORS_PERQUE + 1 || e.perque.filter(o => o[1]).length !== 1) p.push(`errada ${j}: «Per què?» ha de tenir ${DISTRACTORS_PERQUE + 1} opcions i una de bona`);

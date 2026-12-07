@@ -994,6 +994,14 @@ function construeix(r, llavor, nivell, e0, linies, marques, compensades, opc) {
         };
     }
     for (let i = 1; i < linies.length; i++) if (!ex.errades[i]) ex.correctes[i] = perQueBona(linies[i - 1], linies[i]);
+    // les línies bones que simplifiquen una sola fracció, i entre quin nombre: ambDecimal les busca aquí, no al text de
+    // la frase, que pot canviar. No crida l'atzar: les llavors donen els mateixos exemples.
+    ex.simplifica = {};
+    for (let i = 1; i < linies.length; i++) {
+        if (ex.errades[i]) continue;
+        const p = pas(linies[i - 1], opc);
+        if (p && p.etapa === 'simp' && p.fets.length === 1 && textLinia(p.E) === textLinia(linies[i])) ex.simplifica[i] = p.fets[0].g;
+    }
     ex.compensades = !!compensades;
     if (compensades) ex.nota = notaCompensades(ex.solucio, { art: 'el resultat', adj: 'correcte' }, { art: 'el càlcul', adj: 'incorrecte' });
     return ex;
@@ -1036,15 +1044,14 @@ const ambComa = v => String(v).replace('.', ',');
  * i en el primer divideix entre 2 una fracció amb el numerador senar: {15|30} → {7,5|15} → {1|2}. Segons N1 les dues
  * línies són correctes (valen el mateix), i l'alumne real no les ha de marcar. Com a molt una per exemple.
  * Rep un exemple en format de perPagina() i en torna un de nou (o el mateix, si no s'hi pot fer o r() no ho vol).
- * Només a la simplificació d'una sola fracció n/d (text L1-6 «dividint entre $g$») amb d parell (≥ 10) i n senar (> 5).
+ * Només a la simplificació d'una sola fracció n/d (ex.simplifica, que omple construeix(): {línia: g}; abans es buscava
+ * el text L1-6 «dividint entre $g$», que es podia canviar) amb d parell (≥ 10) i n senar (> 5).
  */
 export function ambDecimal(ex, r) {
     const cands = [];
-    for (const [js, t] of Object.entries(ex.correctes || {})) {
-        const j = Number(js),
-            m = /dividint entre \$(\d+)\$/.exec(t);
-        if (!m || j < 2) continue;
-        const g = Number(m[1]);
+    for (const [js, g] of Object.entries(ex.simplifica || {})) {
+        const j = Number(js);
+        if (j < 2 || ex.errades[j]) continue;
         ex.linies[j - 1].forEach((f, k) => {
             const fs = [...f.matchAll(/\{(\d+)\|(\d+)\}/g)];
             if (fs.length !== 1) return;
@@ -1062,5 +1069,7 @@ export function ambDecimal(ex, r) {
     const correctes = desplaca(ex.correctes);
     correctes[c.j] = 'Aquesta línia és correcta: $' + meitat + '$ val el mateix que ${' + c.n + '|' + c.d + '}$.';
     correctes[c.j + 1] = 'Aquesta línia és correcta: ha simplificat la fracció dividint entre $' + ambComa(c.g / 2) + '$.';
-    return { ...ex, linies: [...ex.linies.slice(0, c.j), nova, ...ex.linies.slice(c.j)], errades: desplaca(ex.errades), correctes, decimal: c.j };
+    const simplifica = desplaca(ex.simplifica);
+    simplifica[c.j + 1] = c.g / 2;
+    return { ...ex, linies: [...ex.linies.slice(0, c.j), nova, ...ex.linies.slice(c.j)], errades: desplaca(ex.errades), correctes, simplifica, decimal: c.j };
 }
