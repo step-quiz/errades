@@ -126,7 +126,11 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout):
    no points in the messages of the moment, new wording applied (README «Audit 3»). «Corregeix-la» as a moment of
    concentration (line above faded, question in the left column, 15 % veil except the line and the options; README
-   «Feedback») done. Then
+   «Feedback») done. Pupil names: David is choosing the list of fictitious pupils (`NOMS` in `js/motor/exemple.js`,
+   fixed names in both banks) in the artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG
+   (slug `25d8360a-cc1a-4ceb-90b2-fe96d414de9b`; db `tria/<id>` = `{forma, triat, genere, grup, propi?}` (only names
+   he touched; the 20 current names start selected), `opcions/general` = `{banc: 'reparteix'|'fixos', comentari}`,
+   `rep/general` = Claude). Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).
