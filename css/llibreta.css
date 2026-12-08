@@ -841,3 +841,50 @@ i {
         padding: 12px;
     }
 }
+/* «Corregeix-la» a portàtils i tauletes: la pregunta i «Per què?» plegat, a la columna de l'esquerra, a l'altura
+   del panell; al panell només hi queden les opcions. No ocupa lloc: no mou res */
+.bloc.amb-marge {
+    position: relative;
+}
+.q-marge {
+    position: absolute;
+    top: 14px;
+    right: calc(100% + 16px);
+    width: calc(var(--aside) - 8px);
+}
+.q-marge h3 {
+    margin: 12px 0 0;
+    font-size: 17px;
+    line-height: 1.35;
+}
+.q-marge .plegat {
+    line-height: 1.5;
+}
+/* Un moment de concentració (triar la línia bona entre tres): tota la pantalla, un 15 % més fosca, menys la línia
+   equivocada i les opcions, que queden per sobre del vel */
+.enfosqueix {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: rgba(0, 0, 0, 0.15);
+    pointer-events: none;
+    animation: enfosqueix 0.2s ease-out;
+}
+@keyframes enfosqueix {
+    from {
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .enfosqueix {
+        animation: none;
+    }
+}
+.concentra .ln.focus,
+.concentra .opc .b {
+    position: relative;
+    z-index: 960;
+}
+.concentra .ln.focus {
+    background: var(--paper);
+}

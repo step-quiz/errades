@@ -124,7 +124,9 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    (slug `b3005343-4484-481c-af2d-9183d19336c1`; P1–P4, M1 «C», M2, C1, V1 approved; README «Audit 3», «Feedback»).
    Its texts were reviewed by David (artifact «Textos de durant l'exercici»,
    https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout):
-   no points in the messages of the moment, new wording applied (README «Audit 3»). Then
+   no points in the messages of the moment, new wording applied (README «Audit 3»). «Corregeix-la» as a moment of
+   concentration (line above faded, question in the left column, 15 % veil except the line and the options; README
+   «Feedback») done. Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).
