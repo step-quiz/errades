@@ -613,7 +613,7 @@ const PERQUE = {
     },
     DIVIDEIX_AL_REVES(d) {
         return {
-            bona: `Ha dividit $${t(Q(d.b))} : ${t(Q(d.a))}$: la part, $${t(Q(d.a))}$, va al davant i el total, $${t(Q(d.b))}$, al darrere.`,
+            bona: `Ha dividit $${t(Q(d.b))} : ${t(Q(d.a))}$: la part, $${t(Q(d.a))}$, havia d'anar al davant i el total, $${t(Q(d.b))}$, al darrere.`,
             dolentes: [
                 `És correcte, perquè en un tant per cent sempre es divideix el nombre més gran entre el més petit.`,
                 `S'ha equivocat perquè havia de multiplicar $${t(Q(d.a))} · ${t(Q(d.b))}$.`,
