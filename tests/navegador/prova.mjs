@@ -222,14 +222,21 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         // C5-A: 2 menys per la línia bona assenyalada i 1 menys per cada resposta equivocada
         const exS = sessio(11, 0), esp = 10 - 2 - (globalThis.__bonaPq === 0 ? 0 : 1) - (exS.errades[errada].opcions[0][1] ? 0 : 1);
         ok((await pg.textContent('.franja-final .franja-punts')).includes(`+${esp} punts`), `C5-A: ${esp} punts`);
-        ok((await pg.locator('#llibreta .bloc .resposta').count()) === 2, 'C6: en acabar, les dues respostes es queden a la vista');
-        // P1 (auditoria 3): en acabar, la solució correcta amb la lletra del professor
+        // En acabar: la llibreta sencera a dalt i, a sota, «Les teves respostes»; cap panell sota la línia ni cap missatge solt
+        ok((await pg.locator('#llibreta .respostes').count()) === 1 && (await pg.locator('#llibreta .sota, #llibreta .bloc').count()) === 0, 'final: el bloc «Les teves respostes», i cap panell sota la línia');
+        const si = 2 + (globalThis.__bonaPq === 0 ? 1 : 0) + (exS.errades[errada].opcions[0][1] ? 1 : 0);
+        ok((await pg.locator('#llibreta .respostes .rs li').count()) === 5 && (await pg.locator('#llibreta .respostes .rs li.si').count()) === si, `final: cinc respostes (línia bona, línia, terme, «Per què?», «Corregeix-la»), ${si} «Bé»`);
+        ok((await pg.textContent('#llibreta .respostes')).includes(`= ${esp}.`), `final: la resta de punts dona ${esp}`);
+        ok(!/Molt bé/.test(await pg.textContent('#llibreta')), 'final: cap «Molt bé.» solt');
+        ok(await pg.evaluate(() => getComputedStyle(document.querySelector('#llibreta .chips')).visibility === 'hidden' && [...document.querySelectorAll('#llibreta .ins-pila .ins')].every(p => getComputedStyle(p).visibility === 'hidden')), 'final: la consigna de buscar i els xips, amagats');
+        ok((await altCap()) === alt0, `final: la capçalera de l'exercici no canvia d'alçada (${alt0})`);
+        // la solució correcta, com a última línia de la llibreta, amb la lletra del professor
         const sol = exS.compensades ? null : exS.solucio;
-        if (sol) ok((await pg.textContent('#llibreta .solucio')).startsWith('La solució correcta és') && (await pg.locator('#llibreta .solucio .corr-tx').count()) === 1, 'P1: en acabar, «La solució correcta és …»');
+        if (sol) ok((await pg.getAttribute('#llibreta .solucio-l', 'aria-label')).startsWith('La solució correcta és') && (await pg.locator('#llibreta .linies .solucio-l .corr').count()) === 1, 'final: la solució, última línia de la llibreta');
         // B2: l'opció triada i equivocada ja no surt ratllada
         ok(await pg.evaluate(() => [...document.querySelectorAll('#llibreta .resp li.triada .tx')].every(t => !getComputedStyle(t).textDecorationLine.includes('line-through'))), 'B2: la resposta triada no surt ratllada');
     }
-    ok((await pg.locator('#llibreta .corr').count()) === 1, 'la correcció del professor és a la llibreta');
+    ok((await pg.locator('#llibreta .ln.tat .corr').count()) === 1, 'la correcció del professor és a la llibreta');
     ok(await pg.locator('#llibreta .ln.enunciat .ex').evaluate(e => !/Kalam/.test(getComputedStyle(e).fontFamily)), "l'enunciat va en lletra d'impremta");
     const ratlles = await pg.evaluate(() => {
         const ln = document.querySelector('#llibreta .ln.tat'), c = ln.querySelector('.corr');
@@ -416,8 +423,10 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     const xs = await pg.evaluate(() => [...document.querySelectorAll('#llibreta .fila .ex > .t')].map(e => Math.round(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2)));
     ok(xs.every(x => Math.abs(x - xs[0]) <= 1), `nivell 4: tots els «=» a la mateixa vertical (${xs})`);
     // (a 360 px algunes línies ja no hi caben, i la llibreta s'hi pot desplaçar: només a l'ordinador)
-    if (!tactil) ok(await pg.evaluate(() => { const l = document.querySelector('#llibreta .linies'); return l.scrollWidth <= l.clientWidth + 1; }), 'B1: amb els parèntesis grans, la llibreta no té barra lateral');
+    if (!tactil) ok(await pg.evaluate(() => { const l = document.querySelector('#llibreta .linies'); return l.scrollWidth <= l.clientWidth + 1; }), 'B1: en acabar, la llibreta no té barra lateral');
     ok(await pg.locator(`#llibreta .fila[data-i="${e2}"]`).evaluate(el => getComputedStyle(el).opacity === '1'), 'nivell 4: la segona errada es continua veient sencera');
+    ok((await pg.locator('#llibreta .respostes .respostes-l').count()) === 2, 'nivell 4: «Les teves respostes», un apartat per errada');
+    ok(await pg.evaluate(e => [...document.querySelectorAll('#llibreta .arrossega .fila')].every(f => +f.dataset.i !== e), e2), 'nivell 4: cap tram esvaït no inclou la segona errada');
 
     // Nivell 3: no es diu quantes n'hi ha; cal dir «No n'hi ha cap més»
     await pg.goto(BASE + 'equacions.html?nivell=3&totaloperations=1&llavor=8');
@@ -452,7 +461,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await clica('#llibreta [data-k="⌫"]');
     for (const k of tecles) await clica(`#llibreta [data-k="${k === '-' ? '−' : k}"]`);
     await clica('#llibreta [data-escriu] button[type=submit]');
-    ok(/Molt bé\./.test(await pg.textContent('#llibreta .msg')), `escriu=1: el terme «${bo}» escrit amb el teclat és correcte`);
+    ok(/Bé\s*Corregeix-la: has escrit/.test(await pg.textContent('#llibreta .respostes')), `escriu=1: el terme «${bo}» escrit amb el teclat és correcte`);
 
     // Encerclar amb el dit (R3): un cercle al voltant del terme equivocat, i un traç per dues línies
     // (al mòbil, totes les pàgines d'abans ja eren de traç, i la demostració ja s'havia vist: s'oblida)
@@ -566,7 +575,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         const fb = exF.errades[eF].fitxesBona[exF.errades[eF].terme];
         for (const k of fb.replace(/\{(\d+)\|(\d+)\}/, '$1/$2').replace(/[^\d/]/g, '').split('')) await clica(`#llibreta [data-k="${k}"]`);
         await clica('#llibreta [data-escriu] button[type=submit]');
-        ok(/Molt bé\./.test(await pg.textContent('#llibreta .msg')), `fraccions: la fracció «${fb}» escrita amb el teclat és correcta`);
+        ok(/Bé\s*Corregeix-la: has escrit/.test(await pg.textContent('#llibreta .respostes')), `fraccions: la fracció «${fb}» escrita amb el teclat és correcta`);
         ok(await pg.isVisible('.franja-final'), 'fraccions: franja en acabar');
         const xsF = await pg.evaluate(() => [...document.querySelectorAll('#llibreta .fila .ex > .t')].filter(e => e.textContent.trim() === '=').map(e => Math.round(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2)));
         ok(xsF.length >= 3 && xsF.every(x => Math.abs(x - xsF[0]) <= 1), `fraccions: tots els «=» a la mateixa vertical (${xsF})`);

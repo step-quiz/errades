@@ -247,7 +247,11 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
   The `terme` phase runs at every level (David 26/11/2026); each correct term chosen there, or enclosed with the
   line, is a failed attempt; at `maxintents` the term is shown and the example is worth 0.
 - Hit with a lasso that enclosed exactly the wrong term: «Molt bé, has localitzat la línia i el terme on hi ha l'errada.» (all fixed texts were rewritten by David on 2026-11-27; they live in the code)
-- After the last error (announced count): band «Molt bé!» or «T'he ensenyat l'errada» with the points, and «Següent» (Enter).
+- After the last error (announced count): band «Exercici finalitzat» with the points, and «Següent» (Enter).
+- End of an example (review artifact «Final de l'exercici», 8/12/2026, O1–O4, L1–L5, R1–R4): the notebook with the
+  teacher's corrections stays whole on top (solution as its last line, no brackets on the lines that carry an error,
+  instruction and chips hidden); the real student's answers go to a block apart under it, «Les teves respostes», with
+  «Bé»/«No», the cost of each «No» and one section per error. README «End of an example».
   With unannounced count the student must press «No hi ha cap més errada» / «No hi ha cap errada».
 - Messages: second person singular, Catalan, short, with TeX for maths (David's caption rules in
   `pau/procediments/INSIGHTS.md` §3).

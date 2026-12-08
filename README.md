@@ -53,9 +53,10 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 | `js/equacions/frases.js` | Pure: the «Per què?» sentences of David's sentence editor. Template renderer (`render`: markers, `$…$`, fractions, `\bold`, `\oposite`, `\signe`, `\nosign`, position references, `[mal]`/`[bo]`, a negative value after an operator in brackets), the situation and marker values of each rule (`situacio`), sentence choice with conditions and reserves (`perque`), and the «membre» word (`posaParaula`, `exempleAmbParaula`). |
 | `js/equacions/frases-dades.js` | **Generated** by `node eines/frases-editor/exporta.mjs` (never edit by hand): sentence templates and, per situation, the true sentence, the distractors (optional `cond`) and reserves. |
 | `data/errors.json` | Error taxonomy: name and description of each type. Keys = `REGLES`. |
-| `js/motor/estat.js` | Pure state machine of one example (select, check, attempts ladder, term phase, «Per què?», «Corregeix-la» by choice or typing, points). |
+| `js/motor/estat.js` | Pure state machine of one example (select, check, attempts ladder, term phase, «Per què?», «Corregeix-la» by choice or typing, points) and `S.registre`, the log of every step for the end block. |
 | `js/motor/escriure.js` | Pure: is a correction typeable (`escrivible`), reading what the student typed (`llegeix`), comparing values (`correcte`). |
 | `js/motor/llibreta.js` | DOM: draws the notebook (`creaLlibreta`: state, `pinta()`, clicks, touch, focus, the typing field) and re-exports the text helpers of `llibreta-text.js`; `alinea()` gives every line the widest member width (`--ma`, `--mb`) so «=» stays on one vertical even when a line overflows. |
+| `js/motor/llibreta-respostes.js` | Pure: the block «Les teves respostes» at the end of an example (`respostesFinal(S, ex)` → `{ html, pla }`, texts in `TEXTOS_FINAL`), from `S.registre`. See «End of an example». |
 | `js/motor/llibreta-text.js` | Pure text helpers of the notebook: texts per activity (`cfg.activitat`, `TEXTOS`, `TEXTOS_ETAPA2`, `textSolucio`); `parts()` splits a line («A = B», «= expr» or a statement without «=»); `^n` is drawn as an exponent; `fm()` wraps brackets outside fractions in `span.pg` (in the fractions activity `css/llibreta.css` makes them as tall as a stacked fraction, sample M11); `txt()` (`$…$`, `**bold**`), `llegible()` (lines in words for screen readers), `textPla()`. |
 | `js/motor/llibreta-llac.js`, `js/motor/llibreta-teclat.js` | The notebook's lasso strokes (`creaLlac`: pointer events → `avalua()` of `llac.js` → `marcaLlac`) and keyboard (`creaTeclat`: arrows, Enter, Escape, the term cursor). Both get `{ contenidor, ex, cfg, S, ui, pinta }` from `creaLlibreta`; `ui` holds the little state they share with it (`tsel`, `ignoraClic`). |
 | `js/motor/codi-verificacio.js`, `js/motor/codi-finestra.js`, `css/codi.css` | Identical copies of `operacions` (audit 2, W1): the v2 verification code (`construeixCodiV2`, control letter) and the fixed «Codi» icon with its window (`posaIconaCodi`, `generaCodi`, `obreFinestraCodi`). Keep them identical to operacions (and cb); `tests/codi.test.js` checks the fixed vectors. The variables `css/codi.css` needs (`--panel-bg`, `--text-main`…) are aliases in `css/tokens.css`; the header leaves room for the icon (`css/pagina.css`). |
@@ -107,8 +108,8 @@ activity page widens to 1140 px; 7.5 rem below; 0 on phones, 1.75 rem there with
 on wide screens, the messages of the search phase (`.msg-cv`, absolutely positioned: from the line down, or upwards
 on the last two lines). Below 1000 px those messages (and, on phones, «Comprova») go to a fixed bar at the bottom
 (`.barra-msg`, with the line number); the page always reserves its space (`.pagina.activitat`). The phases
-(term, «Per què?», «Corregeix-la») still open under the line. `scrollbar-gutter: stable`; the right bracket of
-`.arrossega` sits in a padding always reserved on `.linies`; on phones the ✓/✗ is a badge on the line number.
+(term, «Per què?», «Corregeix-la») still open under the line. `scrollbar-gutter: stable`; `.linies` keeps a right
+padding so a selected line's border never touches the scrollbar; on phones the ✓/✗ is a badge on the line number.
 After every repaint, pointer clicks are ignored for 300 ms (`BLOQUEIG_MS`, keyboard clicks are not), so a double
 tap never answers the question that appears under the finger (audit T2). Hover styles apply only with a mouse:
 `html.tacte` (last pointer was a finger or a pen, set in `llibreta.js`) disables them (audit T1). Touch screens are
@@ -123,15 +124,35 @@ the instruction (the «Línia › Terme › Per què › Corregeix» step trail 
 never changes height. Under the line, one block (`.bloc`, C2): the questions already answered (`.resposta`: only the
 chosen option, grey (not struck through since audit 3, B2: the line crossed the «−» signs and fraction bars), and the right one, lilac, with «la teva» / «la correcta» / «la teva: és la
 correcta», C6; `S.respostes`),
-the message (what just happened) and the current question (`.fase`). Labels that take no room (`.etiqueta`, C9):
-«Compara-la amb aquesta» on the line above in the term phase, «Aquestes línies arrosseguen l'errada» on the
-bracketed lines (with a single line after the corrected error: «Aquesta línia arrossega l'errada» and no brackets,
-`.arrossega.una`, audit 3 B5). When an example with errors ends, unless its errors compensate (then `ex.nota` says it),
-a last line gives the right answer with the teacher's pen: «La solució correcta és $x = −{2|5}$.» (equations) or «El
-resultat correcte és …» (order of operations, fractions) (`textSolucio`, `.solucio`; audit 3 P1). With the lasso, the first time in a browser (`localStorage` `errades-demo-encercla`) a circle draws
+the message (what just happened) and the current question (`.fase`). A label that takes no room (`.etiqueta`, C9):
+«Compara-la amb aquesta» on the line above in the term phase. The end of an example is described in «End of an
+example» below. With the lasso, the first time in a browser (`localStorage` `errades-demo-encercla`) a circle draws
 itself around the statement (line 0: no hint) with a caption (C8). Each example is an «Exercici» (`Exercici 1 de 6`,
 C11); the band at its end always says «Exercici finalitzat» and the points (C4). All the new fixed texts are in
 `TEXTOS_ETAPA2` (`js/motor/llibreta-text.js`).
+
+## End of an example (audit 3, stage 3c)
+
+Two voices, never mixed. On top, the **notebook** complete and closed: the fictitious pupil's lines, the teacher's
+✓/✗, circles, strike-outs and red corrections, and, when the pupil's answer is wrong and the errors do not compensate
+(then `ex.nota` says it), the right answer as the notebook's **last line**: no number, teacher's pen, «=» aligned,
+margin label «la solució» / «el resultat» (`solucioHTML()`, `TEXTOS_ETAPA2.solucio`; screen readers get
+`textSolucio()`). The lines that carry a corrected error are faded with a thin grey bar beside their numbers and the
+label «Aquestes línies arrosseguen l'errada» («Aquesta línia…» for one) in the empty left column (`.r-marge`; on
+phones, at the right of the line); one stretch per error, ending at the next error (`trams()`). No brackets. The
+search instruction and the chips are hidden but keep their room; the lasso's dotted strip is blanked (keeps its
+width). No panel under the error line and no loose message («Molt bé.» spoke only of the last answer).
+
+Under the notebook, **«Les teves respostes»** (`js/motor/llibreta-respostes.js`, `respostesFinal(S, ex)` → `{ html,
+pla }`, `pla` announced to screen readers): one row per step of the real student, «Bé» (lilac) or «No» (grey), always
+in words, each «No» with the points it cost: correct lines touched, the line found or shown (with the explanation),
+the term, «Per què?» (right: «Bé» + the true sentence; wrong: «No», the chosen sentence in grey and the true one in
+lilac), «Corregeix-la» (the right line is not repeated: it is in the notebook), «No hi ha cap (més) errada». Two
+errors: one section per error («Línia 2», «Línia 5»), so the first error's answers no longer vanish. Last row, only if
+points were lost: «Punts: 10 − 2 − 1 = 7.» (or «Punts: 0, perquè…» when something had to be shown). The rows come from
+`S.registre` (every step, in order, with the error it belongs to; `js/motor/estat.js`); a session saved before the log
+existed gets an approximate one. The band «Exercici finalitzat +n punts» is a shared file and is unchanged.
+`tests/respostes.test.js` checks the log, the texts and, on 300 random plays, that the subtraction equals `punts()`.
 
 ## Layout notes (David, 7/12/2026)
 
@@ -202,7 +223,17 @@ because the pupil sometimes does a left addition first). The two banks got their
 `tests/resolucio.test.js`: every resolution starts with the statement, ends with the solution's value and matches
 the pupil's lines up to the first error, with the right line there. New fingerprints (only the new field changed:
 checked by hashing without it). The next stages are listed in
-`docs/STATE.md` («Open work», item 0).
+`docs/STATE.md` («Open work», item 0). Stage 3c (end of an example; requested by David on 7/12/2026 after the
+stages above): review artifact «Final de l'exercici · Localitza l'errada»
+https://claude.ai/artifact/S4f2VpGbyEyAoSzQmYF3m1 (slug `caf721cd-c3c5-436e-bc56-79274d745e20`; same db layout).
+Approved: O1 the rule «notebook and teacher together and whole, the real student's answers in a block apart»; O2
+layout A (answers under the notebook); O3 during the exercise as before, the block appears when the last question is
+answered, without scrolling; O4 instruction and chips hidden at the end; L1 no brackets; L2 the right line only once,
+in the notebook; L3 the solution as the notebook's last line; L4 correct lines touched are listed with their cost; L5
+lasso strip blanked; R1 one section per error; R2 «Per què?» kept as «Bé» + true sentence or «No» + both; R3 no loose
+final message; R4 each «No» carries its points. N1 (lilac used for the band and the progress dots too) «En parlem»:
+David wants to improve how information is shown during the whole exercise, not only at the end (next review). N2 «No»:
+phones are not a priority (laptops and tablets first). See «End of an example».
 
 ## Audit 2 (28/11/2026), stage 1
 
