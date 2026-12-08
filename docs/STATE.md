@@ -140,8 +140,11 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    (C01, F16, F22, F26, F44, F53, F55, F71, Nmwyscz912w1; applied in `dades.json`, exported, bank refreshed, editor
    `index.html` rebuilt). Result, levels 1–5: true sentence longest 52 % → 29 %; the test's measure (levels 1–2) 57 % →
    47 % (warning, ceiling 45 %). Still high: OI1 72 %, ST1 64 %, SC1 63 %, SAP 63 %, SC2 100 % (its distractor F22
-   became shorter), CAL2 now the shortest in 58 %; (4) P7 rule A9 «divide only one
-   term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
+   became shorter), CAL2 now the shortest in 58 %; (4) P7 rule A9 «divide only one term» (divide before transposing, Mathematics in School 1984): **next**. David's
+   decisions (8/12/2026, dialog): both forms at random, `ax + b = c → x = c/a − b` and `→ x + b = c/a` (only the x
+   term and the right side divided); levels 1 and 2, wherever a line `ax + b = c` appears (a transposing step);
+   weight 3; «Per què?» sentences: Claude drafts a new editor situation (`autor: 'claude'`), David edits them in a
+   sentence-by-sentence review artifact; (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).
 1. David tests the published site with pupils; expect feedback rounds.
 2. UI/UX audit (artifact «Auditoria UI/UX · Localitza l'errada», slug `1aa80142-a720-405f-8115-e8a5ce6e7593`, db
