@@ -116,7 +116,9 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    operations level 1: README «Audit 3»); 3a: P2 «Veure la resolució correcta» in the report (`ex.resolucio`); 3c: the
    end of an example (separate review artifact https://claude.ai/artifact/S4f2VpGbyEyAoSzQmYF3m1, slug
    `caf721cd-c3c5-436e-bc56-79274d745e20`; 13 points approved, N1 «En parlem», N2 «No»; README «End of an example»).
-   Its new texts (`TEXTOS_FINAL`, `TEXTOS_ETAPA2.solucio`) go to David in a sentence-review artifact. **N1 is next**:
+   Its new texts (`TEXTOS_FINAL`, `TEXTOS_ETAPA2.solucio`) are under review: artifact «Textos del final de l'exercici»
+   https://claude.ai/artifact/HN41QjhCm8bjYvHGAxMEKM (slug `8482b0de-6bc0-41c2-ab5e-349222e533ec`; db `frases/<id>` =
+   `{original, nou, canviada}`, `grups/<g>` = `{comentari}`, `rep/<id>` = Claude). **N1 is next**:
    David wants to review how information is shown during the whole exercise (panel under the line, messages, lilac
    for the band and progress dots), not only at the end: a new review artifact. Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
