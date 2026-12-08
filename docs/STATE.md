@@ -113,7 +113,12 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    `general/general`). 17 «Sí», P5 (a new activity) «Més endavant». Done in stage 1 (README «Audit 3»): B1, B2, B3, B4,
    B5, C2, C4, U1, P1. Stage 2 done: C1 (`js/motor/generacio.js`, fingerprint test `tests/empremta.test.js`), C3
    (`llibreta.js` split in four); 2b: U2 (`EVITA_LINIA`, ceiling 35 % with exceptions at levels 4 and 5 and order of
-   operations level 1: README «Audit 3»); 3a: P2 «Veure la resolució correcta» in the report (`ex.resolucio`). Next
+   operations level 1: README «Audit 3»); 3a: P2 «Veure la resolució correcta» in the report (`ex.resolucio`); 3c: the
+   end of an example (separate review artifact https://claude.ai/artifact/S4f2VpGbyEyAoSzQmYF3m1, slug
+   `caf721cd-c3c5-436e-bc56-79274d745e20`; 13 points approved, N1 «En parlem», N2 «No»; README «End of an example»).
+   Its new texts (`TEXTOS_FINAL`, `TEXTOS_ETAPA2.solucio`) go to David in a sentence-review artifact. **N1 is next**:
+   David wants to review how information is shown during the whole exercise (panel under the line, messages, lilac
+   for the band and progress dots), not only at the end: a new review artifact. Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).

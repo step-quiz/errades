@@ -7,33 +7,39 @@
  * ARQUITECTURA:
  * - creaLlibreta(contenidor, ex, cfg, { onAcaba }) → { estat, destrueix }.
  *   onAcaba(punts, estat) es crida un sol cop, quan l'exemple s'acaba.
- * - Dues capes de color (R1, docs/SPEC.md §3): la llibreta (errada = vermell del
+ * - Dues capes de color (docs/SPEC.md §3): la llibreta (errada = vermell del
  *   professor, línia correcta = ✓ de llapis) i la resposta de l'alumne
  *   (encert lila / no encert gris, sempre amb text). La correcció del professor
- *   va amb una altra lletra (R2, Permanent Marker).
- * - Totes les línies alineades pel «=» (R4): cada línia és una graella
+ *   va amb una altra lletra (Permanent Marker).
+ * - Totes les línies alineades pel «=»: cada línia és una graella
  *   «membre esquerre | = | membre dret», i alinea() dona a totes les línies
  *   l'ample del membre més llarg (--ma, --mb): el «=» no es mou ni quan una
  *   línia no hi cap.
- * - Teclat (G6): ↑/↓ i 1–9 trien la línia, Enter = «Comprova», Esc = desfés.
- * - Encerclar amb el dit (R3, cfg.encercla): sobre les línies, un traç marca una
+ * - Teclat: ↑/↓ i 1–9 trien la línia, Enter = «Comprova», Esc = desfés.
+ * - Encerclar amb el dit (cfg.encercla): sobre les línies, un traç marca una
  *   línia (i 1–2 termes); la geometria és a js/motor/llac.js. Un toc curt continua
  *   sent un toc. Mentre es busca, el dit no desplaça la pàgina sobre les línies; la
- *   columna de l'esquerra (trama de punts) sí que la desplaça (auditoria T3).
- * - Res no es mou sol (auditoria del 28/11/2026): els missatges de la fase de buscar
+ *   columna de l'esquerra (trama de punts) sí que la desplaça.
+ * - Res no es mou sol: els missatges de la fase de buscar
  *   van a la columna de l'esquerra (pantalles ≥ 1000 px) o a una barra fixa a baix
- *   (més estretes; al mòbil també «Comprova»), per sobre del contingut (T5).
- *   Tornar a tocar la línia triada = «Comprova» (C10). Després de pintar, 300 ms
- *   sense tocs (T2). El «hover», només amb el ratolí (html.tacte, T1).
- * - Feedback (auditoria, etapa 2): xip d'intents i consigna
+ *   (més estretes; al mòbil també «Comprova»), per sobre del contingut.
+ *   Tornar a tocar la línia triada = «Comprova». Després de pintar, 300 ms
+ *   sense tocs. El «hover», només amb el ratolí (html.tacte).
+ * - Feedback: xip d'intents i consigna
  *   de la fase d'ara (sense canviar l'alçada), un sol bloc sota la línia amb les
  *   respostes ja contestades a la vista, rètols i la demostració del traç (un cop
  *   per navegador). Els textos nous, a TEXTOS_ETAPA2.
  * - Tres activitats (cfg.activitat): 'equacions' (cada línia «A = B»), 'fraccions' (com la prioritat) i 'prioritat'
  *   (l'enunciat sense «=» i cada línia «= expressió»): parts() separa els membres.
- * - Lector de pantalla (auditoria E3, 28/11/2026): cada línia i cada terme porten un nom llegible
+ * - Lector de pantalla: cada línia i cada terme porten un nom llegible
  *   (llegible(): «35 partit per x igual a 5») i els missatges s'anuncien des d'una sola regió aria-live
  *   (#anunci-llibreta), fora de la llibreta.
+ * - En acabar, dues veus separades: a dalt la llibreta sencera (les línies d'en Wei, les correccions del professor
+ *   i la solució correcta com a última línia, en vermell i sense número); a sota, el bloc «Les teves respostes»
+ *   (js/motor/llibreta-respostes.js). Cap missatge solt, cap panell sota la línia, ni la consigna de buscar ni els
+ *   xips (el seu lloc es queda buit, perquè res no es mogui), ni la trama de punts del traç.
+ * - Les línies que arrosseguen una errada ja corregida: esvaïdes, amb una ratlla gris al marge del número i un rètol
+ *   a la columna de l'esquerra. Un tram per errada, que s'acaba a l'errada següent.
  * - Fórmules: el format de text del generador ({a|b} = fracció; $…$ als textos;
  *   **…** = negreta a les frases de «Per què?»).
  *   Tot el que s'escriu passa per esc(): el contingut és nostre, però així no
@@ -43,16 +49,17 @@
  */
 import { nouEstat, selecciona, comprova, triaTerme, triaPerque, triaCorreccio, escriuAra, escriuCorreccio, capMes, errades, punts, seleccionable, arrossega, intentsQueden } from './estat.js';
 import { esc, esTactil, puntPrincipalTactil } from './util.js';
-import { fm, parts, partsTxt, TEXTOS, TEXTOS_ETAPA2, textSolucio, txtSolucio, txt, maj, llegible, textPla } from './llibreta-text.js';
+import { fm, parts, partsTxt, TEXTOS, TEXTOS_ETAPA2, textSolucio, txt, maj, llegible, textPla } from './llibreta-text.js';
+import { respostesFinal } from './llibreta-respostes.js';
 import { creaLlac } from './llibreta-llac.js';
 import { creaTeclat } from './llibreta-teclat.js';
 
 // els textos i el format de les fórmules, per a qui ja els importava d'aquí (sessio.js, proves)
 export { fm, parts, TEXTOS_ETAPA2, textSolucio, txt, llegible, textPla };
 
-const DEMO_CLAU = 'errades-demo-encercla'; // localStorage: la demostració del traç ja s'ha vist en aquest navegador (C8)
+const DEMO_CLAU = 'errades-demo-encercla'; // localStorage: la demostració del traç ja s'ha vist en aquest navegador
 let demoFeta = false; // i, en tot cas, només un cop per pàgina
-// El «hover» només amb el ratolí (auditoria T1): amb el dit o el llapis, el navegador deixa el gris i la vora negra
+// El «hover» només amb el ratolí: amb el dit o el llapis, el navegador deixa el gris i la vora negra
 // enganxats al lloc tocat, i el botó nou que hi surt semblaria triat. html.tacte = l'últim punter no és un ratolí.
 if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
     const arrel = document.documentElement;
@@ -60,26 +67,26 @@ if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
     addEventListener('pointermove', e => e.pointerType === 'mouse' && arrel.classList.remove('tacte'), true);
 }
 const mm = q => (typeof matchMedia === 'function' ? matchMedia(q) : { matches: false, addEventListener() {}, removeEventListener() {} });
-/** Pantalles amples (Chromebook, tablet horitzontal): el missatge de la fase de buscar va a la columna de l'esquerra (T5). */
+/** Pantalles amples (Chromebook, tablet horitzontal): el missatge de la fase de buscar va a la columna de l'esquerra. */
 const AMPLE = mm('(min-width: 1000px)');
 /** Pantalles estretes (mòbil): «Comprova» va a la barra de baix, perquè no hi ha columna a l'esquerra. */
 const ESTRET = mm('(max-width: 560px)');
-/** Després de pintar, durant aquest temps un toc no compta: un doble toc no respon la pregunta que surt sota el dit (T2). */
+/** Després de pintar, durant aquest temps un toc no compta: un doble toc no respon la pregunta que surt sota el dit. */
 const BLOQUEIG_MS = 300;
 
 export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = {}) {
-    // estat: el d'una sessió desada (auditoria E2): l'exemple continua on era
+    // estat: el d'una sessió desada: l'exemple continua on era
     const S = estat ? Object.assign(nouEstat(), estat) : nouEstat();
     // ui: el que comparteixen la llibreta, el traç i el teclat. tsel: el terme amb el focus del teclat a la fase del
     // terme; ignoraClic: després d'un traç, el clic que el navegador hi afegeix no compta
     const ui = { tsel: null, ignoraClic: false };
     let acabat = false,
         valorEscrit = '', // el que l'alumne porta escrit a «Corregeix-la» (es conserva en tornar a pintar)
-        bloqueig = 0; // fins quan no compten els tocs (T2)
+        bloqueig = 0; // fins quan no compten els tocs
     const n = errades(ex).length;
     const T = TEXTOS[cfg.activitat] || TEXTOS.equacions;
     contenidor.classList.toggle('encercla', !!cfg.encercla);
-    // Una sola regió aria-live per a tots els exercicis, fora de la llibreta (que es torna a pintar sencera): auditoria E3
+    // Una sola regió aria-live per a tots els exercicis, fora de la llibreta (que es torna a pintar sencera)
     let anunci = document.getElementById('anunci-llibreta');
     if (!anunci) {
         anunci = document.createElement('div');
@@ -89,14 +96,14 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         contenidor.after(anunci);
     }
     let anunciat = '';
-    /** Diu al lector de pantalla el missatge nou i la tasca de la fase d'ara (només si han canviat). */
-    function anuncia() {
+    /** Diu al lector de pantalla el missatge nou i la tasca de la fase d'ara (només si han canviat); en acabar, les respostes. */
+    function anuncia(final) {
         const cf = consignaFase();
-        const t = [S.msg ? textPla(S.msg.text) : '', cf || ''].filter(Boolean).join(' ');
+        const t = final ? final.pla : [S.msg ? textPla(S.msg.text) : '', cf || ''].filter(Boolean).join(' ');
         if (t && t !== anunciat) anunci.textContent = t;
         anunciat = t;
     }
-    // les fraccions fan servir la disposició de la prioritat (línies «= expressió», centrades; A10), i les línies són més altes
+    // les fraccions fan servir la disposició de la prioritat (línies «= expressió», centrades), i les línies són més altes
     contenidor.classList.toggle('prioritat', cfg.activitat === 'prioritat' || cfg.activitat === 'fraccions');
     contenidor.classList.toggle('fraccions', cfg.activitat === 'fraccions');
 
@@ -117,7 +124,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         lin.style.setProperty('--mb', Math.ceil(b) + 'px');
     }
 
-    /** La consigna en dues files: què ha fet l'alumne fictici i, a sota, què ha de fer l'alumne (el David, 25/11/2026). */
+    /** La consigna en dues files: què ha fet l'alumne fictici i, a sota, què ha de fer l'alumne. */
     function consigna() {
         const qui = `${maj(ex.alumne)} ${T.fet}`;
         const v = cfg.encercla ? 'encercla' : 'toca';
@@ -131,7 +138,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             [esq, igual, dre, des] = parts(L),
             e = ex.errades[i],
             trobada = S.trobades.includes(i);
-        // A la fase del terme, els termes de la línia són botons al mateix lloc (sense ampliar-la, R4)
+        // A la fase del terme, els termes de la línia són botons al mateix lloc (sense ampliar-la)
         const tria = S.fase === 'terme' && S.actual === i;
         const cercle = trobada && e && (S.termes[i] || S.ajuda.includes(i));
         const terme = (t, j) =>
@@ -140,7 +147,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
                 : `<span class="t${cercle && (e.termes || [e.terme]).includes(j) ? ' mal' : ''}" data-j="${j}">${fm(t)}</span>`;
         const a = esq.map((t, j) => terme(t, j)).join(''),
             b = dre.map((t, j) => terme(t, j + des)).join('');
-        // Corregida: només es ratlla el membre que no coincideix amb el de la línia bona (el David, 25/11/2026)
+        // Corregida: només es ratlla el membre que no coincideix amb el de la línia bona
         let ra = '',
             rb = '';
         if (trobada && S.corregides[i]) {
@@ -151,29 +158,40 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         return `<span class="ex"><span class="ma${ra}">${a}</span><span class="t">${igual ? '=' : ''}</span><span class="mb${rb}">${b}</span></span>`;
     }
 
-    /** La línia bona, amb la lletra del professor i el «=» a la mateixa vertical que els altres (R4). */
+    /** La línia bona, amb la lletra del professor i el «=» a la mateixa vertical que els altres. */
     function correccio(bona) {
         const [ba, igual, bb] = partsTxt(bona);
         return `<span class="corr ex" aria-label="Seria correcte d'aquesta manera: ${esc(llegible(bona))}"><span class="ma">${fm(ba)}</span><span class="t">${igual ? '=' : ''}</span><span class="mb">${fm(bb)}</span></span>`;
     }
 
-    /** Des de quina línia les següents arrosseguen una errada ja corregida (null si encara no toca). */
-    function inicArrossega() {
-        const corregides = S.trobades.filter(k => S.corregides[k]);
-        if (!corregides.length || errades(ex).some(k => !S.trobades.includes(k))) return null;
-        const j = Math.min(...corregides);
-        return j < ex.linies.length - 1 ? j + 1 : null;
+    /**
+     * Els trams de línies que arrosseguen una errada ja corregida, [des, fins]: de la línia de després de l'errada fins
+     * a la de just abans de l'errada següent (o fins al final). Cap, mentre en quedi alguna per trobar.
+     */
+    function trams() {
+        const ks = errades(ex);
+        if (ks.some(k => !S.trobades.includes(k))) return [];
+        return ks
+            .map((k, q) => [k + 1, (q + 1 < ks.length ? ks[q + 1] : ex.linies.length) - 1, k])
+            .filter(([des, fins, k]) => S.corregides[k] && des <= fins);
     }
 
     /** En una fase («Per què?», «Corregeix-la») només compten la línia equivocada i l'anterior. */
     const enJoc = i => S.actual !== null && (i === S.actual || i === S.actual - 1);
 
+    /** La solució correcta com a última línia de la llibreta: sense número, amb el bolígraf del professor i el «=» alineat. */
+    function solucioHTML() {
+        const s = cfg.activitat === 'prioritat' || cfg.activitat === 'fraccions' ? '= ' + ex.solucio : ex.solucio;
+        const [a, igual, b] = partsTxt(s);
+        return `<div class="fila solucio-f"><div class="cv"></div><div class="ln fora solucio-l" aria-label="${esc(textPla(textSolucio(cfg.activitat, ex.solucio)))}"><span class="n"></span><span class="corr ex"><span class="ma">${fm(a)}</span><span class="t">${igual ? '=' : ''}</span><span class="mb">${fm(b)}</span></span><span class="tags"></span></div><span class="r-marge" aria-hidden="true">${esc(TEXTOS_ETAPA2.solucio(cfg.activitat))}</span></div>`;
+    }
+
     function liniaHTML(i) {
         const trobada = S.trobades.includes(i),
             revisada = S.revisades.includes(i);
         // Les línies es numeren 0, 1, 2…: la 0 és l'enunciat. El número encerclat vol dir «encara pot ser aquí»
-        // En acabar, ✓ a totes les línies bones d'abans de la primera errada (el David, 25/11/2026)
-        // Un cop trobada la primera errada, les línies d'abans ja se sap que són bones: ✓ i sense cercle (B4)
+        // En acabar, ✓ a totes les línies bones d'abans de la primera errada
+        // Un cop trobada la primera errada, les línies d'abans ja se sap que són bones: ✓ i sense cercle
         const primera = errades(ex)[0];
         const bonaFinal = i > 0 && !trobada && (S.fi ? primera === undefined || i < primera : primera !== undefined && i < primera && S.trobades.includes(primera));
         const candidata = i > Math.max(0, ...S.trobades) && !revisada && !S.fi;
@@ -186,27 +204,27 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         if (trobada) marques += `<span class="mk e" title="Línia amb errada">✗</span>`;
         else if (revisada || bonaFinal) marques += '<span class="mk c" title="Línia correcta">✓</span>';
         const corr = trobada && S.corregides[i] ? correccio(ex.errades[i].bona) : '';
-        // la línia de sobre, a la fase del terme: un rètol que no ocupa lloc (C9)
+        // la línia de sobre, a la fase del terme: un rètol que no ocupa lloc
         const ref = cls.includes(' ref') ? `<span class="etiqueta" aria-hidden="true">${esc(TEXTOS_ETAPA2.compara)}</span>` : '';
         const dins = `<span class="n">${i}</span>${expr(i)}<span class="tags">${marques}</span>${corr}${ref}`;
         const ln = seleccionable(S, ex, i)
             ? `<button type="button" class="${cls}" data-l="${i}" aria-pressed="${S.sel === i}" aria-label="Línia ${i}: ${esc(llegible(ex.linies[i]))}">${dins}</button>`
             : `<div class="${cls}"${i === 0 ? ' title="A l\'enunciat no pot haver-hi cap errada"' : ''}>${dins}</div>`;
-        // «Comprova» només surt quan hi ha una línia triada, just a la seva esquerra (el David, 25/11/2026); al mòbil, a la barra
+        // «Comprova» només surt quan hi ha una línia triada, just a la seva esquerra; al mòbil, a la barra
         const cv = S.sel === i && S.fase === 'busca' && !S.fi && !ESTRET.matches ? '<button type="button" class="b pri" data-a="comprova">Comprova</button>' : '';
-        // A les pantalles amples, el missatge de la fase de buscar va en aquesta columna, per sobre de res: no mou cap línia (T5)
+        // A les pantalles amples, el missatge de la fase de buscar va en aquesta columna, per sobre de res: no mou cap línia
         const msg = filaMsg === i ? `<div class="msg-cv${cv ? ' amb-b' : ''}${i >= ex.linies.length - 2 ? ' baix' : ''}">${msgHTML()}</div>` : '';
         const atenua = S.fase !== 'busca' && S.fase !== 'fi' && !enJoc(i);
         return `<div class="fila${atenua ? ' atenua' : ''}${cv ? ' amb-cv' : ''}${trobada ? ' trobada' : ''}" data-i="${i}"><div class="cv">${cv}${msg}</div>${ln}</div>`;
     }
 
-    // els missatges s'anuncien des d'una sola regió aria-live que no es torna a crear (auditoria E3): vegeu anuncia()
+    // els missatges s'anuncien des d'una sola regió aria-live que no es torna a crear: vegeu anuncia()
     const msgHTML = () => `<div class="msg ${S.msg.tipus}">${txt(S.msg.text)}</div>`;
 
-    /** Una pregunta ja contestada: la triada i la correcta, marcades amb text (C6, R1). */
+    /** Una pregunta ja contestada: la triada i la correcta, marcades amb text. */
     function respostaHTML(titol, opcions, triada, format, cls = '') {
         const T2 = TEXTOS_ETAPA2;
-        // només la triada i la correcta: la tercera no hi afegeix res (pantalla més neta, el David 28/11/2026)
+        // només la triada i la correcta: la tercera no hi afegeix res (pantalla més neta)
         return `<div class="resposta"><p class="resposta-t">${esc(titol)}</p><ul class="resp">${opcions
             .map(([t, bona], j) => {
                 if (!bona && j !== triada) return '';
@@ -217,7 +235,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     }
 
     /**
-     * Tot el que va sota la línia i, en un sol bloc (C2): les preguntes ja contestades (C6), el missatge (el que acaba
+     * Tot el que va sota la línia i, en un sol bloc: les preguntes ja contestades, el missatge (el que acaba
      * de passar) i la pregunta d'ara. Sense res de tot això, només el missatge.
      */
     function blocHTML(i) {
@@ -232,7 +250,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         return `<div class="sota"><div class="bloc">${h}</div></div>`;
     }
 
-    /** Què ha de fer ara l'alumne, a les fases (C1); a la fase de buscar, la consigna del David. */
+    /** Què ha de fer ara l'alumne, a les fases; a la fase de buscar, la consigna del David. */
     function consignaFase() {
         if (S.fi || S.fase === 'busca') return null;
         const T2 = TEXTOS_ETAPA2;
@@ -242,7 +260,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     }
 
     /**
-     * La demostració del traç (C8): el primer cop en aquest navegador, un cercle es dibuixa sol al voltant de
+     * La demostració del traç: el primer cop en aquest navegador, un cercle es dibuixa sol al voltant de
      * l'enunciat (la línia 0, que no pot tenir cap errada: no dona cap pista) i s'esborra.
      */
     function demo() {
@@ -277,7 +295,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         const u = v => v.toFixed(1);
         const ellipse = `<ellipse pathLength="1" cx="${u(cx)}" cy="${u(cy)}" rx="${u(rx)}" ry="${u(ry)}" transform="rotate(-4 ${u(cx)} ${u(cy)})"/>`;
         el.innerHTML = `<svg>${ellipse}</svg><span class="etiqueta">${esc(TEXTOS_ETAPA2.demo)}</span>`;
-        // la posició, per CSSOM i no amb un atribut style: la Content-Security-Policy no permet estils en línia (auditoria 2, C7)
+        // la posició, per CSSOM i no amb un atribut style: la Content-Security-Policy no permet estils en línia
         const et = el.querySelector('.etiqueta');
         et.style.left = Math.max(0, cx - rx).toFixed(0) + 'px';
         et.style.top = (cy + ry + 6).toFixed(0) + 'px';
@@ -290,7 +308,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     const msgBusca = () => !!S.msg && !S.fi && S.fase === 'busca';
     let filaMsg = null; // la fila on va el missatge, a les pantalles amples (la calcula pinta())
 
-    /** Pantalles estretes (T5): el missatge i, al mòbil, «Comprova», en una barra fixa a baix, que no mou res. */
+    /** Pantalles estretes: el missatge i, al mòbil, «Comprova», en una barra fixa a baix, que no mou res. */
     function barraHTML() {
         const ambCv = S.sel !== null && S.fase === 'busca' && !S.fi && ESTRET.matches;
         const ambMsg = msgBusca() && !AMPLE.matches;
@@ -303,10 +321,10 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
 
     function faseHTML() {
         const e = ex.errades[S.actual];
-        // errades compensades: la línia s'ha de comparar amb la de sobre tal com està escrita (el David, 26/11/2026)
+        // errades compensades: la línia s'ha de comparar amb la de sobre tal com està escrita
         const k = arrossega(ex, S.actual),
             avis = k === null ? '' : `<p class="pista">Compara-la amb la línia ${S.actual - 1} tal com està escrita, encara que arrossegui l'errada de la línia ${k}.</p>`;
-        // «Toca'l a la línia N» ja no hi és: ho diu la consigna de dalt (auditoria C1, C2)
+        // «Toca'l a la línia N» ja no hi és: ho diu la consigna de dalt
         if (S.fase === 'terme') return `<div class="fase"><h3>Quin terme està malament?</h3>${avis}</div>`;
         if (S.fase === 'perque')
             return `<div class="fase"><h3>Per què és una errada?</h3>${avis}<div class="opc">${e.perque
@@ -330,7 +348,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     /** Desplaça la finestra el mínim perquè es vegi el bloc [des, fins] (sense la franja `baix` de sota); si no hi cap, n'ensenya el començament. */
     function fesVisible(des, fins, baix = 0) {
         if (!des || !fins) return;
-        // dalt: el que tapa la capçalera fixa (D1); baix: el que tapa la barra fixa de baix (T5)
+        // dalt: el que tapa la capçalera fixa; baix: el que tapa la barra fixa de baix
         const cap = document.querySelector('.barra'),
             dalt = cap ? Math.max(0, cap.getBoundingClientRect().bottom) : 0;
         const marge = 12,
@@ -346,42 +364,49 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     function pinta() {
         const teniaFocus = contenidor.contains(document.activeElement) || document.activeElement === contenidor;
         const [f1, f2] = consigna();
-        let h = `<div class="cap-ex"><div class="fila-ins"><p class="ins">${esc(f1)}</p><div class="chips">`;
-        // un sol xip per a les errades (pantalla més neta, el David 28/11/2026): «Trobades: 0 de 1», o «Trobades: 0»
+        // en acabar, els xips ja no serveixen: s'amaguen, però ocupen el mateix lloc
+        let h = `<div class="cap-ex"><div class="fila-ins"><p class="ins">${esc(f1)}</p><div class="chips${S.fi ? ' amagat' : ''}">`;
+        // un sol xip per a les errades (pantalla més neta): «Trobades: 0 de 1», o «Trobades: 0»
         const q = intentsQueden(S, cfg);
         const boles = '●'.repeat(q) + '○'.repeat(cfg.maxIntents - q);
         h += `<span class="chip">${esc(TEXTOS_ETAPA2.trobades(S.trobades.length, cfg.anuncia ? n : null))}</span>`;
         h += `<span class="chip intents" aria-label="${esc(TEXTOS_ETAPA2.intentsAria(q, cfg.maxIntents))}">${esc(TEXTOS_ETAPA2.intents)}: <span class="punts-i">${boles}</span></span></div></div>`;
-        // La consigna de la fase d'ara (C1); la del David hi és sempre, amagada a les fases, perquè l'alçada no canviï
+        // La consigna de la fase d'ara; la de buscar hi és sempre, amagada a les fases i en acabar (l'ordre ja s'ha
+        // complert), perquè l'alçada no canviï
         const cf = consignaFase();
-        h += `<div class="ins-pila"><p class="ins${cf ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
-        h += `<div class="linies${llac.actiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}">`;
-        const arr = inicArrossega();
-        const una = arr === ex.linies.length - 1;
+        h += `<div class="ins-pila"><p class="ins${cf || S.fi ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
+        h += `<div class="linies${llac.actiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}${S.fi ? ' fi' : ''}">`;
+        const tr = trams();
         const mb = msgBusca();
         filaMsg = mb && AMPLE.matches ? (S.msgLinia ?? 1) : null;
         let msgPosat = false;
         for (let i = 0; i < ex.linies.length; i++) {
-            // amb una sola línia, sense els parèntesis grans: quedaven als extrems de la llibreta, lluny de la línia
-            if (i === arr)
-                h += `<div class="arrossega${una ? ' una' : ''}"><span class="etiqueta" aria-hidden="true">${esc(una ? TEXTOS_ETAPA2.arrossegaUna : TEXTOS_ETAPA2.arrossega)}</span>`;
+            const t = tr.find(([des]) => des === i);
+            if (t) {
+                const una = t[0] === t[1];
+                h += `<div class="arrossega"><span class="r-marge" aria-hidden="true">${esc(una ? TEXTOS_ETAPA2.arrossegaUna : TEXTOS_ETAPA2.arrossega)}</span>`;
+            }
             h += liniaHTML(i);
             // El missatge i la fase, just a sota de la línia de què parlen: així la línia anterior, la línia,
-            // el missatge i les opcions queden junts i caben a la pantalla. Els de la fase de buscar no hi van (T5).
-            if (S.msg && !mb && S.msgLinia === i) {
+            // el missatge i les opcions queden junts i caben a la pantalla. Els de la fase de buscar no hi van.
+            // En acabar, res: les respostes van al bloc de sota de la llibreta.
+            if (S.msg && !mb && !S.fi && S.msgLinia === i) {
                 h += blocHTML(i);
                 msgPosat = true;
             }
+            if (tr.some(([, fins]) => fins === i)) h += '</div>';
         }
-        if (arr !== null) h += (una ? '' : '<span class="parent esq" aria-hidden="true"></span><span class="parent dre" aria-hidden="true"></span>') + '</div>';
+        // la solució correcta, amb la lletra del professor, com a última línia de la llibreta, si la de l'alumne
+        // fictici no ho és (amb errades compensades, ja ho diu ex.nota)
+        if (S.fi && n > 0 && ex.solucio && !ex.nota) h += solucioHTML();
         if (cfg.encercla) h += `<svg class="traca" aria-hidden="true"><path d="${S.traca ? llac.cami(S.traca) : ''}"/></svg>`;
         h += '</div>';
-        if (S.msg && !mb && !msgPosat) h += `<div class="sota sense-linia">${msgHTML()}</div>`;
+        if (S.msg && !mb && !S.fi && !msgPosat) h += `<div class="sota sense-linia">${msgHTML()}</div>`;
         if (!S.fi && S.fase === 'busca' && (n === 0 || !cfg.anuncia))
             h += `<div class="acc"><button type="button" class="b" data-a="cap">${S.trobades.length ? 'No hi ha cap més errada' : 'No hi ha cap errada'}</button></div>`;
         if (S.fi && ex.nota) h += `<div class="msg info">${txt(ex.nota)}</div>`;
-        // la solució correcta, amb la lletra del professor, si la de l'alumne fictici no ho és
-        else if (S.fi && n > 0 && ex.solucio) h += `<p class="solucio">${txtSolucio(textSolucio(cfg.activitat, ex.solucio))}</p>`;
+        const final = S.fi ? respostesFinal(S, ex) : null;
+        if (final) h += final.html;
         h += barraHTML();
         contenidor.innerHTML = h;
         bloqueig = performance.now() + BLOQUEIG_MS;
@@ -409,12 +434,12 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             acabat = true;
             if (typeof onAcaba === 'function') onAcaba(punts(S), S);
         }
-        anuncia();
-        // la sessió es desa a cada canvi (auditoria E2)
+        anuncia(final);
+        // la sessió es desa a cada canvi
         if (typeof onCanvi === 'function') onCanvi(S);
     }
 
-    // Encerclar amb el dit (R3): js/motor/llibreta-llac.js
+    // Encerclar amb el dit: js/motor/llibreta-llac.js
     const llac = creaLlac({ contenidor, ex, cfg, S, ui, pinta });
 
     function clic(ev) {
@@ -443,7 +468,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             }
             triaTerme(S, ex, cfg, tm);
         } else if (d.l !== undefined) {
-            // tornar a tocar la línia triada també és «Comprova» (auditoria C10)
+            // tornar a tocar la línia triada també és «Comprova»
             if (S.sel === +d.l && S.fase === 'busca') comprova(S, ex, cfg);
             else selecciona(S, ex, +d.l);
         }
@@ -455,7 +480,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         pinta();
     }
 
-    // El teclat (G6): js/motor/llibreta-teclat.js
+    // El teclat: js/motor/llibreta-teclat.js
     const { tecla, teclaDocument } = creaTeclat({ contenidor, ex, cfg, S, ui, pinta });
     function envia(ev) {
         if (!ev.target.matches('[data-escriu]')) return;

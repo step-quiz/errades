@@ -6,10 +6,11 @@
  *      js/motor/llibreta.js, que les reexporta, i js/motor/sessio.js).
  * ARQUITECTURA:
  * - fm(s): una expressió en HTML (fraccions {a|b} apilades, x en cursiva, potències 3^2, parèntesis alts a fraccions).
- * - txt(s): un text amb fórmules entre $…$ i **negreta**; txtSolucio(s): la fórmula amb el bolígraf del professor.
+ * - txt(s): un text amb fórmules entre $…$ i **negreta**.
  * - parts(L) / partsTxt(s): els dos membres d'una línia (de fitxes o de text).
  * - llegible(s) i textPla(s): el text per al lector de pantalla («{35|x} = 5» → «35 partit per x igual a 5»).
- * - TEXTOS (per activitat), TEXTOS_ETAPA2 (consignes, etiquetes, rètols) i textSolucio(activitat, solucio).
+ * - TEXTOS (per activitat), TEXTOS_ETAPA2 (consignes, etiquetes, rètols) i textSolucio(activitat, solucio), el text
+ *   de la solució per al lector de pantalla.
  * - Tot passa per esc(): el contingut és nostre, però així no hi ha cap camí per injectar marques.
  * DEPENDÈNCIES: js/motor/util.js.
  * ============================================================================
@@ -28,8 +29,8 @@ const marcaParentesis = s => {
     return o;
 };
 /** Una expressió: fraccions {a|b} apilades, la x en cursiva i les potències (3^2) amb l'exponent a dalt. Els parèntesis
- *  de fora de les fraccions van dins de <span class="pg">: a les fraccions, el CSS els fa alts com una fracció apilada
- *  (mostra de fraccions, M11, el David 30/11/2026); a les altres activitats no canvia res. */
+ *  de fora de les fraccions van dins de <span class="pg">: a les fraccions, el CSS els fa alts com una fracció apilada;
+ *  a les altres activitats no canvia res. */
 export const fm = s =>
     esc(marcaParentesis(s))
         .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
@@ -56,13 +57,12 @@ export const TEXTOS = {
         exemple: '+8',
     },
     prioritat: { fet: 'ha calculat aquesta expressió', on: "on s'ha equivocat", ons: "on s'ha equivocat", teclat: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '0'], exemple: '12' },
-    // A9 (el David, 29/11/2026): la fracció s'escriu 13/12
+    // la fracció s'escriu 13/12
     fraccions: { fet: 'ha calculat aquesta expressió', on: "on s'ha equivocat", ons: "on s'ha equivocat", teclat: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '/', '0'], exemple: '3/4' },
 };
 /**
- * Els textos fixos de l'auditoria del 28/11/2026, etapa 2 (aprovats pel David, artifact «Auditoria UI/UX»,
- * categoria X; X2 amb els seus canvis): la consigna de cada fase (C1), les etiquetes de les respostes
- * (C6), la demostració del traç (C8) i els rètols (C9).
+ * Els textos fixos de la llibreta (aprovats pel David; vegeu docs/SPEC.md): la consigna de cada fase, les etiquetes
+ * de les respostes, la demostració del traç i els rètols.
  */
 export const TEXTOS_ETAPA2 = {
     terme: n => `Toca el terme equivocat de la línia ${n}.`,
@@ -80,6 +80,8 @@ export const TEXTOS_ETAPA2 = {
     arrossega: "Aquestes línies arrosseguen l'errada",
     // la mateixa frase quan només n'hi ha una
     arrossegaUna: "Aquesta línia arrossega l'errada",
+    // el rètol de la solució correcta, l'última línia de la llibreta en acabar
+    solucio: activitat => (activitat === 'equacions' ? 'la solució' : 'el resultat'),
 };
 /**
  * La solució correcta, al final d'un exercici amb errades que no es compensen: sense
@@ -87,11 +89,6 @@ export const TEXTOS_ETAPA2 = {
  */
 export const textSolucio = (activitat, solucio) =>
     activitat === 'prioritat' || activitat === 'fraccions' ? `El resultat correcte és $${solucio}$.` : `La solució correcta és $${solucio}$.`;
-/** El text, amb la fórmula amb la lletra i el bolígraf del professor (.corr-tx). */
-export const txtSolucio = s => {
-    const [a, f, b] = s.split('$');
-    return `${esc(a)}<span class="corr-tx">${fm(f)}</span>${esc(b)}`;
-};
 /** Un text amb fórmules entre $…$ i **negreta** (les frases de «Per què?»). */
 export const txt = s =>
     String(s)
@@ -101,7 +98,7 @@ export const txt = s =>
         .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 export const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
 /**
- * Una expressió per al lector de pantalla (auditoria E3, 28/11/2026): «{35|x} = 5» → «35 partit per x igual a 5».
+ * Una expressió per al lector de pantalla: «{35|x} = 5» → «35 partit per x igual a 5».
  * Accepta una línia de fitxes o un text de fórmula.
  */
 export const llegible = s =>

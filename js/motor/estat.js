@@ -9,24 +9,27 @@
  * - Les funcions reben l'estat S, l'exemple ex (el de js/equacions/generador.js)
  *   i la configuració cfg, i modifiquen S (i el tornen).
  * - Fases: 'busca' → (encert) ['terme'] → 'perque' → 'corregeix' → 'busca' (si en
- *   queden) → 'fi'. La fase 'terme' (R4) demana el terme equivocat de la línia
+ *   queden) → 'fi'. La fase 'terme' demana el terme equivocat de la línia
  *   (a tots els nivells, amb toc o amb traç, si el traç no l'ha encerclat ja; si la línia només té
- *   un terme possible, com «x = 5/35», s'encercla sol: auditoria P6). Cada
+ *   un terme possible, com «x = 5/35», s'encercla sol). Cada
  *   terme bo triat (també el que s'ha encerclat amb la línia) és un intent fallat; a
- *   cfg.maxIntents s'ensenya el terme, l'exemple val 0 i es continua (el David,
- *   26/11/2026). Amb cfg.anuncia, s'acaba sol quan s'han trobat totes; si no,
+ *   cfg.maxIntents s'ensenya el terme, l'exemple val 0 i es continua. Amb cfg.anuncia, s'acaba sol quan s'han trobat totes; si no,
  *   l'alumne ha de prémer «No hi ha cap més errada» / «No hi ha cap errada».
- * - Escala (docs/SPEC.md §2, F1/F2/F3): cada línia bona assenyalada s'explica
+ * - Escala (docs/SPEC.md §2): cada línia bona assenyalada s'explica
  *   i queda marcada (revisades); des del segon error s'hi afegeix cap on és
  *   l'errada; a cfg.maxIntents errors s'ensenya l'errada i l'exemple val 0.
  * - Punts: puntsAmbErrors(errors) de js/comu/punts.js (10, 2 menys per error), i
  *   1 menys per cada resposta equivocada a «Per què?» o a «Corregeix-la» (també
- *   escrivint): S.fallades (auditoria C5-A, el David, 28/11/2026; abans no
- *   comptaven, E5). Com a mínim 0; 0 si s'ha hagut d'ensenyar alguna errada.
+ *   escrivint): S.fallades. Com a mínim 0; 0 si s'ha hagut d'ensenyar alguna errada.
  * - S.respostes[i] = { perque, corregeix }: el que l'alumne ha triat a cada fase
- *   de la línia i (la llibreta ho deixa a la vista, marcat; C6).
+ *   de la línia i (la llibreta ho deixa a la vista, marcat).
+ * - S.registre: tot el que ha fet l'alumne, en ordre, per al bloc «Les teves respostes» del final
+ *   (js/motor/llibreta-respostes.js). Cada entrada és { t, e, … }: t, què ha passat ('linia': una línia
+ *   bona tocada; 'troba' / 'ensenya': la línia equivocada, trobada o ensenyada; 'terme', 'termeEnsenyat',
+ *   'perque', 'corregeix', 'escriu'; 'cap': «No hi ha cap (més) errada»; 'totes': cap errada, ensenyat);
+ *   e, la línia equivocada de què forma part (la que buscava, si encara no l'havia trobada; null si cap).
  * - Missatges: { tipus: 'encert' | 'noEncert' | 'info', text } i S.msgLinia, la línia
- *   de què parla (la llibreta el posa just a sota d'aquella línia; null = a baix) (R1: colors
+ *   de què parla (la llibreta el posa just a sota d'aquella línia; null = a baix) (colors
  *   d'encert / no encert, mai vermell ni verd). Text amb $…$ per a les fórmules.
  * DEPENDÈNCIES: js/comu/punts.js.
  * ============================================================================
@@ -40,27 +43,30 @@ export const errades = ex => Object.keys(ex.errades).map(Number).sort((a, b) => 
 export const pendents = (S, ex) => errades(ex).filter(k => !S.trobades.includes(k));
 /**
  * Errades compensades: la línia de l'errada i arrossega l'errada k (k < i), i s'ha de comparar
- * amb la línia de sobre tal com està escrita. Torna k, o null si no cal avisar-ne (el David, 26/11/2026).
+ * amb la línia de sobre tal com està escrita. Torna k, o null si no cal avisar-ne.
  */
 export const arrossega = (ex, i) => (ex.compensades ? (errades(ex).filter(k => k < i).pop() ?? null) : null);
 
 export function nouEstat() {
-    // ltermes / traca: els termes encerclats i el traç (R3), mentre la línia encerclada espera «Comprova»
+    // ltermes / traca: els termes encerclats i el traç, mentre la línia encerclada espera «Comprova»
     return {
         sel: null, trobades: [], ajuda: [], revisades: [], errors: 0, fallades: 0, respostes: {}, fase: 'busca', actual: null,
-        corregides: {}, termes: {}, intentsEscriu: 0, fi: false, msg: null, msgLinia: null, ltermes: null, traca: null,
+        corregides: {}, termes: {}, intentsEscriu: 0, fi: false, msg: null, msgLinia: null, ltermes: null, traca: null, registre: [],
     };
 }
 
-/** Una resposta equivocada a «Per què?» o a «Corregeix-la» treu aquests punts (auditoria C5-A). */
+/** Apunta un pas al registre (una sessió desada abans que hi hagués registre no en porta). */
+const apunta = (S, pas) => (S.registre || (S.registre = [])).push(pas);
+
+/** Una resposta equivocada a «Per què?» o a «Corregeix-la» treu aquests punts. */
 export const PUNTS_PER_FALLADA = 1;
 export const punts = S => (S.ajuda.length ? 0 : Math.max(0, puntsAmbErrors(S.errors) - PUNTS_PER_FALLADA * S.fallades));
 /** Els intents que queden per trobar les errades (línies i termes; «Per què?» i «Corregeix-la» no en gasten). */
 export const intentsQueden = (S, cfg = CONFIG_PER_DEFECTE) => Math.max(0, cfg.maxIntents - S.errors);
 
 /**
- * Es pot assenyalar la línia i? L'enunciat (línia 0) mai: no hi pot haver cap errada (el David, 25/11/2026).
- * Les errades es troben de dalt a baix: les línies d'abans de l'última trobada ja no (auditoria B4, 28/11/2026).
+ * Es pot assenyalar la línia i? L'enunciat (línia 0) mai: no hi pot haver cap errada.
+ * Les errades es troben de dalt a baix: les línies d'abans de l'última trobada ja no.
  */
 export const seleccionable = (S, ex, i) =>
     !S.fi && S.fase === 'busca' && i >= 1 && i < ex.linies.length && i > Math.max(0, ...S.trobades) && !S.revisades.includes(i);
@@ -68,7 +74,7 @@ export const seleccionable = (S, ex, i) =>
 export function selecciona(S, ex, i) {
     if (!seleccionable(S, ex, i)) return S;
     S.sel = S.sel === i ? null : i;
-    S.msg = null; // en triar una altra línia, el missatge d'abans ja no hi pinta res (el David, 25/11/2026)
+    S.msg = null; // en triar una altra línia, el missatge d'abans ja no hi pinta res
     S.msgLinia = null;
     S.ltermes = null;
     S.traca = null;
@@ -76,7 +82,7 @@ export function selecciona(S, ex, i) {
 }
 
 /**
- * Encerclar amb el dit (R3): el traç ha marcat la línia i (i, a dins, els termes de la llista, 0–2).
+ * Encerclar amb el dit: el traç ha marcat la línia i (i, a dins, els termes de la llista, 0–2).
  * La línia queda triada, com si l'hagués tocat, i s'espera «Comprova». traca: els punts, per tornar-los a dibuixar.
  */
 export function marcaLlac(S, ex, i, termes = [], traca = null) {
@@ -112,6 +118,7 @@ function direccio(S, ex, i) {
 }
 
 function ensenya(S, ex, cfg, k) {
+    apunta(S, { t: 'ensenya', e: k });
     S.msg = { tipus: 'noEncert', text: `L'errada era a la línia ${k}. ${ex.errades[k].expl}` };
     S.msgLinia = k;
     S.ajuda.push(k);
@@ -137,42 +144,47 @@ export function comprova(S, ex, cfg = CONFIG_PER_DEFECTE) {
     S.ltermes = null;
     S.traca = null;
     // Les errades es localitzen de dalt a baix: si en queda una de pendent més amunt, primer cal trobar aquella.
-    // No compta com a intent fallat i la línia es pot tornar a triar (el David, 26/11/2026).
+    // No compta com a intent fallat i la línia es pot tornar a triar.
     if (ex.errades[i] && pendents(S, ex).some(k => k < i)) {
         S.msg = { tipus: 'info', text: "Abans d'aquesta línia, has de revisar les anteriors, perquè hi ha una errada més amunt." };
         S.msgLinia = i;
         return S;
     }
     if (ex.errades[i]) {
+        apunta(S, { t: 'troba', e: i });
         S.trobades.push(i);
         S.actual = i;
         S.msgLinia = i;
         S.fase = 'terme';
-        // Amb el traç (R3): si ha encerclat el terme equivocat, ja no cal la fase del terme;
+        // Amb el traç: si ha encerclat el terme equivocat, ja no cal la fase del terme;
         // si n'ha encerclat un de bo, és un intent fallat i ha de tocar el terme equivocat.
         if (lt.length) {
             const bons = ex.errades[i].termes || [ex.errades[i].terme];
             if (lt.some(j => bons.includes(j))) {
                 S.termes[i] = true;
+                apunta(S, { t: 'terme', e: i, ok: true, llac: true });
                 return faseSeguent(S, ex, cfg, 'Molt bé, has localitzat la línia i el terme on hi ha l\'errada.');
             }
+            apunta(S, { t: 'terme', e: i, ok: false, js: lt, llac: true });
             return termeFallat(S, ex, cfg, "Has localitzat la línia correctament, però no el terme. Has de localitzar el terme on hi ha l'errada.");
         }
         // Una línia amb un sol terme possible (a més d'una x sola), com «x = 5/35»: la fase del terme no fa pensar
-        // res, i el terme s'encercla sol (auditoria P6, 28/11/2026)
+        // res, i el terme s'encercla sol
         if (termeUnic(ex, i)) {
             S.termes[i] = true;
             return faseSeguent(S, ex, cfg, 'Molt bé, en aquesta línia hi ha una errada.');
         }
-        // la pregunta («Quin terme està malament?») ja és a sota, al mateix bloc (auditoria C2)
+        // la pregunta («Quin terme està malament?») ja és a sota, al mateix bloc
         S.msg = { tipus: 'encert', text: 'Molt bé, en aquesta línia hi ha una errada.' };
         return S;
     }
     // una línia bona
     S.errors++;
     const p = pendents(S, ex);
+    apunta(S, { t: 'linia', i, e: p.length ? p[0] : null });
     if (S.errors >= cfg.maxIntents) {
         if (p.length) return ensenya(S, ex, cfg, p[0]);
+        apunta(S, { t: 'totes', e: null });
         S.msg = { tipus: 'noEncert', text: 'En aquest exercici totes les línies eren correctes i no hi havia cap errada.' };
         S.msgLinia = null;
         S.ajuda.push(-1);
@@ -210,6 +222,7 @@ export function triaTerme(S, ex, cfg, j) {
     const i = S.actual,
         bo = ex.errades[i].terme,
         bons = ex.errades[i].termes || [bo];
+    apunta(S, { t: 'terme', e: i, ok: bons.includes(j), js: [j] });
     if (bons.includes(j)) {
         S.termes[i] = true;
         return faseSeguent(S, ex, cfg, bons.length > 1 ? 'Has trobat un dels termes equivocats. Ja hem encerclat els dos termes equivocats.' : 'Has trobat el terme equivocat.');
@@ -227,6 +240,7 @@ function termeFallat(S, ex, cfg, text) {
     S.errors++;
     if (S.errors >= cfg.maxIntents) {
         S.termes[i] = true;
+        apunta(S, { t: 'termeEnsenyat', e: i });
         if (!S.ajuda.includes(i)) S.ajuda.push(i);
         if (bons.length > 1) return faseSeguent(S, ex, cfg, `Els termes equivocats són els que ara estan encerclats, ${bons.map(k => `$${ex.linies[i][k]}$`).join(' i ')}.`);
         return faseSeguent(S, ex, cfg, `El terme equivocat és el que ara està encerclat, $${ex.linies[i][bons[0]]}$.`);
@@ -240,6 +254,7 @@ export function triaPerque(S, ex, cfg, j) {
     const e = ex.errades[S.actual],
         bona = !!(e.perque[j] && e.perque[j][1]);
     S.respostes[S.actual] = { ...S.respostes[S.actual], perque: j };
+    apunta(S, { t: 'perque', e: S.actual, j, ok: bona });
     if (!bona) S.fallades++;
     S.msg = { tipus: bona ? 'encert' : 'noEncert', text: (bona ? 'És cert. ' : 'No és cert. ') + e.expl };
     if (cfg.corregeix) {
@@ -258,6 +273,7 @@ export function escriuCorreccio(S, ex, cfg, text) {
     if (!escriuAra(S, ex, cfg)) return S;
     const e = ex.errades[S.actual],
         bo = e.fitxesBona[e.terme];
+    apunta(S, { t: 'escriu', e: S.actual, text: String(text).trim(), ok: correcte(text, bo) });
     if (correcte(text, bo)) {
         S.corregides[S.actual] = true;
         S.msg = { tipus: 'encert', text: 'Molt bé.' };
@@ -279,6 +295,7 @@ export function triaCorreccio(S, ex, cfg, j) {
     const e = ex.errades[S.actual],
         bona = !!(e.opcions[j] && e.opcions[j][1]);
     S.respostes[S.actual] = { ...S.respostes[S.actual], corregeix: j };
+    apunta(S, { t: 'corregeix', e: S.actual, j, ok: bona });
     if (!bona) S.fallades++;
     S.corregides[S.actual] = true;
     S.msg = bona
@@ -302,8 +319,9 @@ export function capMes(S, ex, cfg = CONFIG_PER_DEFECTE) {
     S.sel = null;
     S.msgLinia = null;
     const p = pendents(S, ex);
+    apunta(S, { t: 'cap', e: p.length ? p[0] : null, ok: !p.length, mes: S.trobades.length > 0 });
     if (!p.length) {
-        // el missatge d'abans només es conserva si diu quina era l'errada ensenyada; si no, «Molt bé…» (auditoria E2)
+        // el missatge d'abans només es conserva si diu quina era l'errada ensenyada; si no, «Molt bé…»
         if (!S.msg || S.msg.tipus !== 'noEncert' || !S.ajuda.length)
             S.msg = { tipus: 'encert', text: errades(ex).length ? "Molt bé: no n'hi ha cap més." : 'Molt bé: no hi havia cap errada.' };
         return acaba(S);

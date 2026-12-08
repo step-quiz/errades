@@ -8,16 +8,16 @@ ROL: La llibreta de l'alumne fictici (js/motor/llibreta.js): paper
 ARQUITECTURA:
 - .ln és una graella: número | expressió | marques; la correcció (.corr) va a
   sota. La columna de les marques té una amplada fixa perquè el «=» quedi al
-  mateix lloc a totes les línies (R4). Per sota de 560 px, les marques passen
+  mateix lloc a totes les línies. Per sota de 560 px, les marques passen
   a sota i el «=» continua alineat.
-- Capes de color (R1): .err, .mal, .corr, .mk.e = --errada; .mk.c = --llapis;
+- Capes de color: .err, .mal, .corr, .mk.e = --errada; .mk.c = --llapis;
   .msg.encert / .msg.noEncert = --encert / --noencert.
 DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 ============================================================================
 */
 .llibreta {
     /* La columna de l'esquerra de cada línia: «Comprova», el missatge (pantalles amples) i, amb el traç, la
-       franja on el dit desplaça la pàgina (auditoria T3, T5) */
+       franja on el dit desplaça la pàgina */
     --aside: 7.5rem;
     background-color: var(--paper);
     background-image: linear-gradient(var(--quadricula) 1px, transparent 1px),
@@ -81,7 +81,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     padding-left: 6px;
     padding-right: 6px;
 }
-/* El missatge de la fase de buscar, a la columna de l'esquerra, per sobre de res (no mou cap línia, T5): comença
+/* El missatge de la fase de buscar, a la columna de l'esquerra, per sobre de res (no mou cap línia): comença
    a l'altura de la línia, o a sota de «Comprova»; a les dues últimes línies creix cap amunt */
 .msg-cv {
     position: absolute;
@@ -107,7 +107,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     line-height: 1.4;
     box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.35);
 }
-/* Pantalles estretes (T5): el missatge (i, al mòbil, «Comprova») en una barra fixa a baix, per sobre del contingut;
+/* Pantalles estretes: el missatge (i, al mòbil, «Comprova») en una barra fixa a baix, per sobre del contingut;
    la pàgina reserva sempre el seu espai a baix, perquè no tapi les últimes línies */
 .barra-msg {
     position: fixed;
@@ -156,7 +156,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
         padding-bottom: 160px;
     }
 }
-/* Pantalles baixes (el Chromebook: ~650 px útils): línies de 48 px i menys aire a dalt (auditoria D1) */
+/* Pantalles baixes (el Chromebook: ~650 px útils): línies de 48 px i menys aire a dalt */
 @media (max-height: 720px) and (min-width: 561px) {
     .ln {
         min-height: 48px;
@@ -173,7 +173,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
         margin-bottom: 8px;
     }
 }
-/* Operacions amb fraccions (A10, el David 29/11/2026): cada línia fa dos quadrets d'alçada (2 × 26 px) perquè les
+/* Operacions amb fraccions: cada línia fa dos quadrets d'alçada (2 × 26 px) perquè les
    fraccions apilades hi càpiguen; la resta, com la prioritat (la llibreta porta també la classe .prioritat) */
 .llibreta.fraccions .ln {
     min-height: 66px;
@@ -181,7 +181,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 .llibreta.fraccions .fr {
     font-size: 0.86em;
 }
-/* Els parèntesis de fora de les fraccions (fm: span.pg), alts com una fracció apilada (M11, el David 30/11/2026).
+/* Els parèntesis de fora de les fraccions (fm: span.pg), alts com una fracció apilada.
    Només a les línies de la llibreta: el text de les frases i de les opcions no canvia */
 .llibreta.fraccions .ln .pg {
     display: inline-block;
@@ -192,7 +192,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     transform: translateY(-0.06em) scaleX(0.7);
     margin: 0 -0.08em;
 }
-/* Prioritat d'operacions (D3): les línies són «= expressió» i el membre esquerre és buit; les columnes fan l'ample
+/* Prioritat d'operacions: les línies són «= expressió» i el membre esquerre és buit; les columnes fan l'ample
    just (el de la línia més llarga, --ma i --mb) i el bloc va centrat: el «=» continua alineat */
 .llibreta.prioritat .ex {
     grid-template-columns: var(--ma, max-content) 1.6rem var(--mb, max-content);
@@ -208,7 +208,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     }
 }
 /* Amb el traç: la columna de l'esquerra porta una trama de punts isomètrics, la zona on el dit desplaça la pàgina
-   (sobre les línies, el dit dibuixa; T3). Va per sota de tot (és el primer element de .linies) */
+   (sobre les línies, el dit dibuixa). Va per sota de tot (és el primer element de .linies) */
 .linies.encercla::before {
     content: '';
     position: absolute;
@@ -223,14 +223,15 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     background-position: 0 0, 7px 12.12px;
     box-shadow: inset 0 0 0 1px var(--quadricula);
 }
-/* Esvaïdes al 25 % (el David, 25/11/2026): les que no compten en una fase i les que vénen d'una errada */
+/* En acabar, la trama de punts ja no serveix: se'n queda el lloc en blanc, perquè l'amplada de la llibreta no canviï */
+.linies.encercla.fi::before {
+    background-image: none;
+    box-shadow: none;
+}
+/* Esvaïdes al 25 %: les que no compten en una fase i les que arrosseguen una errada */
 .fila.atenua,
 .arrossega .fila {
     opacity: 0.25;
-}
-/* una segona errada, ja trobada, dins del parèntesi: es continua veient sencera */
-.arrossega .fila.trobada {
-    opacity: 1;
 }
 /* la línia de sobre, a la fase del terme: la que s'ha de comparar */
 .ln.ref {
@@ -252,7 +253,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     border-radius: 10px;
 }
 .escrit::placeholder {
-    /* el text d'exemple, amb la lletra de la interfície: no sembla una resposta escrita (F2) */
+    /* el text d'exemple, amb la lletra de la interfície: no sembla una resposta escrita */
     font: italic 16px var(--lletra-ui);
     color: var(--text-suau);
 }
@@ -276,17 +277,18 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     color: var(--text-suau);
 }
 /* La consigna: la del David i la de la fase d'ara, una sobre l'altra; la que no toca, amagada però ocupant lloc,
-   perquè l'alçada no canviï mai (C1, regla «res no es mou») */
+   perquè l'alçada no canviï mai (regla «res no es mou») */
 .ins-pila {
     display: grid;
 }
 .ins-pila > .ins {
     grid-area: 1 / 1;
 }
-.ins.amagat {
+.ins.amagat,
+.chips.amagat {
     visibility: hidden;
 }
-/* Rètols que no ocupen lloc, enganxats a la vora de dalt (C9) i el de la demostració del traç (C8) */
+/* Rètols que no ocupen lloc, enganxats a la vora de dalt i el de la demostració del traç */
 .etiqueta {
     position: absolute;
     z-index: 4;
@@ -300,9 +302,6 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     color: var(--text-suau);
     white-space: nowrap;
     pointer-events: none;
-}
-.arrossega > .etiqueta {
-    top: -0.6em;
 }
 .demo {
     position: absolute;
@@ -382,7 +381,7 @@ button.ln {
     cursor: pointer;
     touch-action: manipulation;
 }
-/* el «hover», només amb el ratolí (html.tacte: l'últim punter ha estat el dit o el llapis; T1) */
+/* el «hover», només amb el ratolí (html.tacte: l'últim punter ha estat el dit o el llapis) */
 html:not(.tacte) button.ln:hover {
     background: var(--hover-fons);
     border-color: var(--hover-vora);
@@ -415,7 +414,7 @@ html:not(.tacte) button.ln:hover {
     border-color: transparent;
     background: transparent;
 }
-/* La línia triada, en blau i més marcada que el «hover» (auditoria C7) */
+/* La línia triada, en blau i més marcada que el «hover» */
 .ln.sel,
 html:not(.tacte) button.ln.sel:hover {
     border: 2px solid var(--blau);
@@ -439,7 +438,7 @@ html .dibuixant button.ln:hover {
 .linies {
     overflow-x: auto;
     position: relative;
-    /* el lloc del parèntesi gran de la dreta (.parent.dre), sempre reservat: no tapa cap terme ni cap marca */
+    /* aire a la dreta: la vora de la línia triada no toca la barra de desplaçament */
     padding-right: 16px;
 }
 /* A les pantalles amples tot hi cap, i el missatge de la columna de l'esquerra pot sortir de la seva fila */
@@ -448,8 +447,8 @@ html .dibuixant button.ln:hover {
         overflow: visible;
     }
 }
-/* Encerclar amb el dit (R3): mentre es busca, sobre les línies el dit dibuixa i no desplaça la pàgina; a la columna
-   de l'esquerra, sí (T3) */
+/* Encerclar amb el dit: mentre es busca, sobre les línies el dit dibuixa i no desplaça la pàgina; a la columna
+   de l'esquerra, sí */
 .linies.llac {
     -webkit-user-select: none;
     user-select: none;
@@ -486,7 +485,7 @@ sup {
        professor no fan el mateix ample, i així el centre de tots queda a la mateixa vertical */
     grid-template-columns: var(--ma, max-content) 1.6rem var(--mb, max-content);
     /* el bloc va enganxat al número de línia (i a «Comprova», que és just a l'esquerra del número), no centrat a la
-       línia: a pantalla ampla, l'expressió quedava a 250 px del número (el David, 7/12/2026). El «=» continua
+       línia: a pantalla ampla, l'expressió quedava a 250 px del número. El «=» continua
        alineat: totes les línies tenen les mateixes columnes (--ma, --mb) */
     justify-content: start;
     column-gap: 0.4rem;
@@ -532,48 +531,49 @@ sup {
     font: 24px/1.3 var(--lletra-correccio);
     color: var(--errada);
 }
-/* La solució correcta, en acabar: el text en lletra d'interfície i la fórmula amb el bolígraf
-   del professor, com la línia corregida */
-.solucio {
-    margin: 14px 0 0;
-    font: 600 16px/1.5 var(--lletra-ui);
-    color: var(--text);
-    text-align: center;
-}
-.solucio .corr-tx {
-    font: 24px/1.3 var(--lletra-correccio);
-    color: var(--errada);
-    margin-left: 0.3em;
-    white-space: nowrap;
-}
-/* Les línies que vénen d'una errada ja corregida: esvaïdes i entre dos grans parèntesis negres */
+/* Les línies que arrosseguen una errada ja corregida: esvaïdes, amb una ratlla gris al marge del número (sense
+   parèntesis: en una pàgina de matemàtiques semblaven parèntesis de veritat) */
 .arrossega {
     /* sense marges propis: si en tingués, les línies de dins serien més estretes i el «=» es desalinearia */
     position: relative;
 }
-.parent {
+.arrossega::before {
+    content: '';
     position: absolute;
     pointer-events: none;
-    top: 4px;
-    bottom: 4px;
-    width: 20px;
-    border: 0 solid #000;
+    top: 8px;
+    bottom: 8px;
+    left: calc(var(--aside) + min(8px, var(--aside)));
+    width: 3px;
+    border-radius: 2px;
+    background: var(--text-suau);
+    opacity: 0.35;
 }
-.parent.esq {
-    /* just a l'esquerra del número de línia (després de la columna de «Comprova») */
-    left: max(0px, calc(var(--aside) - 14px));
-    border-left-width: 3px;
-    border-radius: 100% 0 0 100% / 50% 0 0 50%;
+/* La solució correcta, en acabar: l'última línia de la llibreta, sense número, amb el bolígraf del professor */
+.solucio-l .corr {
+    font-size: 25px;
 }
-.parent.dre {
-    /* dins de la caixa, al marge que li reserva .linies: fora, feia sortir una barra de desplaçament i no es veia
-       (auditoria B1) */
-    right: 0;
-    border-right-width: 3px;
-    border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+/* Els rètols del final («Aquestes línies arrosseguen l'errada», «la solució»): a la columna de l'esquerra, que en
+   acabar és buida, al costat de la línia de què parlen. Lletra petita, sense caixa */
+.r-marge {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    width: calc(var(--aside) - 12px);
+    font: 600 13px/1.3 var(--lletra-ui);
+    color: var(--text-suau);
+    text-align: right;
+    pointer-events: none;
+}
+.arrossega > .r-marge {
+    top: 10px;
+}
+.solucio-f > .r-marge {
+    top: 50%;
+    transform: translateY(-50%);
 }
 /* Fase del terme: cada terme de la línia és un botó, amb la MATEIXA caixa que el terme escrit (marge 0 0.1em, sense
-   vora ni farciment): la línia no es mou gens en passar a botons ni en tornar a text (auditoria B5, T6). La vora
+   vora ni farciment): la línia no es mou gens en passar a botons ni en tornar a text. La vora
    discontínua és un contorn (outline), que no ocupa lloc, i la zona tàctil (::after) fa com a mínim 44 × 44 px. */
 .tb {
     position: relative;
@@ -682,7 +682,7 @@ i {
 .msg:empty {
     display: none;
 }
-/* Sota la línia, un sol bloc (auditoria C2): les preguntes ja contestades, el missatge (el que acaba de passar) i la
+/* Sota la línia, un sol bloc: les preguntes ja contestades, el missatge (el que acaba de passar) i la
    pregunta d'ara (.fase) */
 .bloc {
     margin-top: 14px;
@@ -699,7 +699,7 @@ i {
 .bloc > .resposta + .resposta {
     margin-top: 14px;
 }
-/* Una pregunta ja contestada (C6): totes les opcions, desactivades; la triada i la correcta, amb text (R1: lila =
+/* Una pregunta ja contestada: totes les opcions, desactivades; la triada i la correcta, amb text (lila =
    correcte, gris = no; mai vermell ni verd) */
 .resposta-t {
     margin: 0 0 6px;
@@ -735,7 +735,7 @@ i {
     border-color: var(--noencert);
 }
 /* Sense ratlla: sobre una fórmula, la ratlla travessava els «−» i les ratlles de
-   fracció («5x = −2» es llegia «−5x = −2»). El fons gris i l'etiqueta «la teva» ja diuen que no era la bona (R1). */
+   fracció («5x = −2» es llegia «−5x = −2»). El fons gris i l'etiqueta «la teva» ja diuen que no era la bona. */
 .resp li.bona {
     background: var(--encert-fons);
     border-color: var(--encert);
@@ -772,6 +772,64 @@ i {
     font: 22px var(--lletra-alumne);
     color: var(--tinta);
 }
+/* En acabar, sota la llibreta, el bloc «Les teves respostes» (js/motor/llibreta-respostes.js): la veu de l'alumne
+   real, separada de la llibreta. «Bé» en lila i «No» en gris, sempre amb paraules; text pla, sense caixes */
+.respostes {
+    margin: 18px 0 0 calc(var(--aside) + min(8px, var(--aside)));
+    padding: 14px 18px;
+    border: 1.5px solid var(--vora);
+    border-radius: 12px;
+    background: var(--paper);
+}
+.respostes-t {
+    margin: 0 0 8px;
+    font: 700 17px var(--lletra-ui);
+}
+.respostes-l {
+    margin: 12px 0 4px;
+    font: 700 14px var(--lletra-ui);
+    color: var(--text-suau);
+}
+.rs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+.rs li {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    font-size: 15px;
+    line-height: 1.45;
+}
+.rs-v {
+    font-weight: 700;
+}
+.rs li.si .rs-v,
+.rs-frase.certa {
+    color: var(--encert);
+}
+.rs li.no .rs-v,
+.rs-frase.triada {
+    color: var(--noencert);
+}
+.rs-tx p {
+    margin: 0;
+}
+.rs-tx .rs-frase {
+    margin-top: 3px;
+}
+.rs-et {
+    font-weight: 700;
+}
+.rs-punts {
+    margin: 10px 0 0;
+    font-weight: 700;
+    color: var(--text-suau);
+}
 @media (max-width: 560px) {
     .ln {
         font-size: 20px;
@@ -779,7 +837,7 @@ i {
         grid-template-columns: 2.1em minmax(0, 1fr);
     }
     /* la ✓ o la ✗, enganxada al número com una insígnia: no ocupa cap fila ni cap columna, i la línia no creix quan
-       hi surt (auditoria D4) */
+       hi surt */
     .ln {
         position: relative;
     }
@@ -801,17 +859,21 @@ i {
         font-size: 17px;
     }
     /* sense columna a l'esquerra («Comprova» i el missatge van a la barra de baix); amb el traç, una franja estreta
-       de punts per desplaçar la pàgina amb el dit (T3) */
+       de punts per desplaçar la pàgina amb el dit */
     .llibreta {
         --aside: 0px;
     }
     .llibreta.encercla {
         --aside: 1.75rem;
     }
-    .parent.esq {
-        width: 12px;
+    /* sense columna a l'esquerra, el rètol va a la dreta de la línia, que al mòbil és buida (la ✓ i la ✗ van al número) */
+    .r-marge {
+        left: auto;
+        right: 4px;
+        width: 6.5em;
+        font-size: 11px;
     }
-    .parent.dre {
-        width: 10px;
+    .respostes {
+        padding: 12px;
     }
 }
