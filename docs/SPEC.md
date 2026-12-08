@@ -257,7 +257,7 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
   folded into one line; «Línia k corregida. Encara en queda una.» between errors; no points in the messages of
   the moment (M2 withdrawn in the text review: costs only in the end block); search messages in the left column from 760 px; «Trobades» only when useful, attempts in words; neutral
   final band. README «Feedback». «Corregeix-la» (David, 8/12/2026): the line above faded too, the question in the left
-  column (≥ 760 px), and the viewport 15 % darker except the error line and the three options.
+  column (≥ 760 px), and the viewport 15 % darker except the error line, the three options and the margin question.
   With unannounced count the student must press «No hi ha cap més errada» / «No hi ha cap errada».
 - Messages: second person singular, Catalan, short, with TeX for maths (David's caption rules in
   `pau/procediments/INSIGHTS.md` §3).

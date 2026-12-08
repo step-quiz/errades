@@ -861,7 +861,7 @@ i {
     line-height: 1.5;
 }
 /* Un moment de concentració (triar la línia bona entre tres): tota la pantalla, un 15 % més fosca, menys la línia
-   equivocada i les opcions, que queden per sobre del vel */
+   equivocada, les opcions i la pregunta del marge, que queden per sobre del vel */
 .enfosqueix {
     position: fixed;
     inset: 0;
@@ -883,6 +883,10 @@ i {
 .concentra .ln.focus,
 .concentra .opc .b {
     position: relative;
+    z-index: 960;
+}
+/* la pregunta del marge, també per sobre del vel: s'ha de llegir bé */
+.concentra .q-marge {
     z-index: 960;
 }
 .concentra .ln.focus {
