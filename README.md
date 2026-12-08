@@ -261,6 +261,11 @@ artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG
 `25d8360a-cc1a-4ceb-90b2-fe96d414de9b`). They replace `NOMS`; each generated example draws one at random. The bank
 examples got new fixed names, dealt from a seeded shuffled deck (each name about equally often; option «reparteix»).
 Fingerprints updated: verified to differ only in the `alumne` field.
+Stage 3b of audit 3 (P3, long true «Per què?» sentences in equations): review artifact «Frases certes massa llargues»
+https://claude.ai/artifact/91t6WKk39rp98gXdyAMcF8 (slug `40e898ff-4a2a-42e7-be9a-97dec9b2ebcf`). David rewrote 9
+sentences (applied in `eines/frases-editor/dades.json`, `exporta.mjs`, `banc.mjs`). True sentence the longest of the
+three, levels 1–5: 52 % → 29 %; `tests/estadistica.test.js` (levels 1–2) 57 % → 47 %, still a warning (ceiling 45 %).
+Equations fingerprint updated: verified to differ only in the `perque` field.
 Text review of N1 (artifact «Textos de durant l'exercici», https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug
 `23abe46f-f4c8-4f1c-8dc2-956933279ac4`): David removed every «(n punts menys)» from the messages of the moment (M2 is
 withdrawn: costs only in the end block), and rewrote the attempts («Queden 3 intents.»), the wrong-term messages,
