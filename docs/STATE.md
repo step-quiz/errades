@@ -63,11 +63,12 @@ correct step already showed the student can do exactly that — equations `verse
 - Header, progress and session (audit stage 3; README «Header and layout», `sessio.js` row): one-line sticky header
   with progress dots, no way back to the teachers' index, the session continues after a reload (12 h), Patrick Hand;
   final screen «Resum» + «📋 Informe» + «🔄 Tornar a jugar» (with confirmation), like `operacions`.
-- Feedback (audit stage 2; README «Feedback»): «Trobades» and «Intents» chips, steps of each error, instruction of
-  the current phase, one block under the line with the answered questions kept in view, labels, lasso demo once per browser,
-  «Exercici n de N», band «Exercici finalitzat».
+- Feedback (audit stage 2, redone in stage N1; README «Feedback»): «Trobades» only when useful and the attempts in
+  words, plain text; the phase question only in the panel; no success message during the phases; the answered
+  «Per què?» folded into one line; the cost of each failed attempt said in the moment; labels, lasso demo once per
+  browser, «Exercici n de N», neutral band «Exercici finalitzat».
 - Touch and stability (UI/UX audit of 28/11/2026, stage 1; README «Nothing moves by itself»): search-phase messages
-  in the left column (≥ 1000 px) or a fixed bottom bar; tap the selected line again = «Comprova»; lines above a
+  in the left column (≥ 760 px) or a fixed bottom bar; tap the selected line again = «Comprova»; lines above a
   found error are ✓ and not selectable; 300 ms click lock after each repaint; hover only with a mouse; dot strip to
   scroll with the finger when the lasso is on; selected line in blue; level 2 of equations is labelled «equacions més
   llargues» (form K has no brackets).
@@ -118,9 +119,11 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    `caf721cd-c3c5-436e-bc56-79274d745e20`; 13 points approved, N1 «En parlem», N2 «No»; README «End of an example»).
    Its new texts (`TEXTOS_FINAL`, `TEXTOS_ETAPA2.solucio`) are under review: artifact «Textos del final de l'exercici»
    https://claude.ai/artifact/HN41QjhCm8bjYvHGAxMEKM (slug `8482b0de-6bc0-41c2-ab5e-349222e533ec`; db `frases/<id>` =
-   `{original, nou, canviada}`, `grups/<g>` = `{comentari}`, `rep/<id>` = Claude). **N1 is next**:
-   David wants to review how information is shown during the whole exercise (panel under the line, messages, lilac
-   for the band and progress dots), not only at the end: a new review artifact. Then
+   `{original, nou, canviada}`, `grups/<g>` = `{comentari}`, `rep/<id>` = Claude); David edited none: all approved.
+   N1 done (information during the exercise): review artifact https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa
+   (slug `b3005343-4484-481c-af2d-9183d19336c1`; P1–P4, M1 «C», M2, C1, V1 approved; README «Audit 3», «Feedback»).
+   Its new texts (`TEXTOS_ETAPA2.intents`, `be`/`no`/`perque2`/`perqueMenys`, «Línia k corregida. Encara en queda
+   una.», the «(2 punts menys)» insertions) await David's text review. Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).

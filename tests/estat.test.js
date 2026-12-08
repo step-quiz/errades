@@ -43,7 +43,7 @@ igual([S.sel, S.errors], [null, 0], "l'enunciat no es pot assenyalar");
 // Escala: 1r error explica, 2n afegeix la direcció, 3r ensenya l'errada i val 0
 S = nouEstat();
 tria(S, 3);
-ok(S.msg.text === 'Aquesta línia és correcta (3).', '1r error: explica per què la línia és bona');
+ok(S.msg.text === 'Aquesta línia és correcta (3) (2 punts menys).', '1r error: explica per què la línia és bona');
 ok(S.revisades.includes(3) && punts(S) === 8, '1r error: línia revisada i 8 punts');
 selecciona(S, EX, 3);
 ok(S.sel === null, 'una línia revisada ja no es pot tornar a triar');

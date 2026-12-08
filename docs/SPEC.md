@@ -252,6 +252,11 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
   teacher's corrections stays whole on top (solution as its last line, no brackets on the lines that carry an error,
   instruction and chips hidden); the real student's answers go to a block apart under it, «Les teves respostes», with
   «Bé»/«No», the cost of each «No» and one section per error. README «End of an example».
+- During the exercise (review artifact «Durant l'exercici», 8/12/2026, P1–P4, M1, M2, C1, V1): the phase question
+  only in the panel; no success message during the phases (the notebook marks say it); the answered «Per què?»
+  folded into one line; «Línia k corregida. Encara en queda una.» between errors; each failed attempt says «(2 punts
+  menys)»; search messages in the left column from 760 px; «Trobades» only when useful, attempts in words; neutral
+  final band. README «Feedback».
   With unannounced count the student must press «No hi ha cap més errada» / «No hi ha cap errada».
 - Messages: second person singular, Catalan, short, with TeX for maths (David's caption rules in
   `pau/procediments/INSIGHTS.md` §3).
@@ -260,7 +265,8 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
 
 - Notebook only (P1): squared paper, pupil ink blue, Patrick Hand; lines aligned at «=» (R4); line numbers (P2).
 - Teacher layer (R1/R2): red, correction typeface; pencil-grey ✓ for confirmed correct lines.
-- Student layer (R1): palette from R1 for messages, chips and the final band; never red/green alone.
+- Student layer (R1): palette from R1 for messages and the answers; never red/green alone. The final band is
+  neutral (N1, V1): lilac only for the real student's answers.
 - Hover rule on every clickable control (David): black thick border + light grey background, no shift.
 - Targets: Chromebooks and Lenovo laptops first, then iPads/Android tablets; phones secondary but no
   horizontal overflow at 360 px.

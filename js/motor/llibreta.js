@@ -67,8 +67,8 @@ if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
     addEventListener('pointermove', e => e.pointerType === 'mouse' && arrel.classList.remove('tacte'), true);
 }
 const mm = q => (typeof matchMedia === 'function' ? matchMedia(q) : { matches: false, addEventListener() {}, removeEventListener() {} });
-/** Pantalles amples (Chromebook, tablet horitzontal): el missatge de la fase de buscar va a la columna de l'esquerra. */
-const AMPLE = mm('(min-width: 1000px)');
+/** Portàtils i tauletes: el missatge de la fase de buscar va a la columna de l'esquerra, al costat de la línia. */
+const AMPLE = mm('(min-width: 760px)');
 /** Pantalles estretes (mòbil): «Comprova» va a la barra de baix, perquè no hi ha columna a l'esquerra. */
 const ESTRET = mm('(max-width: 560px)');
 /** Després de pintar, durant aquest temps un toc no compta: un doble toc no respon la pregunta que surt sota el dit. */
@@ -221,31 +221,29 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     // els missatges s'anuncien des d'una sola regió aria-live que no es torna a crear: vegeu anuncia()
     const msgHTML = () => `<div class="msg ${S.msg.tipus}">${txt(S.msg.text)}</div>`;
 
-    /** Una pregunta ja contestada: la triada i la correcta, marcades amb text. */
-    function respostaHTML(titol, opcions, triada, format, cls = '') {
-        const T2 = TEXTOS_ETAPA2;
-        // només la triada i la correcta: la tercera no hi afegeix res (pantalla més neta)
-        return `<div class="resposta"><p class="resposta-t">${esc(titol)}</p><ul class="resp">${opcions
-            .map(([t, bona], j) => {
-                if (!bona && j !== triada) return '';
-                const et = bona ? (j === triada ? T2.laTevaCorrecta : T2.laCorrecta) : T2.laTeva;
-                return `<li class="${bona ? 'bona' : 'triada'}"><span class="tx${cls}">${format(t)}</span><span class="et">${esc(et)}</span></li>`;
-            })
-            .join('')}</ul></div>`;
+    /**
+     * «Per què?» ja contestat, plegat en una sola línia de text: «Bé» o «No» i la frase certa (la que explica l'errada).
+     * Així la pregunta d'ara i totes les opcions caben sota la línia. La frase triada i la certa, les dues, al bloc del final.
+     */
+    function perquePlegat(e, j) {
+        const T2 = TEXTOS_ETAPA2,
+            bona = !!(e.perque[j] && e.perque[j][1]),
+            certa = e.perque.find(([, b]) => b);
+        return `<p class="plegat ${bona ? 'si' : 'no'}"><b class="pl-v">${esc(bona ? T2.be : T2.no)}</b> ${esc(bona ? T2.perque2 : T2.perqueMenys)} <span class="pl-certa">${txt(certa[0])}</span></p>`;
     }
 
     /**
-     * Tot el que va sota la línia i, en un sol bloc: les preguntes ja contestades, el missatge (el que acaba
-     * de passar) i la pregunta d'ara. Sense res de tot això, només el missatge.
+     * Tot el que va sota la línia i, en un sol bloc: «Per què?» ja contestat (plegat), el missatge i la pregunta d'ara.
+     * Amb una fase oberta, els encerts no hi surten (els diu la llibreta: el requadre, la ✗, el cercle), ni el
+     * missatge de «Per què?», que ja diu la línia plegada; els «No» i els avisos, sí.
      */
     function blocHTML(i) {
         const e = ex.errades[i],
             r = S.respostes[i] || {},
             ara = S.actual === i && !S.fi && S.fase !== 'busca';
         let h = '';
-        if (e && r.perque !== undefined) h += respostaHTML('Per què és una errada?', e.perque, r.perque, txt);
-        if (e && r.corregeix !== undefined) h += respostaHTML(`Com hauria de quedar la línia ${i} per ser correcta?`, e.opcions, r.corregeix, fm, ' mat');
-        h += msgHTML();
+        if (e && ara && r.perque !== undefined) h += perquePlegat(e, r.perque);
+        if (!ara || (S.msg.tipus !== 'encert' && S.msg.de !== 'perque')) h += msgHTML();
         if (ara) h += faseHTML();
         return `<div class="sota"><div class="bloc">${h}</div></div>`;
     }
@@ -366,15 +364,12 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         const [f1, f2] = consigna();
         // en acabar, els xips ja no serveixen: s'amaguen, però ocupen el mateix lloc
         let h = `<div class="cap-ex"><div class="fila-ins"><p class="ins">${esc(f1)}</p><div class="chips${S.fi ? ' amagat' : ''}">`;
-        // un sol xip per a les errades (pantalla més neta): «Trobades: 0 de 1», o «Trobades: 0»
-        const q = intentsQueden(S, cfg);
-        const boles = '●'.repeat(q) + '○'.repeat(cfg.maxIntents - q);
-        h += `<span class="chip">${esc(TEXTOS_ETAPA2.trobades(S.trobades.length, cfg.anuncia ? n : null))}</span>`;
-        h += `<span class="chip intents" aria-label="${esc(TEXTOS_ETAPA2.intentsAria(q, cfg.maxIntents))}">${esc(TEXTOS_ETAPA2.intents)}: <span class="punts-i">${boles}</span></span></div></div>`;
-        // La consigna de la fase d'ara; la de buscar hi és sempre, amagada a les fases i en acabar (l'ordre ja s'ha
-        // complert), perquè l'alçada no canviï
-        const cf = consignaFase();
-        h += `<div class="ins-pila"><p class="ins${cf || S.fi ? ' amagat' : ''}">${esc(f2)}</p>${cf ? `<p class="ins">${esc(cf)}</p>` : ''}</div></div>`;
+        // «Trobades» només quan la frase no ho diu ja (dues errades, o sense dir quantes n'hi ha); els intents, en paraules
+        if (n > 1 || !cfg.anuncia) h += `<span class="chip">${esc(TEXTOS_ETAPA2.trobades(S.trobades.length, cfg.anuncia ? n : null))}</span>`;
+        h += `<span class="chip intents">${esc(TEXTOS_ETAPA2.intents(intentsQueden(S, cfg)))}</span></div></div>`;
+        // La consigna de buscar; a les fases i en acabar s'amaga però ocupa el seu lloc, perquè l'alçada no canviï. A
+        // les fases, la pregunta només és al panell, sobre les opcions (el lector de pantalla la sent igualment)
+        h += `<div class="ins-pila"><p class="ins${consignaFase() || S.fi ? ' amagat' : ''}">${esc(f2)}</p></div></div>`;
         h += `<div class="linies${llac.actiu() ? ' llac' : ''}${cfg.encercla ? ' encercla' : ''}${S.fi ? ' fi' : ''}">`;
         const tr = trams();
         const mb = msgBusca();

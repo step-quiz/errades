@@ -149,7 +149,8 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok((await pg.locator('#llibreta [data-a=comprova]').count()) === 0, 'al principi no hi ha cap botó «Comprova»');
     // Etapa 2: «Exercici n de N», el xip d'intents i la consigna de cada fase sense canviar d'alçada
     ok(/Exercici 1 de 2/.test(await pg.textContent('#progres')), 'C11: «Exercici 1 de 2»');
-    ok(/Intents: ●●●/.test(await pg.textContent('#llibreta .chip.intents')), 'C3: «Intents: ●●●»');
+    ok((await pg.textContent('#llibreta .chip.intents')) === 'Et queden 3 intents.', 'C3: «Et queden 3 intents.», en paraules');
+    ok((await pg.locator('#llibreta .chip').count()) === 1, 'C1: amb una errada anunciada, sense «Trobades» (ja ho diu la frase)');
     ok((await pg.locator('#llibreta .passos').count()) === 0, 'C1: sense «Línia › Terme › Per què › Corregeix» (el David, 7/12/2026)');
     // el David, 7/12/2026: l'expressió, enganxada al número de línia (no centrada a la línia, a 250 px del número)
     if (!tactil) ok(await pg.evaluate(() => { const n = document.querySelector('.fila[data-i="1"] .n').getBoundingClientRect(), t = document.querySelector('.fila[data-i="1"] .ex .t').getBoundingClientRect(); return t.left - n.right < 140; }), "llibreta: l'expressió és a prop del número de línia");
@@ -167,14 +168,14 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     // E2: recarregar a mig exercici: la línia bona continua revisada (✓) i l'intent gastat
     await pg.reload();
     await pg.waitForSelector('#llibreta .ln');
-    ok((await pg.locator(`#llibreta .fila[data-i="${bona}"] .mk.c`).count()) === 1 && /Intents: ●●○/.test(await pg.textContent('#llibreta .chip.intents')), 'E2: recarregar a mig exercici continua on era');
+    ok((await pg.locator(`#llibreta .fila[data-i="${bona}"] .mk.c`).count()) === 1 && (await pg.textContent('#llibreta .chip.intents')) === 'Et queden 2 intents.', 'E2: recarregar a mig exercici continua on era');
     ok(await pg.locator('#llibreta .ln.enunciat').evaluate(e => getComputedStyle(e).cursor) === 'not-allowed', 'la línia 0 té el cursor de prohibit');
     ok((await pg.textContent('#llibreta .ln.enunciat .n')).trim() === '0', 'la primera línia és la 0');
     ok((await pg.locator('#llibreta .mk.c').count()) === 1, 'línia bona: ✓ de llapis');
     // C10: tornar a tocar la línia triada és «Comprova»
     await clica(`#llibreta [data-l="${errada}"]`);
     await clica(`#llibreta [data-l="${errada}"]`);
-    ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')), 'línia dolenta (tocant-la dues vegades): encert');
+    ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#anunci-llibreta')), 'línia dolenta (tocant-la dues vegades): encert');
     if (errada > 1) ok((await pg.locator('#llibreta [data-l="1"]').count()) === 0 && (await pg.locator('#llibreta .fila[data-i="1"] .mk.c').count()) === 1, "B4: les línies d'abans de l'errada trobada ja no es poden triar i porten ✓");
     {
         // B5/T6: els termes es converteixen en botons sense moure's
@@ -186,7 +187,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     }
     ok((await pg.locator('#llibreta .tb').count()) > 1, 'nivell 1: després de la línia es demana el terme');
     await clica(`#llibreta [data-tm="${sessio(11, 0).errades[errada].terme}"]`);
-    ok(/Has trobat el terme equivocat/.test(await pg.textContent('#llibreta .msg')), 'nivell 1: terme encertat');
+    ok((await pg.locator('#llibreta .fase [data-pq]').count()) === 3 && (await pg.locator('#llibreta .bloc .msg').count()) === 0, 'nivell 1: terme encertat, sense missatge (ho diu la llibreta)');
     {
         const x = await pg.evaluate(e => [...document.querySelectorAll(`#llibreta .fila[data-i="${e}"] .ex > * > *`)].map(t => Math.round(t.getBoundingClientRect().left * 2) / 2), errada);
         ok(JSON.stringify(x) === JSON.stringify(globalThis.__xTermes), `B5: els termes no es mouen en passar de botons a text (${x} / ${globalThis.__xTermes})`);
@@ -202,15 +203,17 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok(vista.dins, 'la línia anterior, la línia equivocada i les opcions es veuen a la pantalla');
     ok(vista.opcions === 3, '«Per què?» amb 3 opcions');
     ok((await pg.locator('#llibreta .passos').count()) === 0, 'C1: tampoc a «Per què»');
-    ok((await pg.textContent('#llibreta .ins-pila')).includes('Tria per què és una errada.'), 'C1: la consigna diu la tasca d\'ara');
+    ok(await pg.evaluate(() => [...document.querySelectorAll('#llibreta .ins-pila .ins')].every(p => getComputedStyle(p).visibility === 'hidden')), 'P1: a les fases, la consigna de dalt s\'amaga (la pregunta és al panell)');
+    ok((await pg.textContent('#llibreta .fase h3')).includes('Per què és una errada?'), 'P1: la pregunta, al panell');
     ok((await altCap()) === alt0, `C1: la capçalera de l'exercici no canvia d'alçada (${alt0})`);
-    ok((await pg.locator('#llibreta .bloc').count()) === 1 && (await pg.locator('#llibreta .bloc .msg + .fase').count()) === 1, 'C2: el missatge i la pregunta, en un sol bloc');
+    ok((await pg.locator('#llibreta .bloc').count()) === 1 && (await pg.locator('#llibreta .bloc .fase').count()) === 1 && (await pg.locator('#llibreta .bloc .msg').count()) === 0, 'P2: la pregunta, sense cap missatge d\'encert al panell');
     ok(vista.atenuades.length === vista.n - 2 && !vista.atenuades.includes(errada) && !vista.atenuades.includes(errada - 1), 'les altres línies queden esvaïdes');
     await clica('#llibreta [data-pq="0"]');
     {
         // C6: la resposta de «Per què?» es queda a la vista, amb la triada i la correcta marcades
         const exS = sessio(11, 0), bonaPq = exS.errades[errada].perque.findIndex(([, b]) => b);
-        ok((await pg.locator('#llibreta .bloc .resposta .resp li').count()) === (bonaPq === 0 ? 1 : 2) && (await pg.locator('#llibreta .resp li.bona').count()) === 1 && (await pg.locator('#llibreta .resp li.triada').count()) === (bonaPq === 0 ? 0 : 1), 'C6: «Per què?» contestada: la triada i la correcta, marcades');
+        const pl = await pg.textContent('#llibreta .bloc .plegat');
+        ok((await pg.locator('#llibreta .bloc .plegat').count()) === 1 && (await pg.locator('#llibreta .bloc .msg').count()) === 0 && (bonaPq === 0 ? /^Bé Per què\? /.test(pl) : /^No Per què\? \(1 punt menys\) /.test(pl)), `P3: «Per què?» contestada, plegada en una línia (${pl})`);
         ok((await pg.locator('#llibreta .fase [data-co]').count()) === 3, 'C6: i a sota, «Corregeix-la»');
         globalThis.__bonaPq = bonaPq;
     }
@@ -234,7 +237,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         const sol = exS.compensades ? null : exS.solucio;
         if (sol) ok((await pg.getAttribute('#llibreta .solucio-l', 'aria-label')).startsWith('La solució correcta és') && (await pg.locator('#llibreta .linies .solucio-l .corr').count()) === 1, 'final: la solució, última línia de la llibreta');
         // B2: l'opció triada i equivocada ja no surt ratllada
-        ok(await pg.evaluate(() => [...document.querySelectorAll('#llibreta .resp li.triada .tx')].every(t => !getComputedStyle(t).textDecorationLine.includes('line-through'))), 'B2: la resposta triada no surt ratllada');
+        ok(await pg.evaluate(() => { const f = getComputedStyle(document.querySelector('.franja-final')); return f.backgroundColor === 'rgb(255, 255, 255)'; }), 'V1: la franja del final, neutra (blanca)');
     }
     ok((await pg.locator('#llibreta .ln.tat .corr').count()) === 1, 'la correcció del professor és a la llibreta');
     ok(await pg.locator('#llibreta .ln.enunciat .ex').evaluate(e => !/Kalam/.test(getComputedStyle(e).fontFamily)), "l'enunciat va en lletra d'impremta");
@@ -253,7 +256,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await pg.focus('#llibreta');
     await pg.keyboard.press(String(errada2));
     await pg.keyboard.press('Enter');
-    ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')), 'teclat: encert');
+    ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#anunci-llibreta')), 'teclat: encert');
     {
         // fase del terme amb el teclat: → fins al terme equivocat, Enter
         const ex2 = sessio(11, 1), ids = ex2.linies[errada2].map((t, j) => (t === '=' ? -1 : j)).filter(j => j >= 0);
@@ -261,7 +264,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         else {
             for (let k = 0; k <= ids.indexOf(ex2.errades[errada2].terme); k++) await pg.keyboard.press('ArrowRight');
             await pg.keyboard.press('Enter');
-            ok(/Has trobat /.test(await pg.textContent('#llibreta .msg')), 'teclat: terme encertat amb ← / →');
+            ok(/Has trobat /.test(await pg.textContent('#anunci-llibreta')), 'teclat: terme encertat amb ← / →');
         }
     }
     await pg.keyboard.press('Enter'); // «Per què?»: primer botó amb focus
@@ -392,7 +395,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         await clica(`#llibreta [data-l="${e}"]`);
         await clica('#llibreta [data-a=comprova]');
         if (termeUnic(ex4, e)) {
-            ok(/Molt bé, en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')) && (await pg.locator('#llibreta .fase [data-pq]').count()) === 3, `nivell 4, errada ${k + 1}: P6, un sol terme, directament «Per què?»`);
+            ok((await pg.locator('#llibreta .bloc .msg').count()) === 0 && (await pg.locator('#llibreta .fase [data-pq]').count()) === 3, `nivell 4, errada ${k + 1}: P6, un sol terme, directament «Per què?»`);
             await pg.waitForTimeout(400);
             await clica('#llibreta [data-pq="0"]');
             await clica('#llibreta [data-co="0"]');
@@ -405,7 +408,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         await clica(`#llibreta [data-tm="${dolent}"]`);
         ok(/No és aquest el terme que busquem/.test(await pg.textContent('#llibreta .msg')), `nivell 4, errada ${k + 1}: un terme bo no és l'equivocat`);
         await clica(`#llibreta [data-tm="${bo}"]`);
-        ok(/Has trobat (el|un dels) termes? equivocats?/.test(await pg.textContent('#llibreta .msg')), `nivell 4, errada ${k + 1}: terme encertat`);
+        ok(/Has trobat (el|un dels) termes? equivocats?/.test(await pg.textContent('#anunci-llibreta')), `nivell 4, errada ${k + 1}: terme encertat`);
         if (k === 0) {
             // T2: un segon toc immediat (doble toc) no respon «Per què?»
             // (un clic de punter, detail 1, enviat just després de pintar: el toc real pot trigar més, si la pàgina es desplaça)
@@ -506,7 +509,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok(new RegExp(`^Has marcat un terme en la línia ${LT}\.`).test(await pg.textContent('#llibreta .msg')), 'cercle al voltant d\'un terme: línia i terme marcats');
     ok((await pg.getAttribute('#llibreta svg.traca path', 'd')).startsWith('M'), 'el traç es queda dibuixat');
     await clica('#llibreta [data-a=comprova]');
-    ok(/has localitzat la línia i el terme/.test(await pg.textContent('#llibreta .msg')), 'cercle al terme equivocat: «I has encerclat just el terme equivocat»');
+    ok(/has localitzat la línia i el terme/.test(await pg.textContent('#anunci-llibreta')), 'cercle al terme equivocat: «I has encerclat just el terme equivocat»');
 
     // Prioritat d'operacions: un exemple sencer tocant, i el «=» de totes les línies a la mateixa vertical
     {
@@ -524,7 +527,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(/^(Aquesta línia (ja )?és correcta|En aquesta línia (no hi ha cap errada|tots els càlculs són correctes))/.test(await pg.textContent('#llibreta .msg')), 'prioritat: una línia bona té el seu text (P7)');
         await clica(`#llibreta [data-l="${eP}"]`);
         await clica('#llibreta [data-a=comprova]');
-        ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')), 'prioritat: encert');
+        ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#anunci-llibreta')), 'prioritat: encert');
         await tocaTerme(exP, eP);
         await clica('#llibreta [data-pq="0"]');
         await clica('#llibreta [data-co="0"]');
@@ -568,7 +571,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(/^(Aquesta línia (ja )?és correcta|En aquesta línia tots els càlculs són correctes)/.test(await pg.textContent('#llibreta .msg')), 'fraccions: una línia bona té el seu text (L1)');
         await clica(`#llibreta [data-l="${eF}"]`);
         await clica('#llibreta [data-a=comprova]');
-        ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#llibreta .msg')), 'fraccions: encert');
+        ok(/en aquesta línia hi ha una errada/.test(await pg.textContent('#anunci-llibreta')), 'fraccions: encert');
         await tocaTerme(exF, eF);
         await clica('#llibreta [data-pq="0"]');
         ok(await pg.isVisible('#escrit') && (await pg.locator('#llibreta .tk').count()) === 13 && (await pg.locator('#llibreta [data-k="/"]').count()) === 1, 'fraccions: teclat amb «/» (A9)');

@@ -9,7 +9,7 @@ ARQUITECTURA:
   negra gruixuda i fons gris clar, sense que res es mogui (la vora gruixuda es
   fa amb box-shadow, a sobre de la vora d'1,5 px que el botó ja té). Només amb
   el ratolí: html.tacte (js/motor/llibreta.js) la treu després d'un toc amb el
-  dit o el llapis, perquè no s'enganxi al lloc tocat (auditoria T1).
+  dit o el llapis, perquè no s'enganxi al lloc tocat.
 - Pensat per a Chromebooks i portàtils; a 360 px no hi ha desplaçament lateral.
 DEPENDÈNCIES: css/tokens.css.
 ============================================================================
@@ -22,7 +22,7 @@ html,
 body {
     margin: 0;
 }
-/* La barra de desplaçament sempre té el seu lloc: res no es mou quan apareix o desapareix (auditoria B5) */
+/* La barra de desplaçament sempre té el seu lloc: res no es mou quan apareix o desapareix */
 html {
     scrollbar-gutter: stable;
     /* la capçalera és fixa a dalt: el que s'hi desplaça no ha de quedar-hi a sota */
@@ -35,8 +35,8 @@ body {
     overflow-x: clip;
 }
 .barra {
-    /* Capçalera compacta, d'una sola línia i sempre a la vista (auditoria D1, D2): el títol, el nivell (en gris; si no
-       hi cap, es talla amb «…») i, a la dreta, els punts de progrés. Sense «← Activitats» (E1). */
+    /* Capçalera compacta, d'una sola línia i sempre a la vista: el títol, el nivell (en gris; si no
+       hi cap, es talla amb «…») i, a la dreta, els punts de progrés. Sense «← Activitats». */
     position: sticky;
     top: 0;
     z-index: 40;
@@ -73,7 +73,7 @@ body {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
-/* Els punts de progrés (D2): un per exercici; fets plens (lila; gris si han valgut 0), el d'ara amb un anell */
+/* Els punts de progrés: un per exercici; fets plens (lila; gris si han valgut 0), el d'ara amb un anell */
 .pp {
     display: inline-flex;
     gap: 6px;
@@ -144,7 +144,7 @@ select:focus-visible {
     outline-offset: 2px;
 }
 .b.pri {
-    /* vora blava, fons blanc i lletra blava (el David, 25/11/2026) */
+    /* vora blava, fons blanc i lletra blava */
     background: var(--paper);
     border-color: var(--blau);
     color: var(--blau);
@@ -178,7 +178,7 @@ html:not(.tacte) .b.pri:hover {
     border-radius: 16px;
     padding: 32px clamp(16px, 4vw, 32px);
 }
-/* La pantalla final, com la d'operacions (auditoria E3): «Resum», una línia per exercici, la nota i el trofeu */
+/* La pantalla final, com la d'operacions: «Resum», una línia per exercici, la nota i el trofeu */
 .resum-final {
     text-align: center;
 }
@@ -248,7 +248,7 @@ html:not(.tacte) .b.pri:hover {
 .final-acc {
     justify-content: center;
 }
-/* L'informe (📋 Informe): encerts i errades (R1: lila i gris, mai verd ni vermell) */
+/* L'informe (📋 Informe): encerts i errades (lila i gris, mai verd ni vermell) */
 .informe h2 {
     text-align: center;
 }
@@ -385,7 +385,7 @@ html:not(.tacte) .inf-res summary:hover {
     text-decoration-color: var(--errada);
 }
 
-/* La icona «Codi» (css/codi.css, auditoria 2 W1) és fixa a dalt a la dreta: la capçalera li deixa lloc perquè no tapi
+/* La icona «Codi» (css/codi.css) és fixa a dalt a la dreta: la capçalera li deixa lloc perquè no tapi
    els punts de progrés ni el nivell. */
 body:has(.codi-icona) .barra {
     padding-right: calc(max(4vw, 16px) + 100px);
@@ -394,4 +394,19 @@ body:has(.codi-icona) .barra {
     body:has(.codi-icona) .barra {
         padding-right: calc(max(4vw, 16px) + 52px);
     }
+}
+/* La franja del final de l'exemple, neutra: blanca, vora grisa, títol fosc i els punts en blau. El lila queda
+   només per a les respostes de l'alumne. css/seguent.css és comú a tots els repositoris i no es toca: aquestes
+   regles hi passen per sobre perquè són més específiques (body) */
+body .franja-final,
+body .franja-final.franja-ko {
+    border-color: var(--vora);
+    background: var(--paper);
+}
+body .franja-text,
+body .franja-ko .franja-text {
+    color: var(--text);
+}
+body .franja-punts {
+    color: var(--blau);
 }
