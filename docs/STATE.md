@@ -123,7 +123,8 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    N1 done (information during the exercise): review artifact https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa
    (slug `b3005343-4484-481c-af2d-9183d19336c1`; P1–P4, M1 «C», M2, C1, V1 approved; README «Audit 3», «Feedback»).
    Its new texts (`TEXTOS_ETAPA2.intents`, `be`/`no`/`perque2`/`perqueMenys`, «Línia k corregida. Encara en queda
-   una.», the «(2 punts menys)» insertions) await David's text review. Then
+   una.», the «(2 punts menys)» insertions) are under review: artifact «Textos de durant l'exercici»
+   https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy (slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout). Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).
