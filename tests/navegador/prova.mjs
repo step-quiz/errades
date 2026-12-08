@@ -219,7 +219,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(await pg.locator(`#llibreta .fila[data-i="${errada - 1}"]`).evaluate(f => f.classList.contains('atenua')), 'Corregeix-la: la línia de sobre també queda esvaïda');
         ok((await pg.locator('#llibreta .q-marge h3').count()) === (tactil ? 0 : 1) && (await pg.locator('#llibreta .fase h3').count()) === (tactil ? 1 : 0), `Corregeix-la: la pregunta ${tactil ? 'al panell (mòbil)' : 'a la columna de l\'esquerra'}`);
         ok(await pg.evaluate(() => {
-            const sobre = el => { const r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === t || el.contains(t); };
+            const sobre = el => { el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === t || el.contains(t); };
             const vel = document.querySelector('.enfosqueix');
             return !!vel && getComputedStyle(vel).backgroundColor === 'rgba(0, 0, 0, 0.15)' && sobre(document.querySelector('#llibreta .ln.focus')) && [...document.querySelectorAll('#llibreta .opc .b')].every(sobre);
         }), 'Corregeix-la: pantalla enfosquida un 15 %, menys la línia equivocada i les opcions');
