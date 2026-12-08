@@ -616,7 +616,7 @@
        false
       ],
       [
-       "L'errada és que [al membre] de l'esquerra hi hauria d'haver $−3x$.",
+       "L'errada és que [al membre] de l'esquerra hi ha d'haver $−3x$.",
        true
       ]
      ],
@@ -723,7 +723,7 @@
      ],
      "perque": [
       [
-       "L'errada és que [al membre] de la dreta hi hauria d'haver $−4$.",
+       "L'errada és que [al membre] de la dreta hi ha d'haver $−4$.",
        true
       ],
       [
@@ -967,7 +967,7 @@
        false
       ],
       [
-       "Com que el $2$ multiplica la $x$, caldrà passar-lo dividint.",
+       "Com que el $2$ multiplica la $x$, cal passar-lo dividint.",
        true
       ]
      ],
@@ -1092,7 +1092,7 @@
        false
       ],
       [
-       "Com que el $4$ multiplica la $x$, caldrà passar-lo dividint.",
+       "Com que el $4$ multiplica la $x$, cal passar-lo dividint.",
        true
       ]
      ],
@@ -2031,7 +2031,7 @@
        false
       ],
       [
-       "Com que el $−12$ multiplica la $x$, caldrà passar-lo dividint.",
+       "Com que el $−12$ multiplica la $x$, cal passar-lo dividint.",
        true
       ]
      ],
@@ -2591,7 +2591,7 @@
        false
       ],
       [
-       "Com que el $−12$ multiplica la $x$, caldrà passar-lo dividint.",
+       "Com que el $−12$ multiplica la $x$, cal passar-lo dividint.",
        true
       ]
      ],
@@ -2827,7 +2827,7 @@
        false
       ],
       [
-       "El resultat de $−3 + 15$ no és correcte, perquè s'ha equivocat en el signe.",
+       "El resultat de $−3 + 15$ no és correcte: s'ha equivocat en el signe.",
        true
       ],
       [
@@ -2943,7 +2943,7 @@
        false
       ],
       [
-       "$−3$ i $+15$ tenen **signes diferents**: per tant, s'han de restar els seus valors.",
+       "Ha operat com si $−3$ i $+15$ tinguessin el mateix signe.",
        true
       ],
       [
@@ -3061,7 +3061,7 @@
        false
       ],
       [
-       "$−4$ i $+2$ tenen **signes diferents**: per tant, s'han de restar els seus valors.",
+       "Ha operat com si $−4$ i $+2$ tinguessin el mateix signe.",
        true
       ]
      ],
@@ -3321,7 +3321,7 @@
        false
       ],
       [
-       "S'ha equivocat amb el $−7$.",
+       "S'ha equivocat quan ha escrit el $−7$.",
        false
       ],
       [
@@ -3748,7 +3748,7 @@
        false
       ],
       [
-       "S'ha equivocat amb el $−8$.",
+       "S'ha equivocat quan ha escrit el $−8$.",
        false
       ]
      ],
@@ -4465,7 +4465,7 @@
        false
       ],
       [
-       "El resultat de $6x + x$ no és correcte, perquè s'ha equivocat en el signe.",
+       "El resultat de $6x + x$ no és correcte: s'ha equivocat en el signe.",
        false
       ],
       [
@@ -4608,7 +4608,7 @@
        true
       ],
       [
-       "El resultat de $x − 8x$ no és correcte, perquè s'ha equivocat en el signe.",
+       "El resultat de $x − 8x$ no és correcte: s'ha equivocat en el signe.",
        false
       ]
      ],
