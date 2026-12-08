@@ -129,7 +129,12 @@ or «No Per què?» + the true sentence; the chosen wrong sentence appears in th
 message and the current question (`.fase`). While a phase is open, a right answer gives no message in the panel (the
 notebook says it: the box, the ✗, the circle; the live region still announces it), nor does «Per què?» (the folded
 line says it); a «No», a shown term and warnings stay. Messages during the exercise carry no points: the costs are
-only in the end block (David's text review, see «Audit 3», stage N1). After a corrected line the
+only in the end block (David's text review, see «Audit 3», stage N1). «Corregeix-la» is a moment of concentration
+(David, 8/12/2026): the line above is faded too (`enJoc()`), at ≥ 760 px the folded «Per què?» and the question go
+to the left column at the panel's height (`.q-marge`, absolutely positioned: no layout shift; `alMarge()`), so the
+panel holds only the options, and with the three options (not with `escriu=1`) a fixed veil darkens the whole
+viewport by 15 % (`.enfosqueix`, z-index 950, fades in over 0.2 s) while the error line (`.ln.focus`, white) and the
+option buttons stay above it (`.concentra`, z-index 960; `concentra()`). After a corrected line the
 message does not judge: «Línia 2 corregida. Encara en queda una.» (`corregida()`). A label that takes no room (`.etiqueta`, C9):
 «Compara-la amb aquesta» on the line above in the term phase. The end of an example is described in «End of an
 example» below. With the lasso, the first time in a browser (`localStorage` `errades-demo-encercla`) a circle draws

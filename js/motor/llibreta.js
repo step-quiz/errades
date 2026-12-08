@@ -177,7 +177,12 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     }
 
     /** En una fase («Per què?», «Corregeix-la») només compten la línia equivocada i l'anterior. */
-    const enJoc = i => S.actual !== null && (i === S.actual || i === S.actual - 1);
+    // a «Corregeix-la», només la línia equivocada: tota l'atenció en ella i en les opcions
+    const enJoc = i => S.actual !== null && (i === S.actual || (i === S.actual - 1 && S.fase !== 'corregeix'));
+    /** «Corregeix-la» amb opcions: un moment de concentració; la pantalla s'enfosqueix, menys la línia i les opcions. */
+    const concentra = () => !S.fi && S.fase === 'corregeix' && !escriuAra(S, ex, cfg);
+    /** Portàtils i tauletes, a «Corregeix-la»: la pregunta (i «Per què?» plegat) a la columna de l'esquerra. */
+    const alMarge = () => AMPLE.matches && !S.fi && S.fase === 'corregeix';
 
     /** La solució correcta com a última línia de la llibreta: sense número, amb el bolígraf del professor i el «=» alineat. */
     function solucioHTML() {
@@ -200,6 +205,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         if (S.sel === i) cls += ' sel';
         if (trobada && S.corregides[i]) cls += ' tat';
         if (S.fase === 'terme' && i === S.actual - 1) cls += ' ref';
+        if (concentra() && i === S.actual) cls += ' focus';
         let marques = '';
         if (trobada) marques += `<span class="mk e" title="Línia amb errada">✗</span>`;
         else if (revisada || bonaFinal) marques += '<span class="mk c" title="Línia correcta">✓</span>';
@@ -242,10 +248,13 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             r = S.respostes[i] || {},
             ara = S.actual === i && !S.fi && S.fase !== 'busca';
         let h = '';
-        if (e && ara && r.perque !== undefined) h += perquePlegat(e, r.perque);
+        const pl = e && ara && r.perque !== undefined ? perquePlegat(e, r.perque) : '';
+        const marge = ara && alMarge();
+        if (marge) h += `<div class="q-marge">${pl}<h3>${esc(preguntaCorregeix())}</h3></div>`;
+        else h += pl;
         if (!ara || (S.msg.tipus !== 'encert' && S.msg.de !== 'perque')) h += msgHTML();
         if (ara) h += faseHTML();
-        return `<div class="sota"><div class="bloc">${h}</div></div>`;
+        return `<div class="sota"><div class="bloc${marge ? ' amb-marge' : ''}">${h}</div></div>`;
     }
 
     /** Què ha de fer ara l'alumne, a les fases; a la fase de buscar, la consigna del David. */
@@ -317,6 +326,9 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         }</div>`;
     }
 
+    const preguntaCorregeix = () =>
+        escriuAra(S, ex, cfg) ? 'Com hauria de ser el terme encerclat per ser correcte?' : `Com hauria de quedar la línia ${S.actual} per ser correcta?`;
+
     function faseHTML() {
         const e = ex.errades[S.actual];
         // errades compensades: la línia s'ha de comparar amb la de sobre tal com està escrita
@@ -329,7 +341,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
                 .map(([t], j) => `<button type="button" class="b" data-pq="${j}">${txt(t)}</button>`)
                 .join('')}</div></div>`;
         if (escriuAra(S, ex, cfg))
-            return `<div class="fase escriu"><h3>Com hauria de ser el terme encerclat per ser correcte?</h3>${avis}
+            return `<div class="fase escriu">${alMarge() ? '' : `<h3>${esc(preguntaCorregeix())}</h3>`}${avis}
 <form class="escriu-fila" data-escriu><label class="vh" for="escrit">El terme correcte</label>
 <input id="escrit" class="escrit" type="text" autocomplete="off" spellcheck="false" inputmode="${esTactil() ? 'none' : 'text'}" placeholder="per exemple, ${T.exemple}">
 <button type="submit" class="b pri">Comprova</button></form>
@@ -337,7 +349,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
                 .map(k => `<button type="button" class="b tk" data-k="${k}">${k}</button>`)
                 .join('')}</div></div>`;
         if (S.fase === 'corregeix')
-            return `<div class="fase"><h3>Com hauria de quedar la línia ${S.actual} per ser correcta?</h3>${avis}<div class="opc">${e.opcions
+            return `<div class="fase">${alMarge() ? '' : `<h3>${esc(preguntaCorregeix())}</h3>`}${avis}<div class="opc">${e.opcions
                 .map(([t], j) => `<button type="button" class="b mat" data-co="${j}">${fm(t)}</button>`)
                 .join('')}</div></div>`;
         return '';
@@ -403,6 +415,9 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         const final = S.fi ? respostesFinal(S, ex) : null;
         if (final) h += final.html;
         h += barraHTML();
+        // un vel sobre tota la pantalla; la línia equivocada i les opcions hi queden per sobre (css: .concentra)
+        if (concentra()) h += '<div class="enfosqueix" aria-hidden="true"></div>';
+        contenidor.classList.toggle('concentra', concentra());
         contenidor.innerHTML = h;
         bloqueig = performance.now() + BLOQUEIG_MS;
         alinea();
