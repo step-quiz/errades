@@ -131,7 +131,12 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    (slug `25d8360a-cc1a-4ceb-90b2-fe96d414de9b`; db `tria/<id>` = `{forma, triat, genere, grup, propi?}` (only names
    he touched; the 20 current names start selected), `opcions/general` = `{banc: 'reparteix'|'fixos', comentari}`,
    `rep/general` = Claude). Then
-   stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
+   stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences, in progress:
+   artifact «Frases certes massa llargues» https://claude.ai/artifact/91t6WKk39rp98gXdyAMcF8 (slug
+   `40e898ff-4a2a-42e7-be9a-97dec9b2ebcf`; db `frases/<id>` = `{original, nou, canviada}` (editor templates, apply in
+   `eines/frases-editor/dades.json` + `exporta.mjs`), `grups/<g>` = `{comentari}`, `rep/<id>` = Claude). Groups: the
+   situations where the true sentence is almost always the longest (OI1/OI3/OI4, ST1, ST2, CAL1, CAL2, SC1, SAP) or
+   always the shortest (CO; CU 47 %), measured over 3000 generated examples, levels 1–5; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).
 1. David tests the published site with pupils; expect feedback rounds.
