@@ -99,14 +99,16 @@ from under it. On screens up to 720 px high (Chromebooks), lines are 48 px and t
 
 Every addition makes the screen fuller for a 13–15-year-old. Before adding a control, a chip, a label or a
 sentence, look for one to remove or merge; prefer plain text to boxed «pills»; show only what the current step
-needs (e.g. the chips were merged, answered questions keep only two options, the steps are plain text).
+needs (e.g. «Trobades» and the attempts are plain text, an answered «Per què?» folds into one line, a right answer
+gives no message: the notebook marks say it).
 
 ## Nothing moves by itself (audit, 28/11/2026)
 
 David's rule: no small layout movements. The left column of every line (`--aside`: 15 rem at ≥ 1000 px, where the
-activity page widens to 1140 px; 7.5 rem below; 0 on phones, 1.75 rem there with the lasso) holds «Comprova» and,
-on wide screens, the messages of the search phase (`.msg-cv`, absolutely positioned: from the line down, or upwards
-on the last two lines). Below 1000 px those messages (and, on phones, «Comprova») go to a fixed bar at the bottom
+activity page widens to 1140 px; 12 rem at 760–999 px (tablets, page 1040 px); 7.5 rem below; 0 on phones, 1.75 rem
+there with the lasso) holds «Comprova» and, at ≥ 760 px (`AMPLE` in `llibreta.js`), the messages of the search phase
+(`.msg-cv`, absolutely positioned: from the line down, or upwards on the last two lines). Below 760 px those messages
+(and, on phones, «Comprova») go to a fixed bar at the bottom
 (`.barra-msg`, with the line number); the page always reserves its space (`.pagina.activitat`). The phases
 (term, «Per què?», «Corregeix-la») still open under the line. `scrollbar-gutter: stable`; `.linies` keeps a right
 padding so a selected line's border never touches the scrollbar; on phones the ✓/✗ is a badge on the line number.
@@ -117,18 +119,25 @@ detected with `any-pointer: coarse`, so a touch Chromebook in laptop mode also g
 
 ## Feedback (audit, 28/11/2026, stage 2)
 
-Beside the notebook's first sentence, two chips: «Trobades: 0 de 1» («Trobades: 0» when the count is not
-announced) and «Intents: ●●○» (the attempts left of `maxintents`, audit C3); under it, the steps of each error as
-the instruction (the «Línia › Terme › Per què › Corregeix» step trail of audit C1 was removed on 7/12/2026, David: less on screen): David's search instruction, or the current phase's
-(`consignaFase()`); both are stacked in one grid cell (`.ins-pila`), the hidden one keeps its height, so the header
-never changes height. Under the line, one block (`.bloc`, C2): the questions already answered (`.resposta`: only the
-chosen option, grey (not struck through since audit 3, B2: the line crossed the «−» signs and fraction bars), and the right one, lilac, with «la teva» / «la correcta» / «la teva: és la
-correcta», C6; `S.respostes`),
-the message (what just happened) and the current question (`.fase`). A label that takes no room (`.etiqueta`, C9):
+Beside the notebook's first sentence, in plain text (class `.chip`, no box): «Trobades: 1 de 2» only when the
+sentence does not already say it (two errors, or «Trobades: 1» when the count is not announced), and the attempts
+left in words, «Et queden 2 intents.» / «Et queda 1 intent.» (`TEXTOS_ETAPA2.intents`). Under it, David's search
+instruction; in the phases and at the end it is hidden but keeps its height (`.ins-pila`), so the header never
+changes height: the phase question is only in the panel (its `h3`); screen readers still hear `consignaFase()`.
+Under the line, one block (`.bloc`): an answered «Per què?» folded into one plain-text line (`.plegat`: «Bé Per què?»
+or «No Per què? (1 punt menys)» + the true sentence; the chosen wrong sentence appears in the end block), the
+message and the current question (`.fase`). While a phase is open, a right answer gives no message in the panel (the
+notebook says it: the box, the ✗, the circle; the live region still announces it), nor does «Per què?» (the folded
+line says it); a «No», a shown term and warnings stay. Every failed attempt says its cost in the moment, with the
+words of the end block: «Aquesta línia ja és correcta (2 punts menys).», a wrong term, a wrong «No hi ha cap
+errada» (`ambCost()` in `estat.js`, inserted before the first «.»/«:» outside `$…$`). After a corrected line the
+message does not judge: «Línia 2 corregida. Encara en queda una.» (`corregida()`). A label that takes no room (`.etiqueta`, C9):
 «Compara-la amb aquesta» on the line above in the term phase. The end of an example is described in «End of an
 example» below. With the lasso, the first time in a browser (`localStorage` `errades-demo-encercla`) a circle draws
 itself around the statement (line 0: no hint) with a caption (C8). Each example is an «Exercici» (`Exercici 1 de 6`,
-C11); the band at its end always says «Exercici finalitzat» and the points (C4). All the new fixed texts are in
+C11); the band at its end always says «Exercici finalitzat» and the points (C4). The band is neutral (white, grey
+border, dark title, points in blue: an override in `css/pagina.css`, because `css/seguent.css` is shared): lilac is
+kept for the real student's answers. All the new fixed texts are in
 `TEXTOS_ETAPA2` (`js/motor/llibreta-text.js`).
 
 ## End of an example (audit 3, stage 3c)
@@ -234,6 +243,15 @@ lasso strip blanked; R1 one section per error; R2 «Per què?» kept as «Bé» 
 final message; R4 each «No» carries its points. N1 (lilac used for the band and the progress dots too) «En parlem»:
 David wants to improve how information is shown during the whole exercise, not only at the end (next review). N2 «No»:
 phones are not a priority (laptops and tablets first). See «End of an example».
+
+Stage N1 (information during the exercise; requested by David on 8/12/2026): review artifact «Durant l'exercici ·
+Localitza l'errada» https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa (slug `b3005343-4484-481c-af2d-9183d19336c1`;
+db `respostes/<id>`, `rep/<id>`, `general/general`). Approved: P1 the top instruction hidden in the phases (question
+only in the panel); P2 no success message in the panel during the phases; P3 (David: «what you think best») the
+answered «Per què?» folded into one line; P4 a neutral message between errors; M1 option C, the left-margin message
+column also on tablets (≥ 760 px); M2 the cost of each failed attempt said in the moment; C1 «Trobades» only when
+useful, attempts in words without a box; V1 neutral final band. General comment: margins, fonts and padding must
+keep the student on finding errors and on knowing whether they were right; no long sentences. See «Feedback».
 
 ## Audit 2 (28/11/2026), stage 1
 

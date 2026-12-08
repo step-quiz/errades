@@ -34,7 +34,7 @@
  * DEPENDÈNCIES: js/comu/punts.js.
  * ============================================================================
  */
-import { puntsAmbErrors } from '../comu/punts.js';
+import { puntsAmbErrors, PUNTS_MAX } from '../comu/punts.js';
 import { escrivible, correcte } from './escriure.js';
 
 export const CONFIG_PER_DEFECTE = { anuncia: true, perque: true, corregeix: true, escriu: false, maxIntents: 3 };
@@ -58,6 +58,21 @@ export function nouEstat() {
 /** Apunta un pas al registre (una sessió desada abans que hi hagués registre no en porta). */
 const apunta = (S, pas) => (S.registre || (S.registre = [])).push(pas);
 
+/** Els punts que treu cada intent fallat (una línia bona, un terme bo, «No hi ha cap errada» quan n'hi ha). */
+export const PUNTS_PER_ERROR = PUNTS_MAX - puntsAmbErrors(1);
+/**
+ * El cost d'un intent fallat, dit en el moment, amb les mateixes paraules que el bloc del final: «Aquesta línia ja és
+ * correcta (2 punts menys).» Va abans del primer punt o dos punts de fora de les fórmules ($…$).
+ */
+export function ambCost(t) {
+    const cost = ` (${PUNTS_PER_ERROR} punts menys)`;
+    let dins = false;
+    for (let k = 0; k < t.length; k++) {
+        if (t[k] === '$') dins = !dins;
+        else if (!dins && (t[k] === '.' || t[k] === ':') && (k === t.length - 1 || /\s/.test(t[k + 1]))) return t.slice(0, k) + cost + t.slice(k);
+    }
+    return t + cost;
+}
 /** Una resposta equivocada a «Per què?» o a «Corregeix-la» treu aquests punts. */
 export const PUNTS_PER_FALLADA = 1;
 export const punts = S => (S.ajuda.length ? 0 : Math.max(0, puntsAmbErrors(S.errors) - PUNTS_PER_FALLADA * S.fallades));
@@ -166,7 +181,7 @@ export function comprova(S, ex, cfg = CONFIG_PER_DEFECTE) {
                 return faseSeguent(S, ex, cfg, 'Molt bé, has localitzat la línia i el terme on hi ha l\'errada.');
             }
             apunta(S, { t: 'terme', e: i, ok: false, js: lt, llac: true });
-            return termeFallat(S, ex, cfg, "Has localitzat la línia correctament, però no el terme. Has de localitzar el terme on hi ha l'errada.");
+            return termeFallat(S, ex, cfg, ambCost("Has localitzat la línia correctament, però no el terme. Has de localitzar el terme on hi ha l'errada."));
         }
         // Una línia amb un sol terme possible (a més d'una x sola), com «x = 5/35»: la fase del terme no fa pensar
         // res, i el terme s'encercla sol
@@ -191,7 +206,7 @@ export function comprova(S, ex, cfg = CONFIG_PER_DEFECTE) {
         return acaba(S);
     }
     S.revisades.push(i);
-    let t = ex.correctes[i] || 'En aquesta línia no hi ha cap errada.';
+    let t = ambCost(ex.correctes[i] || 'En aquesta línia no hi ha cap errada.');
     if (S.errors >= 2 && p.length) t += '\n' + direccio(S, ex, i);
     S.msg = { tipus: 'noEncert', text: t };
     S.msgLinia = i;
@@ -199,14 +214,14 @@ export function comprova(S, ex, cfg = CONFIG_PER_DEFECTE) {
 }
 
 /** Després de trobar la línia (i el terme): «Per què?», «Corregeix-la» o, sense fases, s'acaba. */
-function faseSeguent(S, ex, cfg, text) {
+function faseSeguent(S, ex, cfg, text, tipus = 'encert') {
     const i = S.actual;
     if (cfg.perque) {
         S.fase = 'perque';
-        S.msg = { tipus: 'encert', text };
+        S.msg = { tipus, text };
         return S;
     }
-    S.msg = { tipus: 'encert', text: `${text} ${ex.errades[i].expl}` };
+    S.msg = { tipus, text: `${text} ${ex.errades[i].expl}` };
     if (cfg.corregeix) {
         S.fase = 'corregeix';
         S.intentsEscriu = 0;
@@ -227,7 +242,7 @@ export function triaTerme(S, ex, cfg, j) {
         S.termes[i] = true;
         return faseSeguent(S, ex, cfg, bons.length > 1 ? 'Has trobat un dels termes equivocats. Ja hem encerclat els dos termes equivocats.' : 'Has trobat el terme equivocat.');
     }
-    return termeFallat(S, ex, cfg, "No és aquest el terme que busquem: troba el terme on hi ha l'errada.");
+    return termeFallat(S, ex, cfg, ambCost("No és aquest el terme que busquem: troba el terme on hi ha l'errada."));
 }
 
 /**
@@ -242,8 +257,9 @@ function termeFallat(S, ex, cfg, text) {
         S.termes[i] = true;
         apunta(S, { t: 'termeEnsenyat', e: i });
         if (!S.ajuda.includes(i)) S.ajuda.push(i);
-        if (bons.length > 1) return faseSeguent(S, ex, cfg, `Els termes equivocats són els que ara estan encerclats, ${bons.map(k => `$${ex.linies[i][k]}$`).join(' i ')}.`);
-        return faseSeguent(S, ex, cfg, `El terme equivocat és el que ara està encerclat, $${ex.linies[i][bons[0]]}$.`);
+        // un terme ensenyat no és un encert: el missatge es queda a la vista (els encerts els diu la llibreta)
+        if (bons.length > 1) return faseSeguent(S, ex, cfg, `Els termes equivocats són els que ara estan encerclats, ${bons.map(k => `$${ex.linies[i][k]}$`).join(' i ')}.`, 'noEncert');
+        return faseSeguent(S, ex, cfg, `El terme equivocat és el que ara està encerclat, $${ex.linies[i][bons[0]]}$.`, 'noEncert');
     }
     S.msg = { tipus: 'noEncert', text };
     return S;
@@ -256,7 +272,8 @@ export function triaPerque(S, ex, cfg, j) {
     S.respostes[S.actual] = { ...S.respostes[S.actual], perque: j };
     apunta(S, { t: 'perque', e: S.actual, j, ok: bona });
     if (!bona) S.fallades++;
-    S.msg = { tipus: bona ? 'encert' : 'noEncert', text: (bona ? 'És cert. ' : 'No és cert. ') + e.expl };
+    // de: 'perque': a «Corregeix-la», la llibreta el substitueix per la línia plegada de «Per què?»
+    S.msg = { tipus: bona ? 'encert' : 'noEncert', text: (bona ? 'És cert. ' : 'No és cert. ') + e.expl, de: 'perque' };
     if (cfg.corregeix) {
         S.fase = 'corregeix';
         S.intentsEscriu = 0;
@@ -277,14 +294,14 @@ export function escriuCorreccio(S, ex, cfg, text) {
     if (correcte(text, bo)) {
         S.corregides[S.actual] = true;
         S.msg = { tipus: 'encert', text: 'Molt bé.' };
-        return despres(S, ex, cfg);
+        return corregida(S, ex, cfg);
     }
     S.intentsEscriu++;
     S.fallades++;
     if (S.intentsEscriu >= 2) {
         S.corregides[S.actual] = true;
         S.msg = { tipus: 'noEncert', text: `No. Havia de ser $${bo}$, i la línia quedaria així: $${e.bona}$.` };
-        return despres(S, ex, cfg);
+        return corregida(S, ex, cfg);
     }
     S.msg = { tipus: 'noEncert', text: 'No és així. Torna-ho a provar.' };
     return S;
@@ -301,7 +318,18 @@ export function triaCorreccio(S, ex, cfg, j) {
     S.msg = bona
         ? { tipus: 'encert', text: 'Molt bé.' }
         : { tipus: 'noEncert', text: `No. La línia havia de quedar, per exemple, així: $${e.bona}$.` };
-    return despres(S, ex, cfg);
+    return corregida(S, ex, cfg);
+}
+
+/**
+ * Una línia corregida i l'exercici continua: un missatge que no valora (el «Molt bé.» només parlava de
+ * «Corregeix-la»; com ha anat cada pas, ho diu el bloc del final). La línia bona ja és a la llibreta, en vermell.
+ */
+function corregida(S, ex, cfg) {
+    const k = S.actual;
+    despres(S, ex, cfg);
+    if (!S.fi) S.msg = { tipus: 'info', text: `Línia ${k} corregida.${cfg.anuncia && pendents(S, ex).length ? ' Encara en queda una.' : ''}` };
+    return S;
 }
 
 function despres(S, ex, cfg) {
@@ -330,7 +358,7 @@ export function capMes(S, ex, cfg = CONFIG_PER_DEFECTE) {
     if (S.errors >= cfg.maxIntents) return ensenya(S, ex, cfg, p[0]);
     S.msg = {
         tipus: 'noEncert',
-        text: S.trobades.length ? "Encara n'hi ha alguna més. Torna-ho a repassar." : "N'hi ha alguna. Torna-ho a mirar línia per línia.",
+        text: ambCost(S.trobades.length ? "Encara n'hi ha alguna més. Torna-ho a repassar." : "N'hi ha alguna. Torna-ho a mirar línia per línia."),
     };
     return S;
 }

@@ -45,20 +45,14 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 }
 .chips {
     display: flex;
-    gap: 8px;
+    gap: 4px 16px;
     flex-wrap: wrap;
 }
-.chip.intents .punts-i {
-    letter-spacing: 1px;
-    color: var(--blau);
-}
+/* «Trobades» i els intents, en text pla i sense requadre: una pantalla tranquil·la */
 .chip {
-    font-size: 14px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1.5px solid var(--vora);
+    font-size: 15px;
+    color: var(--text-suau);
     white-space: nowrap;
-    background: var(--paper);
 }
 /* Cada línia va dins d'una .fila: a l'esquerra, la columna on surt «Comprova» quan la línia està triada */
 .fila {
@@ -151,7 +145,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 .dibuixant .barra-msg .b {
     visibility: hidden;
 }
-@media (max-width: 999px) {
+@media (max-width: 759px) {
     .pagina.activitat {
         padding-bottom: 160px;
     }
@@ -197,6 +191,15 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 .llibreta.prioritat .ex {
     grid-template-columns: var(--ma, max-content) 1.6rem var(--mb, max-content);
     justify-content: center;
+}
+/* Portàtils i tauletes: una columna a l'esquerra per al missatge de la línia triada, al costat de la línia */
+@media (min-width: 760px) {
+    .llibreta {
+        --aside: 12rem;
+    }
+    .pagina.activitat {
+        max-width: 1040px;
+    }
 }
 @media (min-width: 1000px) {
     .llibreta {
@@ -276,8 +279,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
     margin: -4px 0 0;
     color: var(--text-suau);
 }
-/* La consigna: la del David i la de la fase d'ara, una sobre l'altra; la que no toca, amagada però ocupant lloc,
-   perquè l'alçada no canviï mai (regla «res no es mou») */
+/* La consigna de buscar: a les fases i en acabar, amagada però ocupant lloc, perquè l'alçada no canviï mai */
 .ins-pila {
     display: grid;
 }
@@ -442,7 +444,7 @@ html .dibuixant button.ln:hover {
     padding-right: 16px;
 }
 /* A les pantalles amples tot hi cap, i el missatge de la columna de l'esquerra pot sortir de la seva fila */
-@media (min-width: 1000px) {
+@media (min-width: 760px) {
     .linies {
         overflow: visible;
     }
@@ -695,63 +697,25 @@ i {
     margin: 0;
 }
 .bloc > .msg + .fase,
-.bloc > .resposta + .msg,
-.bloc > .resposta + .resposta {
+.bloc > .plegat + .msg,
+.bloc > .plegat + .fase {
     margin-top: 14px;
 }
-/* Una pregunta ja contestada: totes les opcions, desactivades; la triada i la correcta, amb text (lila =
-   correcte, gris = no; mai vermell ni verd) */
-.resposta-t {
-    margin: 0 0 6px;
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--text-suau);
-}
-.resp {
-    list-style: none;
+/* «Per què?» ja contestat, plegat en una línia de text: lila si era bé, gris si no (sempre amb la paraula) */
+.plegat {
     margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 4px;
-}
-.resp li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    padding: 6px 12px;
-    border: 1.5px solid var(--vora);
-    border-radius: 10px;
     font-size: 15px;
     line-height: 1.45;
     color: var(--text-suau);
 }
-.resp li .tx.mat {
-    font: 19px var(--lletra-alumne);
-    color: var(--tinta);
-}
-.resp li.triada {
-    background: var(--noencert-fons);
-    border-color: var(--noencert);
-}
-/* Sense ratlla: sobre una fórmula, la ratlla travessava els «−» i les ratlles de
-   fracció («5x = −2» es llegia «−5x = −2»). El fons gris i l'etiqueta «la teva» ja diuen que no era la bona. */
-.resp li.bona {
-    background: var(--encert-fons);
-    border-color: var(--encert);
-    color: var(--text);
-}
-.resp li.bona .tx {
-    text-decoration: none;
-}
-.resp .et {
-    margin-left: auto;
-    font: 700 12px var(--lletra-ui);
-    white-space: nowrap;
+.plegat .pl-v {
     color: var(--noencert);
 }
-.resp li.bona .et {
+.plegat.si .pl-v {
     color: var(--encert);
+}
+.plegat .pl-certa {
+    color: var(--text);
 }
 .fase h3 {
     margin: 0 0 10px;
