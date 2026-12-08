@@ -229,7 +229,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         const T2 = TEXTOS_ETAPA2,
             bona = !!(e.perque[j] && e.perque[j][1]),
             certa = e.perque.find(([, b]) => b);
-        return `<p class="plegat ${bona ? 'si' : 'no'}"><b class="pl-v">${esc(bona ? T2.be : T2.no)}</b> ${esc(bona ? T2.perque2 : T2.perqueMenys)} <span class="pl-certa">${txt(certa[0])}</span></p>`;
+        return `<p class="plegat ${bona ? 'si' : 'no'}"><b class="pl-v">${esc(bona ? T2.be : T2.no)}</b> ${esc(T2.perque2)} <span class="pl-certa">${txt(certa[0])}</span></p>`;
     }
 
     /**

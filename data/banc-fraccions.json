@@ -934,7 +934,7 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
     "3": "En aquesta línia tots els càlculs són correctes."
    },
    "nota": null,
@@ -1044,7 +1044,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "2": "En aquesta línia tots els càlculs són correctes.",
     "4": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
    },
@@ -1259,7 +1259,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "2": "En aquesta línia tots els càlculs són correctes.",
     "4": "Aquesta línia és correcta: $10 + 1 = 11$, i el denominador no canvia."
    },
@@ -2146,7 +2146,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "2": "En aquesta línia tots els càlculs són correctes.",
     "3": "Aquesta línia és correcta: ha simplificat la fracció dividint entre $2$."
    },

@@ -794,8 +794,8 @@ export function perQueBona(op, abans) {
         case 'inv':
             return 'Aquesta línia és correcta.';
         default:
-            // tra, red1, red2 (el David: «Aquesta línia ja és correcta»)
-            return 'Aquesta línia ja és correcta.';
+            // tra, red1, red2
+            return 'En aquesta línia no hi ha cap errada.';
     }
 }
 

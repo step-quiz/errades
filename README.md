@@ -121,16 +121,15 @@ detected with `any-pointer: coarse`, so a touch Chromebook in laptop mode also g
 
 Beside the notebook's first sentence, in plain text (class `.chip`, no box): «Trobades: 1 de 2» only when the
 sentence does not already say it (two errors, or «Trobades: 1» when the count is not announced), and the attempts
-left in words, «Et queden 2 intents.» / «Et queda 1 intent.» (`TEXTOS_ETAPA2.intents`). Under it, David's search
+left in words, «Queden 2 intents.» / «Queda 1 intent.» / «Cap intent restant.» (`TEXTOS_ETAPA2.intents`). Under it, David's search
 instruction; in the phases and at the end it is hidden but keeps its height (`.ins-pila`), so the header never
 changes height: the phase question is only in the panel (its `h3`); screen readers still hear `consignaFase()`.
 Under the line, one block (`.bloc`): an answered «Per què?» folded into one plain-text line (`.plegat`: «Bé Per què?»
-or «No Per què? (1 punt menys)» + the true sentence; the chosen wrong sentence appears in the end block), the
+or «No Per què?» + the true sentence; the chosen wrong sentence appears in the end block), the
 message and the current question (`.fase`). While a phase is open, a right answer gives no message in the panel (the
 notebook says it: the box, the ✗, the circle; the live region still announces it), nor does «Per què?» (the folded
-line says it); a «No», a shown term and warnings stay. Every failed attempt says its cost in the moment, with the
-words of the end block: «Aquesta línia ja és correcta (2 punts menys).», a wrong term, a wrong «No hi ha cap
-errada» (`ambCost()` in `estat.js`, inserted before the first «.»/«:» outside `$…$`). After a corrected line the
+line says it); a «No», a shown term and warnings stay. Messages during the exercise carry no points: the costs are
+only in the end block (David's text review, see «Audit 3», stage N1). After a corrected line the
 message does not judge: «Línia 2 corregida. Encara en queda una.» (`corregida()`). A label that takes no room (`.etiqueta`, C9):
 «Compara-la amb aquesta» on the line above in the term phase. The end of an example is described in «End of an
 example» below. With the lasso, the first time in a browser (`localStorage` `errades-demo-encercla`) a circle draws
@@ -188,7 +187,7 @@ drawn (dashed, translucent blue `--traca`, audit F3) until «Comprova». While t
 looks selected or hovered and «Comprova» is hidden: the line is marked only when the finger lifts. On a hit (`comprova`):
 if a remembered term is a wrong term, the message is «Molt bé, has localitzat la línia i el terme…» and the term
 phase is skipped; if only correct terms were enclosed, the line counts as found but it is a failed attempt and the
-term phase runs («Has localitzat la línia correctament, però no el terme…»). With no enclosed term (or a tap /
+term phase runs («L'errada està en aquesta línia, però encara has de localitzar el terme…»). With no enclosed term (or a tap /
 mouse click) the term phase runs without losing points.
 
 **Term phase (every level, David 26/11/2026).** After the line is found, its terms become buttons in place, with
@@ -252,6 +251,11 @@ answered «Per què?» folded into one line; P4 a neutral message between errors
 column also on tablets (≥ 760 px); M2 the cost of each failed attempt said in the moment; C1 «Trobades» only when
 useful, attempts in words without a box; V1 neutral final band. General comment: margins, fonts and padding must
 keep the student on finding errors and on knowing whether they were right; no long sentences. See «Feedback».
+Text review of N1 (artifact «Textos de durant l'exercici», https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug
+`23abe46f-f4c8-4f1c-8dc2-956933279ac4`): David removed every «(n punts menys)» from the messages of the moment (M2 is
+withdrawn: costs only in the end block), and rewrote the attempts («Queden 3 intents.»), the wrong-term messages,
+«No hi ha cap errada» when there is one, and the default correct-line sentence («En aquesta línia no hi ha cap
+errada.», also in the generators and both banks; fingerprints updated, verified to differ only in that sentence).
 
 ## Audit 2 (28/11/2026), stage 1
 
@@ -443,7 +447,7 @@ shortest 29 %. C3 names the fraction and its correct numerator («el numerador d
 `llista` when several fractions change); C5 writes the correct denominator `d·d` (both denominators are equal in that rule).
 Correct-line texts (L1, R5): common denominator (L1-1), numerators (L1-2), product (L1-3, R5-2), inverse (R5-1),
 computed products (L1-5), simplification (L1-6; «les fraccions» for several), bracket (L1-7), whole as `n/1` (L1-8);
-anything else «Aquesta línia ja és correcta.». L1-9 is unused: the pupil never reduces a sum before a product.
+anything else «En aquesta línia no hi ha cap errada.». L1-9 is unused: the pupil never reduces a sum before a product.
 
 ## How the generator works
 
@@ -469,8 +473,8 @@ anything else «Aquesta línia ja és correcta.». L1-9 is unused: the pupil nev
    denominador». The «membre» markers stay in the example and the page resolves them
    (`exempleAmbParaula`, URL `membre`). Every rule has a situation (deactivated ones too, hidden in the editor);
    a rule without one makes `frasesErrada` throw. 3 «Corregeix-la» options (the
-   correct line and two wrong ones), and, for each correct line, a short texts David chose (audit 2, P7, review artifact L1–L6, 28/11/2026): equations: transposing and reducing «Aquesta
-   línia ja és correcta.»; distributive «En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva
+   correct line and two wrong ones), and, for each correct line, a short texts David chose (audit 2, P7, review artifact L1–L6, 28/11/2026): equations: transposing and reducing «En aquesta
+   línia no hi ha cap errada.» (was «Aquesta línia ja és correcta.» until the N1 text review); distributive «En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva
    correctament.»; denominators «Aquesta línia és correcta: ha multiplicat [els dos membres] de l'equació per $m$.» (m =
    lcm); sign change «Aquesta línia és correcta: ha canviat el signe de tots els termes.»; dividing, simplifying, x in the
    denominator «Aquesta línia és correcta.» (`perQueBona(op, abans)`, exported; `eines/frases-editor/banc.mjs` rewrites the
