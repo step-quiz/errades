@@ -51,7 +51,7 @@ de l'anterior, encercla-la; si no n'hi ha cap, indica-ho.» (`js/motor/llibreta.
 | E4 | No final correct chain. **Changed 2026-11-25:** once the error is corrected, the lines that follow are faded to 25 % between two big black parentheses (STATE.md). During «Per què?»/«Corregeix-la» only the wrong line and the one above stay unfaded, and they, the message and the options are kept on screen. |
 | E5 | 10 points per example, −2 per correct line marked as wrong, floor 0; 0 if the error had to be shown. Each wrong answer in «Per què?» or «Corregeix-la» costs 1 more point (audit C5-A, 28/11/2026; before, they did not count). Same rule as `operacions/js/punts.js` (`puntsAmbErrors`) and the «Següent» band. |
 | G8 | Lines are numbered **0, 1, 2…**; line 0 is the statement: no circle, not-allowed cursor, cannot be selected. A circled number = still a candidate; checked lines lose the circle (2026-11-25). |
-| F1 | Wrong tap on a correct line → the correct-line text of that step (David's short texts since audit 2, P7: «Aquesta línia ja és correcta.», «En aquesta línia no hi ha cap errada.»…; README «How an example is built»); mark it ✓ (layer C), lock it. Selecting another line clears the message. |
+| F1 | Wrong tap on a correct line → the correct-line text of that step (David's short texts since audit 2, P7: «En aquesta línia no hi ha cap errada.», «Aquesta línia és correcta: …»…; README «How an example is built»); mark it ✓ (layer C), lock it. Selecting another line clears the message. |
 | F2/F3 | Ladder: 1st miss = F1; 2nd miss = F1 + direction («L'errada és més amunt/avall», or «Hi ha dues errades: una més amunt i l'altra més avall»); at `maxintents` = show the (next) error («L'errada era a la línia k.»), example worth 0 (the «amb ajuda» mark was removed on 2026-11-27). `maxintents` default **3** here (operacions default is 4); wrong terms in the term phase count too. |
 | F4, F5 | **No** hints (per-line solution; substitution). |
 | N2 | Error-free examples only when the teacher enables them → R5 (`noerrors=1`). |
@@ -121,7 +121,7 @@ Static site, ES modules (needs a local server for testing, like `operacions`). N
            "bona": "2x + 8 = 13 − 7x",
            "opcions": [["2x + 6 = 13 − 7x", false], ["x + 8 = 13 − 7x", false], ["2x + 8 = 13 − 7x", true]] }
   },
-  "correctes": { "2": "Aquesta línia ja és correcta." },
+  "correctes": { "2": "En aquesta línia no hi ha cap errada." },
   "nota": null
 }
 ```
@@ -254,8 +254,8 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
   «Bé»/«No», the cost of each «No» and one section per error. README «End of an example».
 - During the exercise (review artifact «Durant l'exercici», 8/12/2026, P1–P4, M1, M2, C1, V1): the phase question
   only in the panel; no success message during the phases (the notebook marks say it); the answered «Per què?»
-  folded into one line; «Línia k corregida. Encara en queda una.» between errors; each failed attempt says «(2 punts
-  menys)»; search messages in the left column from 760 px; «Trobades» only when useful, attempts in words; neutral
+  folded into one line; «Línia k corregida. Encara en queda una.» between errors; no points in the messages of
+  the moment (M2 withdrawn in the text review: costs only in the end block); search messages in the left column from 760 px; «Trobades» only when useful, attempts in words; neutral
   final band. README «Feedback».
   With unannounced count the student must press «No hi ha cap més errada» / «No hi ha cap errada».
 - Messages: second person singular, Catalan, short, with TeX for maths (David's caption rules in

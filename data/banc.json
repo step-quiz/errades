@@ -86,8 +86,8 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "4": "Aquesta línia és correcta.",
     "5": "Aquesta línia és correcta."
    },
@@ -213,8 +213,8 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "4": "Aquesta línia és correcta.",
     "5": "Aquesta línia és correcta."
    },
@@ -351,9 +351,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -502,9 +502,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -637,7 +637,7 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -752,7 +752,7 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -864,7 +864,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -989,9 +989,9 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta."
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada."
    },
    "nota": null,
    "solucio": "x = 5",
@@ -1113,8 +1113,8 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
-    "2": "Aquesta línia ja és correcta."
+    "1": "En aquesta línia no hi ha cap errada.",
+    "2": "En aquesta línia no hi ha cap errada."
    },
    "nota": null,
    "solucio": "x = −6",
@@ -1242,9 +1242,9 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "6": "Aquesta línia és correcta."
    },
    "nota": null,
@@ -1381,8 +1381,8 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta."
    },
    "nota": null,
@@ -1501,8 +1501,8 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
-    "2": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
+    "2": "En aquesta línia no hi ha cap errada.",
     "4": "Aquesta línia és correcta."
    },
    "nota": null,
@@ -1619,8 +1619,8 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta."
    },
    "nota": null,
@@ -1761,9 +1761,9 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
-    "5": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
+    "5": "En aquesta línia no hi ha cap errada.",
     "6": "Aquesta línia és correcta.",
     "7": "Aquesta línia és correcta."
    },
@@ -2052,9 +2052,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta."
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada."
    },
    "nota": null,
    "solucio": "x = 1",
@@ -2240,8 +2240,8 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -2429,7 +2429,7 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "3": "Aquesta línia ja és correcta.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -2612,9 +2612,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta."
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada."
    },
    "nota": "La solució $x = −4$ és correcta, però durant la resolució s'han comès dues errades que es compensen. Per tant, la resolució és incorrecta, encara que doni la solució correcta per casualitat.",
    "solucio": "x = −4",
@@ -2719,9 +2719,9 @@
    "errades": {},
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -2852,7 +2852,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -2968,7 +2968,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -3082,7 +3082,7 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -3212,8 +3212,8 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -3346,7 +3346,7 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
     "3": "Aquesta línia és correcta.",
     "4": "Aquesta línia és correcta."
    },
@@ -3480,8 +3480,8 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -3630,9 +3630,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -3769,8 +3769,8 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "4": "Aquesta línia és correcta.",
     "5": "Aquesta línia és correcta."
    },
@@ -4124,9 +4124,9 @@
     }
    },
    "correctes": {
-    "1": "Aquesta línia ja és correcta.",
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "1": "En aquesta línia no hi ha cap errada.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta."
    },
    "nota": null,
@@ -4362,8 +4362,8 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "4": "Aquesta línia és correcta."
    },
    "nota": null,
@@ -4490,8 +4490,8 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
     "4": "Aquesta línia és correcta.",
     "5": "Aquesta línia és correcta."
    },
@@ -4630,8 +4630,8 @@
    },
    "correctes": {
     "1": "En aquesta línia no hi ha cap errada, perquè ha aplicat la propietat distributiva correctament.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -4780,9 +4780,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -4931,9 +4931,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -5082,9 +5082,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },
@@ -5233,9 +5233,9 @@
     }
    },
    "correctes": {
-    "2": "Aquesta línia ja és correcta.",
-    "3": "Aquesta línia ja és correcta.",
-    "4": "Aquesta línia ja és correcta.",
+    "2": "En aquesta línia no hi ha cap errada.",
+    "3": "En aquesta línia no hi ha cap errada.",
+    "4": "En aquesta línia no hi ha cap errada.",
     "5": "Aquesta línia és correcta.",
     "6": "Aquesta línia és correcta."
    },

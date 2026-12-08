@@ -65,7 +65,7 @@ correct step already showed the student can do exactly that — equations `verse
   final screen «Resum» + «📋 Informe» + «🔄 Tornar a jugar» (with confirmation), like `operacions`.
 - Feedback (audit stage 2, redone in stage N1; README «Feedback»): «Trobades» only when useful and the attempts in
   words, plain text; the phase question only in the panel; no success message during the phases; the answered
-  «Per què?» folded into one line; the cost of each failed attempt said in the moment; labels, lasso demo once per
+  «Per què?» folded into one line; no points in the messages of the moment (end block only); labels, lasso demo once per
   browser, «Exercici n de N», neutral band «Exercici finalitzat».
 - Touch and stability (UI/UX audit of 28/11/2026, stage 1; README «Nothing moves by itself»): search-phase messages
   in the left column (≥ 760 px) or a fixed bottom bar; tap the selected line again = «Comprova»; lines above a
@@ -122,9 +122,9 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    `{original, nou, canviada}`, `grups/<g>` = `{comentari}`, `rep/<id>` = Claude); David edited none: all approved.
    N1 done (information during the exercise): review artifact https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa
    (slug `b3005343-4484-481c-af2d-9183d19336c1`; P1–P4, M1 «C», M2, C1, V1 approved; README «Audit 3», «Feedback»).
-   Its new texts (`TEXTOS_ETAPA2.intents`, `be`/`no`/`perque2`/`perqueMenys`, «Línia k corregida. Encara en queda
-   una.», the «(2 punts menys)» insertions) are under review: artifact «Textos de durant l'exercici»
-   https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy (slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout). Then
+   Its texts were reviewed by David (artifact «Textos de durant l'exercici»,
+   https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout):
+   no points in the messages of the moment, new wording applied (README «Audit 3»). Then
    stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences; (4) P7 rule A9 «divide only one
    term» + editor situation (David writes the sentences); (5) P4 projector page, P6 error types in the teacher code
    (needs `step-quiz/operacions`).

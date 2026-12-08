@@ -43,7 +43,7 @@ igual([S.sel, S.errors], [null, 0], "l'enunciat no es pot assenyalar");
 // Escala: 1r error explica, 2n afegeix la direcció, 3r ensenya l'errada i val 0
 S = nouEstat();
 tria(S, 3);
-ok(S.msg.text === 'Aquesta línia és correcta (3) (2 punts menys).', '1r error: explica per què la línia és bona');
+ok(S.msg.text === 'Aquesta línia és correcta (3).', '1r error: explica per què la línia és bona');
 ok(S.revisades.includes(3) && punts(S) === 8, '1r error: línia revisada i 8 punts');
 selecciona(S, EX, 3);
 ok(S.sel === null, 'una línia revisada ja no es pot tornar a triar');
@@ -193,7 +193,7 @@ ok(!escriuAra(nouEstat(), EX, ce), 'sense fitxesBona no es pot escriure (es tria
     const altre = EX.linies[1].findIndex((t, j) => t !== '=' && j !== bo);
     marcaLlac(S, EX, 1, [altre]);
     comprova(S, EX, cfgT);
-    ok(S.fase === 'terme' && S.msg.tipus === 'noEncert' && /però no el terme/.test(S.msg.text) && S.errors === 1, 'traç amb un terme bo: línia trobada, intent fallat i es torna a demanar el terme');
+    ok(S.fase === 'terme' && S.msg.tipus === 'noEncert' && /encara has de localitzar el terme/.test(S.msg.text) && S.errors === 1, 'traç amb un terme bo: línia trobada, intent fallat i es torna a demanar el terme');
     triaTerme(S, EX, cfgT, bo);
     ok(S.fase === 'perque' && punts(S) === 8, 'traç amb un terme bo i després el terme equivocat: 8 punts');
     S = nouEstat();

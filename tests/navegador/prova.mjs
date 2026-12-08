@@ -149,7 +149,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok((await pg.locator('#llibreta [data-a=comprova]').count()) === 0, 'al principi no hi ha cap botó «Comprova»');
     // Etapa 2: «Exercici n de N», el xip d'intents i la consigna de cada fase sense canviar d'alçada
     ok(/Exercici 1 de 2/.test(await pg.textContent('#progres')), 'C11: «Exercici 1 de 2»');
-    ok((await pg.textContent('#llibreta .chip.intents')) === 'Et queden 3 intents.', 'C3: «Et queden 3 intents.», en paraules');
+    ok((await pg.textContent('#llibreta .chip.intents')) === 'Queden 3 intents.', 'C3: «Queden 3 intents.», en paraules');
     ok((await pg.locator('#llibreta .chip').count()) === 1, 'C1: amb una errada anunciada, sense «Trobades» (ja ho diu la frase)');
     ok((await pg.locator('#llibreta .passos').count()) === 0, 'C1: sense «Línia › Terme › Per què › Corregeix» (el David, 7/12/2026)');
     // el David, 7/12/2026: l'expressió, enganxada al número de línia (no centrada a la línia, a 250 px del número)
@@ -168,7 +168,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     // E2: recarregar a mig exercici: la línia bona continua revisada (✓) i l'intent gastat
     await pg.reload();
     await pg.waitForSelector('#llibreta .ln');
-    ok((await pg.locator(`#llibreta .fila[data-i="${bona}"] .mk.c`).count()) === 1 && (await pg.textContent('#llibreta .chip.intents')) === 'Et queden 2 intents.', 'E2: recarregar a mig exercici continua on era');
+    ok((await pg.locator(`#llibreta .fila[data-i="${bona}"] .mk.c`).count()) === 1 && (await pg.textContent('#llibreta .chip.intents')) === 'Queden 2 intents.', 'E2: recarregar a mig exercici continua on era');
     ok(await pg.locator('#llibreta .ln.enunciat').evaluate(e => getComputedStyle(e).cursor) === 'not-allowed', 'la línia 0 té el cursor de prohibit');
     ok((await pg.textContent('#llibreta .ln.enunciat .n')).trim() === '0', 'la primera línia és la 0');
     ok((await pg.locator('#llibreta .mk.c').count()) === 1, 'línia bona: ✓ de llapis');
@@ -213,7 +213,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         // C6: la resposta de «Per què?» es queda a la vista, amb la triada i la correcta marcades
         const exS = sessio(11, 0), bonaPq = exS.errades[errada].perque.findIndex(([, b]) => b);
         const pl = await pg.textContent('#llibreta .bloc .plegat');
-        ok((await pg.locator('#llibreta .bloc .plegat').count()) === 1 && (await pg.locator('#llibreta .bloc .msg').count()) === 0 && (bonaPq === 0 ? /^Bé Per què\? /.test(pl) : /^No Per què\? \(1 punt menys\) /.test(pl)), `P3: «Per què?» contestada, plegada en una línia (${pl})`);
+        ok((await pg.locator('#llibreta .bloc .plegat').count()) === 1 && (await pg.locator('#llibreta .bloc .msg').count()) === 0 && (bonaPq === 0 ? /^Bé Per què\? /.test(pl) : /^No Per què\? /.test(pl)), `P3: «Per què?» contestada, plegada en una línia (${pl})`);
         ok((await pg.locator('#llibreta .fase [data-co]').count()) === 3, 'C6: i a sota, «Corregeix-la»');
         globalThis.__bonaPq = bonaPq;
     }
@@ -406,7 +406,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         const bons = ex4.errades[e].termes || [bo];
         const dolent = ex4.linies[e].findIndex((t, j) => t !== '=' && !bons.includes(j));
         await clica(`#llibreta [data-tm="${dolent}"]`);
-        ok(/No és aquest el terme que busquem/.test(await pg.textContent('#llibreta .msg')), `nivell 4, errada ${k + 1}: un terme bo no és l'equivocat`);
+        ok(/No és aquest el terme on hi ha l'errada/.test(await pg.textContent('#llibreta .msg')), `nivell 4, errada ${k + 1}: un terme bo no és l'equivocat`);
         await clica(`#llibreta [data-tm="${bo}"]`);
         ok(/Has trobat (el|un dels) termes? equivocats?/.test(await pg.textContent('#anunci-llibreta')), `nivell 4, errada ${k + 1}: terme encertat`);
         if (k === 0) {

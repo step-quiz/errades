@@ -706,14 +706,14 @@ function textBona(p) {
         const expr = s.ns.map(([o, n], k) => (k === 0 ? ent(n) : `${o} ${n}`)).join(' ');
         return `Aquesta línia és correcta: $${expr} = ${ent(s.n)}$, i el denominador no canvia.`; // L1-2
     }
-    return 'Aquesta línia ja és correcta.';
+    return 'En aquesta línia no hi ha cap errada.';
 }
 function perQueBona(abans, despres) {
     for (const enter of [false, true]) {
         const p = pas(abans, { enter });
         if (p && textLinia(p.E) === textLinia(despres)) return textBona(p);
     }
-    return 'Aquesta línia ja és correcta.';
+    return 'En aquesta línia no hi ha cap errada.';
 }
 
 // ---------- Enunciats ----------

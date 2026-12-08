@@ -34,7 +34,7 @@
  * DEPENDÈNCIES: js/comu/punts.js.
  * ============================================================================
  */
-import { puntsAmbErrors, PUNTS_MAX } from '../comu/punts.js';
+import { puntsAmbErrors } from '../comu/punts.js';
 import { escrivible, correcte } from './escriure.js';
 
 export const CONFIG_PER_DEFECTE = { anuncia: true, perque: true, corregeix: true, escriu: false, maxIntents: 3 };
@@ -58,21 +58,6 @@ export function nouEstat() {
 /** Apunta un pas al registre (una sessió desada abans que hi hagués registre no en porta). */
 const apunta = (S, pas) => (S.registre || (S.registre = [])).push(pas);
 
-/** Els punts que treu cada intent fallat (una línia bona, un terme bo, «No hi ha cap errada» quan n'hi ha). */
-export const PUNTS_PER_ERROR = PUNTS_MAX - puntsAmbErrors(1);
-/**
- * El cost d'un intent fallat, dit en el moment, amb les mateixes paraules que el bloc del final: «Aquesta línia ja és
- * correcta (2 punts menys).» Va abans del primer punt o dos punts de fora de les fórmules ($…$).
- */
-export function ambCost(t) {
-    const cost = ` (${PUNTS_PER_ERROR} punts menys)`;
-    let dins = false;
-    for (let k = 0; k < t.length; k++) {
-        if (t[k] === '$') dins = !dins;
-        else if (!dins && (t[k] === '.' || t[k] === ':') && (k === t.length - 1 || /\s/.test(t[k + 1]))) return t.slice(0, k) + cost + t.slice(k);
-    }
-    return t + cost;
-}
 /** Una resposta equivocada a «Per què?» o a «Corregeix-la» treu aquests punts. */
 export const PUNTS_PER_FALLADA = 1;
 export const punts = S => (S.ajuda.length ? 0 : Math.max(0, puntsAmbErrors(S.errors) - PUNTS_PER_FALLADA * S.fallades));
@@ -181,7 +166,7 @@ export function comprova(S, ex, cfg = CONFIG_PER_DEFECTE) {
                 return faseSeguent(S, ex, cfg, 'Molt bé, has localitzat la línia i el terme on hi ha l\'errada.');
             }
             apunta(S, { t: 'terme', e: i, ok: false, js: lt, llac: true });
-            return termeFallat(S, ex, cfg, ambCost("Has localitzat la línia correctament, però no el terme. Has de localitzar el terme on hi ha l'errada."));
+            return termeFallat(S, ex, cfg, "L'errada està en aquesta línia, però encara has de localitzar el terme on es comet l'errada.");
         }
         // Una línia amb un sol terme possible (a més d'una x sola), com «x = 5/35»: la fase del terme no fa pensar
         // res, i el terme s'encercla sol
@@ -206,7 +191,7 @@ export function comprova(S, ex, cfg = CONFIG_PER_DEFECTE) {
         return acaba(S);
     }
     S.revisades.push(i);
-    let t = ambCost(ex.correctes[i] || 'En aquesta línia no hi ha cap errada.');
+    let t = ex.correctes[i] || 'En aquesta línia no hi ha cap errada.';
     if (S.errors >= 2 && p.length) t += '\n' + direccio(S, ex, i);
     S.msg = { tipus: 'noEncert', text: t };
     S.msgLinia = i;
@@ -242,7 +227,7 @@ export function triaTerme(S, ex, cfg, j) {
         S.termes[i] = true;
         return faseSeguent(S, ex, cfg, bons.length > 1 ? 'Has trobat un dels termes equivocats. Ja hem encerclat els dos termes equivocats.' : 'Has trobat el terme equivocat.');
     }
-    return termeFallat(S, ex, cfg, ambCost("No és aquest el terme que busquem: troba el terme on hi ha l'errada."));
+    return termeFallat(S, ex, cfg, "No és aquest el terme on hi ha l'errada.");
 }
 
 /**
@@ -358,7 +343,7 @@ export function capMes(S, ex, cfg = CONFIG_PER_DEFECTE) {
     if (S.errors >= cfg.maxIntents) return ensenya(S, ex, cfg, p[0]);
     S.msg = {
         tipus: 'noEncert',
-        text: ambCost(S.trobades.length ? "Encara n'hi ha alguna més. Torna-ho a repassar." : "N'hi ha alguna. Torna-ho a mirar línia per línia."),
+        text: S.trobades.length ? 'Encara queda alguna errada més per localitzar. Repassa-ho.' : "Hi ha d'haver alguna errada.\nTorna-ho a mirar, línia per línia.",
     };
     return S;
 }
