@@ -60,7 +60,41 @@ export function termesEquivocats(malF, bonaF, marca = null) {
     return { terme, termes };
 }
 
-export const NOMS = ['la Marta', 'en Pau', 'la Laia', "l'Arnau", 'la Júlia', 'en Marc', 'la Noa', "l'Èric", 'la Carla', 'en Biel', "l'Aina", 'en Pol', 'la Fàtima', 'en Youssef', 'la Lucía', 'en Wei', "l'Ilyas", "l'Andrea", 'la Nerea', 'en Bilal'];
+/** Els noms de l'alumnat fictici, de molts orígens, com a les aules d'avui; cada exemple en treu un a l'atzar. */
+export const NOMS = [
+    "l'Alba",
+    "l'Ali",
+    "l'Aminata",
+    "l'Andrea",
+    "l'Andrei",
+    "l'Aya",
+    'la Beatriz',
+    'la Camila',
+    'la Clàudia',
+    'la Daria',
+    'la Fatou',
+    'en Hao',
+    'en Hassan',
+    'la Isabella',
+    'la Jana',
+    'en Joshua',
+    'la Júlia',
+    'en Kevin',
+    'la Mariama',
+    'en Matei',
+    'la Montserrat',
+    'la Nadia',
+    "l'Oliver",
+    'en Pablo',
+    'en Pau',
+    'en Pere',
+    'en Rayan',
+    'la Salma',
+    'en Wei',
+    'en Xavier',
+    'en Zakaria',
+    'en Zihan',
+];
 
 /**
  * Una injecció a l'atzar: primer el tipus d'errada (tots els que es poden aplicar valen igual: auditoria 2, P2,

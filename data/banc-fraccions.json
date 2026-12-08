@@ -5,7 +5,7 @@
    "activitat": "fraccions",
    "llavor": 40,
    "nivell": 1,
-   "alumne": "la Noa",
+   "alumne": "en Pere",
    "linies": [
     [
      "{1|2}",
@@ -199,7 +199,7 @@
    "activitat": "fraccions",
    "llavor": 29,
    "nivell": 1,
-   "alumne": "en Biel",
+   "alumne": "la Daria",
    "linies": [
     [
      "{2|3}",
@@ -298,7 +298,7 @@
    "activitat": "fraccions",
    "llavor": 7,
    "nivell": 1,
-   "alumne": "en Wei",
+   "alumne": "la Camila",
    "linies": [
     [
      "{2|7}",
@@ -406,7 +406,7 @@
    "activitat": "fraccions",
    "llavor": 61,
    "nivell": 1,
-   "alumne": "la Nerea",
+   "alumne": "en Kevin",
    "linies": [
     [
      "{1|5}",
@@ -508,7 +508,7 @@
    "activitat": "fraccions",
    "llavor": 29,
    "nivell": 1,
-   "alumne": "la Nerea",
+   "alumne": "la Mariama",
    "linies": [
     [
      "{3|4}",
@@ -634,7 +634,7 @@
    "activitat": "fraccions",
    "llavor": 66,
    "nivell": 1,
-   "alumne": "la Lucía",
+   "alumne": "l'Andrea",
    "linies": [
     [
      "{1|6}",
@@ -754,7 +754,7 @@
    "activitat": "fraccions",
    "llavor": 29,
    "nivell": 1,
-   "alumne": "l'Èric",
+   "alumne": "l'Oliver",
    "linies": [
     [
      "{1|3}",
@@ -867,7 +867,7 @@
    "activitat": "fraccions",
    "llavor": 73,
    "nivell": 1,
-   "alumne": "en Wei",
+   "alumne": "l'Aminata",
    "linies": [
     [
      "{5|4}",
@@ -976,7 +976,7 @@
    "activitat": "fraccions",
    "llavor": 56,
    "nivell": 2,
-   "alumne": "en Bilal",
+   "alumne": "la Fatou",
    "linies": [
     [
      "3",
@@ -1083,7 +1083,7 @@
    "activitat": "fraccions",
    "llavor": 54,
    "nivell": 2,
-   "alumne": "la Carla",
+   "alumne": "en Xavier",
    "linies": [
     [
      "({2|3} + {8|3})",
@@ -1186,7 +1186,7 @@
    "activitat": "fraccions",
    "llavor": 66,
    "nivell": 2,
-   "alumne": "en Pau",
+   "alumne": "la Júlia",
    "linies": [
     [
      "2",
@@ -1298,7 +1298,7 @@
    "activitat": "fraccions",
    "llavor": 69,
    "nivell": 2,
-   "alumne": "l'Aina",
+   "alumne": "l'Aya",
    "linies": [
     [
      "({1|3} − {1|9})",
@@ -1405,7 +1405,7 @@
    "activitat": "fraccions",
    "llavor": 36,
    "nivell": 2,
-   "alumne": "la Carla",
+   "alumne": "en Hassan",
    "linies": [
     [
      "{5|4}",
@@ -1508,7 +1508,7 @@
    "activitat": "fraccions",
    "llavor": 53,
    "nivell": 2,
-   "alumne": "la Lucía",
+   "alumne": "en Rayan",
    "linies": [
     [
      "{4|9}",
@@ -1616,7 +1616,7 @@
    "activitat": "fraccions",
    "llavor": 31,
    "nivell": 2,
-   "alumne": "l'Andrea",
+   "alumne": "en Zihan",
    "linies": [
     [
      "{1|2}",
@@ -1724,7 +1724,7 @@
    "activitat": "fraccions",
    "llavor": 27,
    "nivell": 2,
-   "alumne": "la Noa",
+   "alumne": "l'Andrei",
    "linies": [
     [
      "1",
@@ -1848,7 +1848,7 @@
    "activitat": "fraccions",
    "llavor": 65,
    "nivell": 2,
-   "alumne": "l'Ilyas",
+   "alumne": "la Clàudia",
    "linies": [
     [
      "3",
@@ -1963,7 +1963,7 @@
    "activitat": "fraccions",
    "llavor": 55,
    "nivell": 2,
-   "alumne": "en Pau",
+   "alumne": "l'Alba",
    "linies": [
     [
      "2",
@@ -2077,7 +2077,7 @@
    "activitat": "fraccions",
    "llavor": 55,
    "nivell": 2,
-   "alumne": "en Marc",
+   "alumne": "en Zakaria",
    "linies": [
     [
      "4",
@@ -2190,7 +2190,7 @@
    "activitat": "fraccions",
    "llavor": 3,
    "nivell": 2,
-   "alumne": "l'Andrea",
+   "alumne": "la Montserrat",
    "linies": [
     [
      "3",
@@ -2355,7 +2355,7 @@
    "activitat": "fraccions",
    "llavor": 8,
    "nivell": 2,
-   "alumne": "l'Andrea",
+   "alumne": "en Matei",
    "linies": [
     [
      "{1|3}",
@@ -2505,7 +2505,7 @@
    "activitat": "fraccions",
    "llavor": 15,
    "nivell": 2,
-   "alumne": "la Noa",
+   "alumne": "en Wei",
    "linies": [
     [
      "1",
@@ -2690,7 +2690,7 @@
    "activitat": "fraccions",
    "llavor": 22,
    "nivell": 2,
-   "alumne": "la Lucía",
+   "alumne": "la Isabella",
    "linies": [
     [
      "2",
@@ -2846,7 +2846,7 @@
    "activitat": "fraccions",
    "llavor": 1,
    "nivell": 2,
-   "alumne": "la Noa",
+   "alumne": "la Nadia",
    "linies": [
     [
      "{2|3}",
@@ -2996,7 +2996,7 @@
    "activitat": "fraccions",
    "llavor": 2,
    "nivell": 2,
-   "alumne": "la Laia",
+   "alumne": "en Joshua",
    "linies": [
     [
      "{7|6}",
@@ -3162,7 +3162,7 @@
    "activitat": "fraccions",
    "llavor": 5,
    "nivell": 1,
-   "alumne": "la Lucía",
+   "alumne": "la Jana",
    "linies": [
     [
      "{7|8}",
@@ -3220,7 +3220,7 @@
    "activitat": "fraccions",
    "llavor": 6,
    "nivell": 2,
-   "alumne": "en Pol",
+   "alumne": "la Beatriz",
    "linies": [
     [
      "1",
@@ -3324,7 +3324,7 @@
    "activitat": "fraccions",
    "llavor": 41,
    "nivell": 2,
-   "alumne": "en Bilal",
+   "alumne": "l'Ali",
    "linies": [
     [
      "{1|8}",
@@ -3440,7 +3440,7 @@
    "activitat": "fraccions",
    "llavor": 57,
    "nivell": 2,
-   "alumne": "l'Èric",
+   "alumne": "en Pablo",
    "linies": [
     [
      "2",

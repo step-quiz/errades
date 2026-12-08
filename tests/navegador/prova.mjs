@@ -221,8 +221,8 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(await pg.evaluate(() => {
             const sobre = el => { el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === t || el.contains(t); };
             const vel = document.querySelector('.enfosqueix');
-            return !!vel && getComputedStyle(vel).backgroundColor === 'rgba(0, 0, 0, 0.15)' && sobre(document.querySelector('#llibreta .ln.focus')) && [...document.querySelectorAll('#llibreta .opc .b')].every(sobre);
-        }), 'Corregeix-la: pantalla enfosquida un 15 %, menys la línia equivocada i les opcions');
+            return !!vel && getComputedStyle(vel).backgroundColor === 'rgba(0, 0, 0, 0.15)' && sobre(document.querySelector('#llibreta .ln.focus')) && [...document.querySelectorAll('#llibreta .opc .b, #llibreta .q-marge h3')].every(sobre);
+        }), 'Corregeix-la: pantalla enfosquida un 15 %, menys la línia equivocada, les opcions i la pregunta del marge');
         globalThis.__bonaPq = bonaPq;
     }
     await clica('#llibreta [data-co="0"]');

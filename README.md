@@ -44,7 +44,7 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 | `js/motor/llac.js` | Pure lasso geometry (R3): `avalua(points, lines)` → `{ linia, termes }` or `{ torna }`. |
 | `equacions.html`, `js/equacions/pagina.js` | The first-degree equations activity: `exempleSessio()` (pure, tested: bank or generator, see the `data/banc.json` row) and the `engega` call (`data/errors.json`, `data/banc.json`). |
 | `js/motor/nivells.js` | What each level means in the three activities (`parametres`: statement form, number of errors, compensating pairs, announced or not) and the only table of level labels (`NIVELLS[activitat][n]` = `{ index, errades, detall }`, C2), used by the index and by `capcalera(activitat, nivell, noerrors)`: «Nivell 1 · una errada, sense parèntesis»; with `noerrors=1` the count is not said (P12): «Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada». Pure. |
-| `js/motor/atzar.js`, `js/motor/exemple.js` | Shared by both generators: the seeded randomness (`creaAtzar`, `enter`, `tria`, `barreja`, `signe`) and the common scaffolding (C3): «Per què?» options (`DISTRACTORS_PERQUE` = 2, `opcionsPerque`), «Corregeix-la» options (`opcionsCorregeix`: other rules first, then retouched lines, same random-call order as before), `termesEquivocats`, `NOMS`, `triaPonderada`, `frasaCorrecta`, `notaCompensades`, `problemesErrada` (the checks of `valida()` common to both), `perPagina`. Pure. |
+| `js/motor/atzar.js`, `js/motor/exemple.js` | Shared by both generators: the seeded randomness (`creaAtzar`, `enter`, `tria`, `barreja`, `signe`) and the common scaffolding (C3): «Per què?» options (`DISTRACTORS_PERQUE` = 2, `opcionsPerque`), «Corregeix-la» options (`opcionsCorregeix`: other rules first, then retouched lines, same random-call order as before), `termesEquivocats`, `NOMS` (the 32 fictitious pupils David chose, many origins; `tria(r, NOMS)` per example), `triaPonderada`, `frasaCorrecta`, `notaCompensades`, `problemesErrada` (the checks of `valida()` common to both), `perPagina`. Pure. |
 | `js/motor/banc.js` | Shared by equations and fractions (30/11/2026): `encaixaBanc(ex, nivell, noerrors, desactivades)` (number of errors, statement form, no deactivated rule), `PROPORCIO_BANC` = 1/3, `exempleDelBanc(i, …)` (the seeded no-repeat deck, below; `null` when exercise i comes from the generator). Pure. |
 | `js/equacions/nivells.js` | Equations only: `encaixaBanc` bound to the equations' `DESACTIVADES` (logic in `js/motor/banc.js`), `PROPORCIO_BANC`. Pure. |
 | `data/banc.json` | Curated examples approved by David (R6), in `perPagina()` format, each with `banc: "lot1-B05"` (batch and card id of the review artifact); about 1 example in 3 comes from here when one fits the level. Within a session the bank examples are dealt from a seeded shuffled deck (`exempleDelBanc` in `js/motor/banc.js`: no repeats until the deck runs out), and the «Per què?» sentences and «Corregeix-la» options of each bank example are shuffled with the example's own seed (audit 2, E1). `tests/banc.test.js` checks their structure. |
@@ -133,8 +133,8 @@ only in the end block (David's text review, see «Audit 3», stage N1). «Correg
 (David, 8/12/2026): the line above is faded too (`enJoc()`), at ≥ 760 px the folded «Per què?» and the question go
 to the left column at the panel's height (`.q-marge`, absolutely positioned: no layout shift; `alMarge()`), so the
 panel holds only the options, and with the three options (not with `escriu=1`) a fixed veil darkens the whole
-viewport by 15 % (`.enfosqueix`, z-index 950, fades in over 0.2 s) while the error line (`.ln.focus`, white) and the
-option buttons stay above it (`.concentra`, z-index 960; `concentra()`). After a corrected line the
+viewport by 15 % (`.enfosqueix`, z-index 950, fades in over 0.2 s) while the error line (`.ln.focus`, white), the
+option buttons and the margin question stay above it (`.concentra`, z-index 960; `concentra()`). After a corrected line the
 message does not judge: «Línia 2 corregida. Encara en queda una.» (`corregida()`). A label that takes no room (`.etiqueta`, C9):
 «Compara-la amb aquesta» on the line above in the term phase. The end of an example is described in «End of an
 example» below. With the lasso, the first time in a browser (`localStorage` `errades-demo-encercla`) a circle draws
@@ -256,6 +256,11 @@ answered «Per què?» folded into one line; P4 a neutral message between errors
 column also on tablets (≥ 760 px); M2 the cost of each failed attempt said in the moment; C1 «Trobades» only when
 useful, attempts in words without a box; V1 neutral final band. General comment: margins, fonts and padding must
 keep the student on finding errors and on knowing whether they were right; no long sentences. See «Feedback».
+Pupil names (8/12/2026): David chose 32 names (16 girls, 16 boys, many origins; few traditional Catalan ones) in the
+artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG (slug
+`25d8360a-cc1a-4ceb-90b2-fe96d414de9b`). They replace `NOMS`; each generated example draws one at random. The bank
+examples got new fixed names, dealt from a seeded shuffled deck (each name about equally often; option «reparteix»).
+Fingerprints updated: verified to differ only in the `alumne` field.
 Text review of N1 (artifact «Textos de durant l'exercici», https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug
 `23abe46f-f4c8-4f1c-8dc2-956933279ac4`): David removed every «(n punts menys)» from the messages of the moment (M2 is
 withdrawn: costs only in the end block), and rewrote the attempts («Queden 3 intents.»), the wrong-term messages,
