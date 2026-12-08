@@ -39,6 +39,9 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 | `data/errors-prioritat.json` | Order-of-operations taxonomy. Keys = its `REGLES`. |
 | `js/fraccions/generador.js` | **Pure, seeded generator** of operations-with-fractions examples (chapter 3, stage 1 of 3, 29/11/2026; no page yet): exact rationals, the pupil's procedure, the mal-rules David approved, all texts (`PERQUE`, `expl`, correct-line texts), `valida()`. See «Operations with fractions». |
 | `data/errors-fraccions.json` | Fractions taxonomy. Keys = its `REGLES`. |
+| `js/percentatges/generador.js` | **Pure, seeded generator** of percentage examples (stage 1 of 4, 8/12/2026; no page yet): exact rationals (`Q`) printed as decimals with a comma, the pupil's procedure, the nine approved mal-rules, all texts (`PERQUE` provisional, `expl`, correct-line text), `valida()`. The statement is **line 0 in text** (`{ k: 't', text, v: answer }`). See «Percentages». |
+| `data/errors-percentatges.json` | Percentages taxonomy. Keys = its `REGLES`. |
+| `eines/percentatges-mostra.mjs` | Writes the self-contained review page of 30 generated percentage examples (`node eines/percentatges-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
 | `eines/resolucio-banc.mjs` | Adds `resolucio` (the correct resolution shown in the report) to `data/banc.json` and `data/banc-fraccions.json`: parses each statement, solves it with the activity's generator (fractions: with or without writing wholes as {n|1}, whichever matches the pupil's lines). `--prova` writes nothing. |
 | `eines/fraccions-mostra.mjs` | Writes the self-contained review page of 30 generated fraction examples (`node eines/fraccions-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
 | `js/motor/llac.js` | Pure lasso geometry (R3): `avalua(points, lines)` → `{ linia, termes }` or `{ torna }`. |
@@ -458,6 +461,63 @@ shortest 29 %. C3 names the fraction and its correct numerator («el numerador d
 Correct-line texts (L1, R5): common denominator (L1-1), numerators (L1-2), product (L1-3, R5-2), inverse (R5-1),
 computed products (L1-5), simplification (L1-6; «les fraccions» for several), bracket (L1-7), whole as `n/1` (L1-8);
 anything else «En aquesta línia no hi ha cap errada.». L1-9 is unused: the pupil never reduces a sum before a product.
+
+## Percentages (`js/percentatges/generador.js`)
+
+**Stage 1 of 4 done** (8/12/2026): generator, taxonomy, tests (`tests/percentatges.test.js`), review sample
+(`eines/percentatges-mostra.mjs`). Stage 2 (page `percentatges.html`, index option, `NIVELLS.percentatges`,
+`TEXTOS.percentatges`, keypad with a comma, browser test), stage 3 (David rewrites the «Per què?» sentences, which are
+**provisional**, in a review artifact) and stage 4 (code `LT` in `operacions/js/exercise-codes.js`) are pending. Every
+decision is David's, from the review artifact «Percentatges · proposta · Localitza l'errada»
+(https://claude.ai/artifact/GWUcNmeFk24Zje8ZPCvWrm, slug `7d96aa19-392d-46a7-84bc-15ef1ea90092`; points F1–F3, N1–N2, L1,
+R1–R10, E1–E2; all «Sí» except R7 «No»; dialog of 8/12/2026 for the questions it raised).
+
+**Line 0 is a short statement in text** (one sentence, never two lines: `Un preu de 80 € puja un 15 %. Preu final?`);
+the pupil's lines below it are pure arithmetic, never with «€» or «%», decimals with a comma (`0,15`, never `0.15` nor
+`15/100`). N1 applies to the step statement → line 1 too: line 0 is worth the correct answer, so a wrong plan on line 1
+(`80 · 0,15` for an increase) is an error. Expression `E`: items `{ o, x }`, `x` = `{ k: 'n', v: Q, tag? }`,
+`{ k: 'p', e }` (a bracket, only in the percentage change) or `{ k: 't', text, v }` (line 0). The pupil's step is the one
+of the order of operations (brackets → first operation of every `·`/`:` chain → first `+`/`−`). A number is printed with
+at most 3 decimals; an operation whose result is not such a decimal (`60 : 18`) has no value, so a rule that would produce
+it is simply not applicable. `tag` marks the role of a number in the pupil's **plan** (`ctx.pla`, line 1): `pd` the
+percentage as a decimal (`0,15`), `pn` the percentage as a number (`15`), `c100` the 100, `ix` an index (`1,15`).
+
+Problem types (`TIPUS_PROBLEMA`; form 1 = level 1, form 2 = levels 2–5, as in the other activities): `part` (p % of q),
+`mes` / `menys` (an increase or a decrease), and, only in form 2, `succ` (two successive percentages), `inv` (the initial
+value), `quin` (which percentage is a of b) and `var` (percentage change). Methods (F1, «A l'atzar»): the part is computed
+as `q · 0,15` or as `15 · q : 100`; an increase as the part added (`q + q · 0,15` / `q + 15 · q : 100`, one chain: `80 +
+15 · 80 : 100 → 80 + 1200 : 100 → 80 + 12 → 92`) or with the index (`q · 1,15`); successive percentages and the inverse
+always with indices (`150 · 1,2 · 0,9`, `90 : 1,2`); `quin` = `a : b · 100`, `var` = `(b − a) : a · 100`, the `· 100`
+being a visible step and the last line a plain number (F3). Numbers (N1): form 1 percentages 5, 10, 15, 20, 25, 30, 40,
+50, 75 and bases that are multiples of 20 (so the part is whole); form 2 adds 4, 8, 12, 18, 21, 35, 60, bases that are
+multiples of 10 and results with at most 2 decimals; successive percentages ≤ 50, mostly of opposite sign. Six contexts
+(N2: price, village inhabitants, concert tickets, school pupils, route km, tank litres; `CONTEXTOS`), each with a
+minimum quantity (`mn`: no village of 20 inhabitants) and, for those that count units (`discret`), a whole-number answer.
+Limits: 3–5 lines (form 1), 3–7 (form 2), one more with two errors.
+
+| id | Artifact | Wrong step | Where |
+|---|---|---|---|
+| `PERCENT_COM_NOMBRE` | R1 | `15 % de 240`: `240 : 15`, `240 · 15`, or `15 · 240` (forgets `: 100`) | line 1; part, increase, decrease |
+| `COMA_DECIMAL` | R2 | `5 % → 0,5`, `4 % → 0,4`, `15 % → 1,5`; the index only for one-digit percentages (`1,05 → 1,5`, `0,95 → 0,5`). Never for multiples of 10 (`10 % → 1` is no comma mistake) | line 1 |
+| `NOMES_LA_PART` | R3 | an increase gives only the part: `80 + 80 · 0,15 → 80 · 0,15`; index `1,15 → 0,15` | line 1; increase |
+| `RESTA_EL_NOMBRE` | R4 | `80 − 25 % → 80 − 25` (or `80 + 15`); not with the index | line 1; increase, decrease |
+| `PERCENTATGES_SUMATS` | R5 | `150 · 1,2 · 0,9 → 150 · 1,1` | line 1; successive |
+| `INVERS_MULTIPLICA` | R6 | `90 : 1,2 → 90 · 0,8` (the opposite index, multiplied) | line 1; inverse |
+| `DIVIDEIX_AL_REVES` | R8 | `20 : 50 · 100 → 50 : 20 · 100` | line 1; which percentage |
+| `PER_100_MAL` | R9 | `0,4 · 100 → 0,4`, `4` or `400` (forgets the `· 100`, or does it by 10 or 1000; David's comment) | the `x · 100` line; which percentage, change |
+| `COMA_PRODUCTE` | R10 | `80 · 0,15 → 1,2` (70 %) or `120` (30 %); not at the `x · 100` step (that one is `PER_100_MAL`: the same wrong line would have two explanations) | any product with a decimal factor |
+
+R7 (dividing by the new quantity in a percentage change) was **rejected by David**: no entry. A percentage-change problem
+therefore only gets `PER_100_MAL` and `COMA_PRODUCTE`. The rules are tied to one line (the plan, the `· 100` or the
+product), so `EVITA_LINIA` lists them all as `fixos`: about 70 % of the first errors fall on line 1 in form 2 and 88 % in
+form 1 (measured over 400 examples; see «Known limits» in `docs/STATE.md`). `COMA_PRODUCTE` fits almost every problem, so only `PROPORCIO_COMA` = 0.35
+of the single-error statements allow it (always allowed with two errors, where it is the usual second error); filtered by
+`versemblant()` like the order-of-operations rules (not after a correct decimal product). Compensating pairs are rare:
+after 100 statements without one, the example has two errors that do not compensate.
+
+The «Per què?» sentences in `PERQUE` are **Claude's provisional placeholders** (never shown to pupils yet; the page does not
+exist): David rewrites them in stage 3, as he did with the other activities (style rules in `HANDOUT.md`). The statements are
+generated, not curated: no bank for now.
 
 ## How the generator works
 

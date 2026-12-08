@@ -1,4 +1,4 @@
-# Localitza l'errada — current state (2026-12-07)
+# Localitza l'errada — current state (2026-12-08)
 
 What the project is **today**, for an AI or a developer. Update it in the same commit as any change, by editing the
 paragraph that changed (do not append a dated log: the log of 25–28/11 is `docs/HISTORY.md`, historical only).
@@ -16,6 +16,7 @@ Authority: the code, then this file and `README.md` (how it works, file table, r
 | 5 Lasso (R3) | done |
 | 6 «Caça l'errada del solucionari» in `step-quiz/sol` | pending |
 | 7 Other topics: order of operations | done (`prioritat.html`); fractions: stages 1–3 done 29/11/2026 (`fraccions.html`; `LF` ZIP for operacions delivered) |
+| 8 Percentages (new activity, review artifact `7d96aa19-…`) | stage 1 done 8/12/2026 (generator, taxonomy, tests, 30-example sample); 2 page + index, 3 David's «Per què?» sentences, 4 code `LT`: pending |
 
 ## The three activities
 
@@ -106,6 +107,23 @@ frases» (`33855f4c-353c-496d-b944-0b66a4bc00aa`, closed) and «Revisió del pro
 (`ab178c59-2e05-41d6-93da-99ea9d99eab5`, closed). On **another** account (not readable from here; history only):
 the first sentence editor (`1f8b92d4-…`), «Textos de Localitza l'errada», «Localitza l'errada» (SPEC decisions),
 the bank batches 1–3, «Errades documentades a la recerca» and «Versemblança de les errades».
+
+## Percentages (8/12/2026)
+
+Fourth activity, in progress; README «Percentages» and SPEC §5.6 hold every decision. **Done (stage 1):**
+`js/percentatges/generador.js` (nine rules; R7 rejected by David), `data/errors-percentatges.json`,
+`tests/percentatges.test.js` (registered in `run-all.js`, rules also in `docs.test.js`), `eines/percentatges-mostra.mjs`. No page,
+no index entry and no `NIVELLS.percentatges` yet: the generator is not reachable from the site. **Next, in order:**
+(1) publish the 30-example sample as a review artifact (`node eines/percentatges-mostra.mjs out.html`; same db layout
+as the fractions sample: `respostes/<M01–M30>`, `general/general`, `rep/<id>`) and let David approve it; (2) page
+`percentatges.html` + `js/percentatges/pagina.js`, index option, `NIVELLS.percentatges`, `CODIS.percentatges = 'LT'`,
+`TEXTOS.percentatges` (keypad with a comma key: lines have decimals), and the notebook must draw **line 0 as a text
+sentence** (it is one token; `fm()` would italicise every «x»: render it as plain text) while the lines below align at
+«=» like the order of operations; (3) the «Per què?» sentences (`PERQUE`) are Claude's placeholders: David rewrites
+them in a review artifact (one checkbox per sentence, as in audit 2 stage 3b); (4) `'percentatges': 'LT'` in
+`operacions/js/exercise-codes.js` (a separate delivery for that repository). Known limit: the rules are tied to one
+line each (the plan, the `· 100`, a decimal product), so ~70 % (form 2) and 88 % (form 1) of first errors fall on line 1;
+`tests/estadistica.test.js` does not cover this activity yet (add it with the page, with ceilings David accepts).
 
 ## Open work
 

@@ -226,6 +226,29 @@ Rejected: E4, E5, E6, E14, E16 (README «Operations with fractions»). The sente
 R1–R5); the true sentences of E1, E2, E3, E7, E8, E11, E12, E15 were shortened on 30/11/2026 (artifact «Frases certes
 més curtes», C1–C8; audit P3).
 
+### 5.6 Percentages (David, review artifact «Percentatges · proposta», 8/12/2026)
+
+Same example format and engine as the order of operations. **Line 0 is a short statement in text**; N1 also applies to the
+step statement → line 1 (decided by dialog, 8/12/2026): line 0 is worth the correct answer. Decisions (artifact IDs): F1
+two correct procedures for an increase (the part added, in **one chain** `80 + 15 · 80 : 100 → 80 + 1200 : 100 → 80 + 12
+→ 92`, or the index `80 · 1,15`), the part itself as `· 0,15` or `· 15 : 100` at random; F2 no «€» nor «%» in the
+calculation lines; F3 `· 100` a visible step, last line a plain number; N1 percentages and results per level; N2 six
+contexts; L1 level 1 = part, increase, decrease, levels 2–5 add successive, inverse, which percentage, change; E1 four
+stages (generator + sample, page, sentences, code); E2 names (`percentatges.html`, `js/percentatges/`,
+`data/errors-percentatges.json`, code `LT`). R7 (dividing by the new quantity) **rejected**.
+
+| id | Wrong step | Example |
+|---|---|---|
+| `PERCENT_COM_NOMBRE` | the percentage as a plain number (R1) | `15 % de 240 → 240 : 15`, `240 · 15`, `15 · 240` |
+| `COMA_DECIMAL` | comma one place short (R2; David: «4 % → 0,4») | `5 % → 0,5`, `15 % → 1,5` |
+| `NOMES_LA_PART` | an increase gives only the part (R3) | `80 + 80 · 0,15 → 80 · 0,15` |
+| `RESTA_EL_NOMBRE` | adds or subtracts the percentage's number (R4) | `80 − 25 % → 80 − 25` |
+| `PERCENTATGES_SUMATS` | adds successive percentages (R5) | `150 · 1,2 · 0,9 → 150 · 1,1` |
+| `INVERS_MULTIPLICA` | undoes by multiplying with the opposite index (R6) | `90 : 1,2 → 90 · 0,8` |
+| `DIVIDEIX_AL_REVES` | divides the total by the part (R8) | `20 : 50 · 100 → 50 : 20 · 100` |
+| `PER_100_MAL` | forgets `· 100`, or does it by 10 or 1000 (R9; David's comment) | `0,4 · 100 → 0,4`, `4`, `400` |
+| `COMA_PRODUCTE` | comma misplaced in a decimal product (R10) | `80 · 0,15 → 1,2` |
+
 ## 6. Levels and URL parameters
 
 | nivell | Content (R5 applied) |

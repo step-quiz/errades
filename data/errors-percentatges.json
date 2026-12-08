@@ -1,0 +1,39 @@
+{
+  "_que_es": "Tipus d'errada de percentatges: nom i descripció. Les frases de «Per què?» les escriu el generador (PERQUE a js/percentatges/generador.js; provisionals fins que les revisi el David). Les claus han de coincidir amb REGLES (tests/docs.test.js ho comprova). Entre parèntesis, el número de la regla a l'artifact «Percentatges · proposta» (8/12/2026); la R7 la va rebutjar el David.",
+  "PERCENT_COM_NOMBRE": {
+    "nom": "El percentatge com un nombre qualsevol",
+    "descripcio": "R1. Divideix o multiplica per la xifra del percentatge, o oblida dividir entre 100: 15 % de 240 → 240 : 15, 240 · 15 o 15 · 240."
+  },
+  "COMA_DECIMAL": {
+    "nom": "Coma mal posada en passar a decimal",
+    "descripcio": "R2. Mou la coma un lloc en lloc de dos: 5 % → 0,5; 4 % → 0,4; 15 % → 1,5 (o l'índex 1,05 → 1,5)."
+  },
+  "NOMES_LA_PART": {
+    "nom": "Només la part",
+    "descripcio": "R3. En un augment, calcula el percentatge i s'atura: 80 + 15 % → 80 · 0,15 (o l'índex 1,15 → 0,15)."
+  },
+  "RESTA_EL_NOMBRE": {
+    "nom": "Suma o resta el nombre del percentatge",
+    "descripcio": "R4. Treballa amb la xifra del percentatge com si fos una quantitat: 80 − 25 % → 80 − 25."
+  },
+  "PERCENTATGES_SUMATS": {
+    "nom": "Percentatges successius sumats",
+    "descripcio": "R5. +20 % i després −10 % és +10 %: 150 · 1,2 · 0,9 → 150 · 1,1."
+  },
+  "INVERS_MULTIPLICA": {
+    "nom": "Percentatge invers: multiplica en lloc de dividir",
+    "descripcio": "R6. Per tornar al valor inicial, aplica l'operació contrària amb el mateix percentatge: 90 : 1,2 → 90 · 0,8."
+  },
+  "DIVIDEIX_AL_REVES": {
+    "nom": "Divideix al revés",
+    "descripcio": "R8. Quin tant per cent és 20 de 50: 20 : 50 · 100 → 50 : 20 · 100."
+  },
+  "PER_100_MAL": {
+    "nom": "El × 100 final, mal fet",
+    "descripcio": "R9. No multiplica per 100 o ho fa per 10 o per 1000: 0,4 · 100 → 0,4, 4 o 400."
+  },
+  "COMA_PRODUCTE": {
+    "nom": "Coma mal col·locada en un producte decimal",
+    "descripcio": "R10. 80 · 0,15 → 1,2 (o 120): el resultat porta la coma un lloc més a l'esquerra o a la dreta."
+  }
+}

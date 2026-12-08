@@ -1,4 +1,4 @@
-# HANDOUT — cold-start brief for the next AI session (updated 2026-12-07)
+# HANDOUT — cold-start brief for the next AI session (updated 2026-12-08)
 
 You are taking over `step-quiz/errades` («Localitza l'errada»). Read in this order: this file, `CLAUDE.md` (hard
 rules), `docs/STATE.md` (what the project is today and what is open), `README.md` (files, parameters, generators,
@@ -74,6 +74,10 @@ rows, tests. Only rules David asked for or real pupils' errors.
   https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc (slug `1c1739a9-3152-4499-85be-95df7914db97`; db `respostes/<id>` =
   David's `{decisio, comentari}`, `rep/<id>` = Claude's replies, `general/general`). Stages 1, 2 (C1, C3), 2b (U2), 3a (P2) and 3c (end of an example, its own artifact) are done (README «Audit 3»);
   the next stages are in `docs/STATE.md` («Open work», item 0). Reply in `rep/<id>` after each stage.
+- **Percentages (8/12/2026):** the fourth activity is being built in stages (`docs/STATE.md` «Percentages»; README «Percentages»). Stage 1
+  (generator, tests, sample tool) is in the repository; David approved the design in the review artifact «Percentatges · proposta»
+  (https://claude.ai/artifact/GWUcNmeFk24Zje8ZPCvWrm, slug `7d96aa19-392d-46a7-84bc-15ef1ea90092`; 17 «Sí», R7 «No»; replies to
+  his comments in `rep/<id>`). Its «Per què?» sentences are placeholders of Claude's, never to be treated as David's.
 - The day-by-day notes of the sessions of 29 and 30/11/2026 (fractions chapter, ZIP checks, artifact rounds) moved to
   `docs/HISTORY.md` («Sessions of 29–30/11/2026»): history only.
 - Artifacts made from a claude.ai chat cannot be read from a Claude Code session (404); those made here can.

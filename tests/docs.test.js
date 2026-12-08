@@ -27,6 +27,14 @@ for (const r of Object.keys(REGLES_F)) {
     ok(readme.includes('`' + r + '`'), `README.md no parla de ${r}`);
     ok(spec.includes('`' + r + '`'), `docs/SPEC.md no parla de ${r}`);
 }
+// El mateix per als percentatges (etapa 1, 8/12/2026)
+import { REGLES as REGLES_PC } from '../js/percentatges/generador.js';
+const tipusPC = Object.keys(JSON.parse(llegeix('data/errors-percentatges.json'))).filter(k => !k.startsWith('_'));
+ok(JSON.stringify(tipusPC.sort()) === JSON.stringify(Object.keys(REGLES_PC).sort()), 'data/errors-percentatges.json i REGLES de percentatges no tenen els mateixos tipus');
+for (const r of Object.keys(REGLES_PC)) {
+    ok(readme.includes('`' + r + '`'), `README.md no parla de ${r}`);
+    ok(spec.includes('`' + r + '`'), `docs/SPEC.md no parla de ${r}`);
+}
 // Fitxers comuns: porten l'avís i no s'han tocat aquí
 for (const f of ['js/comu/punts.js', 'js/comu/seguent.js', 'css/seguent.css']) ok(/FITXER COMÚ/.test(llegeix(f)), `${f} no porta l'avís de FITXER COMÚ`);
 // El bloc de regles comunes de CLAUDE.md
