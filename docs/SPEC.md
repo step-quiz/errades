@@ -140,6 +140,7 @@ Static site, ES modules (needs a local server for testing, like `operacions`). N
 | `DIST_SIGNE` | minus before a bracket changes only the first sign | `−(x−3) → −x−3` |
 | `SIGNE_TRANSPOSAR` | term moved across without changing sign | `3x−6 = x+4 → 3x−x = 4−6` |
 | `OPERACIO_INVERSA` | subtracts/adds the coefficient instead of dividing | `2x = −2 → x = −4` |
+| `DIVIDEIX_UN_TERME` | divides before transposing, dividing only the x term and the right side (A9) | `3x + 5 = 12 → x = 12/3 − 5` |
 | `COEFICIENT_OBLIDAT` | the coefficient vanishes without dividing | `3x = 12 → x = 12` |
 | `DIVISIO_SIGNE` | divides by the absolute value of a negative coefficient | `−3x = 9 → x = 9/3` |
 | `QUOCIENT_INVERTIT` | divides the wrong way round | `9x = 5 → x = 9/5` |

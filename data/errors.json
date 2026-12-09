@@ -40,6 +40,10 @@
     "nom": "Operació inversa",
     "descripcio": "Per aïllar la x no divideix entre el coeficient: resta (3x = 12 → x = 9 o x = −9), multiplica (x = 36) o suma (x = 15)."
   },
+  "DIVIDEIX_UN_TERME": {
+    "nom": "Divideix només un terme",
+    "descripcio": "Divideix abans de passar el nombre a l'altre membre, i només divideix un terme: 3x + 5 = 12 → x = 12/3 − 5."
+  },
   "COEFICIENT_OBLIDAT": {
     "nom": "Coeficient oblidat",
     "descripcio": "En aïllar la x, el coeficient desapareix sense dividir: 3x = 12 → x = 12."

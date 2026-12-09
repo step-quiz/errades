@@ -2827,7 +2827,7 @@
        false
       ],
       [
-       "El resultat de $−3 + 15$ no té el signe correcte.",
+       "El resultat de $−3 + 15$ no és correcte, s'ha de revisar el signe.",
        true
       ],
       [
@@ -4465,7 +4465,7 @@
        false
       ],
       [
-       "El resultat de $6x + x$ no té el signe correcte.",
+       "El resultat de $6x + x$ no és correcte, s'ha de revisar el signe.",
        false
       ],
       [
@@ -4608,7 +4608,7 @@
        true
       ],
       [
-       "El resultat de $x − 8x$ no té el signe correcte.",
+       "El resultat de $x − 8x$ no és correcte, s'ha de revisar el signe.",
        false
       ]
      ],

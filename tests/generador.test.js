@@ -42,7 +42,7 @@ for (const nivell of [1, 2]) {
         if (errades) {
             const esperats = nivell === 1
                 ? ['SIGNE_TRANSPOSAR', 'SIGNE_COPIAT', 'TERMES_NO_SEMBLANTS', 'COEFICIENT_U', 'CALCUL', 'OPERACIO_INVERSA', 'DIVISIO_SIGNE', 'QUOCIENT_INVERTIT', 'INVERS_X']
-                : Object.keys(REGLES).filter(t => t !== 'INVERS_X' && !DESACTIVADES.includes(t)); // a/x + c = d és de nivell 1
+                : Object.keys(REGLES).filter(t => !['INVERS_X', 'DIVIDEIX_UN_TERME'].includes(t) && !DESACTIVADES.includes(t)); // a/x + c = d i ax + b = c només surten sense parèntesis
             for (const t of esperats) ok(vistos[t] > 0, `nivell ${nivell}: no surt mai el tipus ${t}`);
             // les regles desactivades (enquesta, 28/11/2026) no surten mai
             for (const t of DESACTIVADES) ok(!vistos[t], `nivell ${nivell}: surt la regla desactivada ${t}`);
