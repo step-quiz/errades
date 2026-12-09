@@ -21,7 +21,7 @@
  *   inv (el valor inicial), quin (quin % és a de b) i var (variació percentual). La forma 1 (nivell 1) només porta els tres
  *   primers i resultats enters; la forma 2, tots.
  * - REGLES: les regles errònies (fes torna { E, dades } o null; ctx.pla és la línia 1 bona), amb l'explicació (expl) i les
- *   frases de «Per què?» (PERQUE). Les frases són PROVISIONALS: les reescriu el David a l'etapa 3 (artifact de revisió).
+ *   frases de «Per què?» (PERQUE). Les frases imiten l'estil del David (vegeu PERQUE); les revisa ell a l'artifact de frases.
  * - El bucle que prova enunciats, l'objecte de l'exemple i valida() són de js/motor/generacio.js (comú amb les altres
  *   activitats); aquí, ACTIVITAT (al final) en diu la matemàtica.
  * DEPENDÈNCIES: js/motor/atzar.js, js/motor/exemple.js, js/motor/generacio.js, js/motor/util.js.
@@ -435,12 +435,12 @@ export const REGLES = {
             if (!esEnunciat(E) || ctx.p % 10 === 0) return null;
             const p = ctx.p;
             const kd = els(ctx, 'pd');
-            if (kd >= 0) return { E: canvia(ctx, kd, t => it(t.o, N(Q(p, 10)))), dades: { p, mal: Q(p, 10), ix: false } };
+            if (kd >= 0) return { E: canvia(ctx, kd, t => it(t.o, N(Q(p, 10)))), dades: { p, mal: Q(p, 10), bo: pct(p), ix: false } };
             const kx = els(ctx, 'ix');
             // només l'índex d'un percentatge d'una xifra: 1,05 → 1,5 i 0,95 → 0,5
             if (kx >= 0 && p < 10) {
                 const mal = qop(Q(1), ctx.s > 0 ? '+' : '−', Q(p, 10));
-                return { E: canvia(ctx, kx, t => it(t.o, N(mal))), dades: { p, mal, ix: true, s: ctx.s } };
+                return { E: canvia(ctx, kx, t => it(t.o, N(mal))), dades: { p, mal, bo: indexQ(p, ctx.s), ix: true, s: ctx.s } };
             }
             return null;
         },
@@ -452,9 +452,9 @@ export const REGLES = {
             if (!esEnunciat(E) || ctx.s < 0) return null;
             if (ctx.metode === 'B') {
                 const kx = els(ctx, 'ix');
-                return { E: canvia(ctx, kx, () => it('·', N(pct(ctx.p)))), dades: { p: ctx.p, part: true } };
+                return { E: canvia(ctx, kx, () => it('·', N(pct(ctx.p)))), dades: { p: ctx.p, part: true, via: 'B' } };
             }
-            return { E: [it(null, ctx.pla[1].x), ...ctx.pla.slice(2)], dades: { p: ctx.p, part: true } };
+            return { E: [it(null, ctx.pla[1].x), ...ctx.pla.slice(2)], dades: { p: ctx.p, part: true, via: 'A' } };
         },
         expl: () => `Aquest resultat és només l'augment: el problema demana el valor final.`,
     },
@@ -472,7 +472,7 @@ export const REGLES = {
             if (!esEnunciat(E)) return null;
             const net = qop(qop(pct(ctx.p), '·', Q(ctx.s)), '+', qop(pct(ctx.p2), '·', Q(ctx.s2)));
             const f = qop(Q(1), '+', net);
-            return f && { E: [ctx.pla[0], it('·', N(f))], dades: { p: ctx.p, p2: ctx.p2, s: ctx.s, s2: ctx.s2, f } };
+            return f && { E: [ctx.pla[0], it('·', N(f))], dades: { p: ctx.p, p2: ctx.p2, s: ctx.s, s2: ctx.s2, f, i1: indexQ(ctx.p, ctx.s), i2: indexQ(ctx.p2, ctx.s2) } };
         },
         expl: () => `Dos percentatges successius no es poden sumar: el segon s'aplica sobre una quantitat que ja ha canviat.`,
     },
@@ -481,7 +481,7 @@ export const REGLES = {
         fes(E, r, ctx) {
             if (!esEnunciat(E)) return null;
             const g = indexQ(ctx.p, -ctx.s);
-            return { E: [ctx.pla[0], it('·', N(g))], dades: { p: ctx.p, s: ctx.s, g } };
+            return { E: [ctx.pla[0], it('·', N(g))], dades: { p: ctx.p, s: ctx.s, g, i: indexQ(ctx.p, ctx.s) } };
         },
         expl: () => `Per tornar al valor inicial no n'hi ha prou de fer l'operació contrària amb el mateix percentatge: el percentatge es va aplicar sobre el valor inicial.`,
     },
@@ -541,32 +541,41 @@ export const TIPUS_PER_FORMA = {
 /** Les regles estan lligades a una línia (la 1, o la del producte o del × 100): no té sentit evitar-ne cap. */
 export const EVITA_LINIA = { fixos: Object.keys(REGLES) };
 
-// ---------- «Per què és una errada?» (PROVISIONALS: el David les reescriu a l'etapa 3) ----------
+// ---------- «Per què és una errada?» ----------
+// Estil après de les frases del David (artifact de la mostra, M01–M05, 9/12/2026): una frase curta que diu què és
+// cert, sovint «No vol dir X, sinó que cal Y» o «Ha fet X, però hauria d'haver fet Y»; amb els nombres de la línia; sense
+// «Per tant» ni explicacions llargues. Les falses comencen igual que la certa i són el que creuria un alumne amb una
+// concepció errònia. DEL DAVID, literals: la certa de PERCENT_COM_NOMBRE (dividir per p), la de COMA_DECIMAL (percentatge
+// sol), la de RESTA_EL_NOMBRE i la de COMA_PRODUCTE (M01, M02, M04, M05). La de NOMES_LA_PART és la de M03, que va aprovar
+// sense canviar. La resta són redaccions de Claude a partir d'aquestes: el David les revisa a l'artifact de frases.
 const t = q => qTxt(q);
 const PERQUE = {
     PERCENT_COM_NOMBRE(d) {
-        const p = d.p;
-        if (d.mode === 'oblida')
-            return {
-                bona: `Ha multiplicat per $${p}$, però ha oblidat dividir entre $100$: el ${p} % vol dir $${p}$ de cada $100$.`,
-                dolentes: [`És correcte, perquè el ${p} % d'un nombre és el nombre multiplicat per $${p}$.`, `S'ha equivocat perquè havia de dividir entre $${p}$.`, `S'ha equivocat perquè havia de sumar $${p}$ al nombre.`],
-            };
+        const p = d.p,
+            fet = d.mode === 'div' ? 'dividir' : 'multiplicar només';
         return {
-            bona: `Ha ${d.mode === 'mult' ? 'multiplicat' : 'dividit'} per $${p}$: el ${p} % no vol dir ${d.mode === 'mult' ? 'multiplicar' : 'dividir'} per $${p}$, sinó per $${t(pct(p))}$.`,
+            bona:
+                d.mode === 'div'
+                    ? `El ${p} % no vol dir dividir per $${p}$, sinó que cal multiplicar per $${p}$ i després dividir per $100$.`
+                    : `El ${p} % no vol dir multiplicar només per $${p}$, sinó que cal multiplicar per $${p}$ i després dividir per $100$.`,
+            // la forma és la de la certa (i la llargada, semblant): que la certa no sigui la més llarga
             dolentes: [
-                `És correcte, perquè el ${p} % d'un nombre és el nombre ${d.mode === 'mult' ? 'multiplicat' : 'dividit'} per $${p}$.`,
-                `S'ha equivocat perquè havia de ${d.mode === 'mult' ? 'dividir' : 'multiplicar'} per $${p}$.`,
-                `S'ha equivocat perquè havia de sumar $${p}$ al nombre.`,
+                `El ${p} % no vol dir ${fet} per $${p}$, sinó que cal multiplicar per $${p}$ i després sumar $100$.`,
+                `El ${p} % no vol dir ${fet} per $${p}$, sinó que cal dividir per $${p}$ i després multiplicar per $100$.`,
+                `El ${p} % no vol dir ${fet} per $${p}$, sinó que cal multiplicar per $100$ i després dividir per $${p}$.`,
+                `El ${p} % no vol dir ${fet} per $${p}$, sinó que cal dividir per $100$ i res més.`,
             ],
         };
     },
     COMA_DECIMAL(d) {
+        const lab = d.ix ? (d.s > 0 ? `un augment del ${d.p} %` : `una disminució del ${d.p} %`) : `el ${d.p} %`;
         return {
-            bona: `És una errada escriure $${t(d.mal)}$: el ${d.p} % és $${t(pct(d.p))}$, perquè la coma es mou dos llocs.`,
+            bona: `Per calcular ${lab} cal multiplicar per $${t(d.bo)}$.`,
             dolentes: [
-                `És correcte, perquè el ${d.p} % s'escriu en decimals movent la coma un lloc.`,
-                `S'ha equivocat perquè el ${d.p} % és $${d.p}$, sense cap coma.`,
-                `S'ha equivocat calculant el producte de la línia.`,
+                `Per calcular ${lab} cal multiplicar per $${d.p}$.`,
+                `Per calcular ${lab} cal dividir per $${d.p}$.`,
+                `És correcte: per calcular ${lab} cal multiplicar per $${t(d.mal)}$.`,
+                d.ix ? `Per calcular ${lab} cal multiplicar per $${t(pct(d.p))}$.` : `Per calcular ${lab} cal multiplicar per $${t(Q(d.p, 1000))}$.`,
             ],
         };
     },
@@ -574,71 +583,85 @@ const PERQUE = {
         return {
             bona: `Ha calculat només el ${d.p} %, però el problema demana el valor final: havia de sumar-lo al valor inicial.`,
             dolentes: [
-                `És correcte, perquè un augment del ${d.p} % és el ${d.p} % del valor inicial.`,
-                `S'ha equivocat perquè havia de restar el ${d.p} % al valor inicial.`,
-                `S'ha equivocat perquè havia de sumar $${d.p}$ al valor inicial.`,
+                `Ha calculat només el ${d.p} %, però el problema demana el valor final: havia de restar-lo al valor inicial.`,
+                `Ha calculat només el ${d.p} %, però el problema demana el valor final: havia de sumar $${d.p}$ al valor inicial.`,
+                `Ha calculat només el ${d.p} %, però el problema demana el valor final: havia de multiplicar-lo per $${d.p}$.`,
+                `És correcte: un augment del ${d.p} % és el ${d.p} % del valor inicial.`,
             ],
         };
     },
     RESTA_EL_NOMBRE(d) {
-        const v = d.s > 0 ? 'sumat' : 'restat';
+        const v = d.s > 0 ? 'sumat' : 'restat',
+            c = d.s > 0 ? 'restat' : 'sumat';
         return {
-            bona: `Ha ${v} $${d.p}$ al valor inicial, però el ${d.p} % no és $${d.p}$: és el ${d.p} % de $${t(Q(d.q))}$.`,
+            bona: `Ha ${v} $${d.p}$ al valor inicial, però hauria d'haver ${v} el ${d.p} % del valor inicial.`,
             dolentes: [
-                `És correcte, perquè ${d.s > 0 ? 'un augment' : 'una disminució'} del ${d.p} % vol dir ${d.s > 0 ? 'sumar' : 'restar'} $${d.p}$.`,
-                `S'ha equivocat perquè havia de ${d.s > 0 ? 'restar' : 'sumar'} el ${d.p} % del valor inicial.`,
-                `S'ha equivocat perquè havia de multiplicar el valor inicial per $${d.p}$.`,
+                `Ha ${v} $${d.p}$ al valor inicial, però hauria d'haver ${c} el ${d.p} % del valor inicial.`,
+                `Ha ${v} $${d.p}$ al valor inicial, però hauria d'haver multiplicat el valor inicial per $${d.p}$.`,
+                `Ha ${v} $${d.p}$ al valor inicial, però hauria d'haver ${v} $${t(pct(d.p))}$ al valor inicial.`,
+                `És correcte: ${d.s > 0 ? 'un augment' : 'una disminució'} del ${d.p} % vol dir ${d.s > 0 ? 'sumar' : 'restar'} $${d.p}$.`,
             ],
         };
     },
     PERCENTATGES_SUMATS(d) {
         return {
-            bona: `Ha sumat els percentatges, però el segon s'aplica sobre el resultat del primer: no es poden sumar.`,
+            bona: `Ha ajuntat els dos percentatges en un de sol, però hauria d'haver multiplicat per $${t(d.i1)}$ i després per $${t(d.i2)}$.`,
             dolentes: [
-                `És correcte, perquè dos percentatges successius es poden sumar.`,
-                `S'ha equivocat perquè havia de multiplicar els dos percentatges: $${d.p} · ${d.p2}$.`,
-                `S'ha equivocat perquè només s'ha de fer el segon percentatge.`,
+                `Ha ajuntat els dos percentatges en un de sol, però hauria d'haver multiplicat $${d.p}$ per $${d.p2}$.`,
+                `Ha ajuntat els dos percentatges en un de sol, però hauria d'haver aplicat només el ${d.p2} %.`,
+                ...(igualQ(d.i1, d.i2) ? [] : [`Ha ajuntat els dos percentatges en un de sol, però hauria d'haver multiplicat per $${t(d.i1)}$ i després per $${t(d.i1)}$.`]),
+                `Ha ajuntat els dos percentatges en un de sol, però hauria d'haver sumat $${d.p}$ i $${d.p2}$ al valor inicial.`,
+                `És correcte: dos percentatges successius es poden ajuntar en un de sol.`,
             ],
         };
     },
     INVERS_MULTIPLICA(d) {
         return {
-            bona: `Ha multiplicat per $${t(d.g)}$ per desfer ${d.s > 0 ? "l'augment" : 'la disminució'}, però el ${d.p} % es va aplicar sobre el valor inicial: havia de dividir pel mateix índex.`,
+            bona: `Ha multiplicat per $${t(d.g)}$, però hauria d'haver dividit per $${t(d.i)}$.`,
             dolentes: [
-                `És correcte, perquè per desfer ${d.s > 0 ? 'un augment' : 'una disminució'} del ${d.p} % es fa l'operació contrària amb el mateix ${d.p} %.`,
-                `S'ha equivocat perquè havia de restar el ${d.p} % al valor final.`,
-                `S'ha equivocat perquè havia de multiplicar pel mateix índex de l'enunciat.`,
+                `Ha multiplicat per $${t(d.g)}$, però hauria d'haver ${d.s > 0 ? 'restat' : 'sumat'} el ${d.p} % al valor final.`,
+                `Ha multiplicat per $${t(d.g)}$, però hauria d'haver dividit per $${t(d.g)}$.`,
+                `Ha multiplicat per $${t(d.g)}$, però hauria d'haver dividit per $${d.p}$.`,
+                `És correcte: per desfer ${d.s > 0 ? "l'augment" : 'la disminució'} del ${d.p} % cal fer l'operació contrària amb el mateix ${d.p} %.`,
             ],
         };
     },
     DIVIDEIX_AL_REVES(d) {
+        const [a, b] = [t(Q(d.a)), t(Q(d.b))];
         return {
-            bona: `Ha dividit $${t(Q(d.b))} : ${t(Q(d.a))}$: la part, $${t(Q(d.a))}$, havia d'anar al davant i el total, $${t(Q(d.b))}$, al darrere.`,
+            bona: `Ha dividit $${b} : ${a}$, però hauria d'haver dividit $${a} : ${b}$.`,
             dolentes: [
-                `És correcte, perquè en un tant per cent sempre es divideix el nombre més gran entre el més petit.`,
-                `S'ha equivocat perquè havia de multiplicar $${t(Q(d.a))} · ${t(Q(d.b))}$.`,
-                `S'ha equivocat perquè havia de restar $${t(Q(d.b))} − ${t(Q(d.a))}$.`,
+                `Ha dividit $${b} : ${a}$, però hauria d'haver multiplicat $${a} · ${b}$.`,
+                `Ha dividit $${b} : ${a}$, però hauria d'haver restat $${b} − ${a}$.`,
+                `Ha dividit $${b} : ${a}$, però hauria d'haver dividit $${a} : 100$.`,
+                `És correcte: en un tant per cent sempre es divideix el nombre més gran entre el més petit.`,
             ],
         };
     },
     PER_100_MAL(d) {
-        const calia = `$${t(d.x)} · 100$`;
+        const x = t(d.x),
+            alt = { oblida: '$10$', per10: '$1000$', per1000: '$10$' }[d.mode];
+        const inici = d.mode === 'oblida' ? `Ha escrit $${x}$` : `Ha multiplicat $${x}$ per $${d.mode === 'per10' ? 10 : 1000}$`;
         return {
-            bona: d.mode === 'oblida' ? `Ha escrit $${t(d.x)}$ sense multiplicar per $100$: per passar-lo a tant per cent, havia de fer ${calia}.` : `Ha multiplicat $${t(d.x)}$ per $${d.mode === 'per10' ? 10 : 1000}$: per passar-lo a tant per cent, s'ha de multiplicar per $100$.`,
+            bona: `${inici}, però hauria d'haver multiplicat $${x}$ per $100$.`,
             dolentes: [
-                `És correcte, perquè $${t(d.x)}$ ja és el tant per cent.`,
-                `S'ha equivocat perquè havia de dividir $${t(d.x)} : 100$.`,
-                `S'ha equivocat perquè havia de sumar $${t(d.x)} + 100$.`,
+                `${inici}, però hauria d'haver dividit $${x}$ per $100$.`,
+                `${inici}, però hauria d'haver afegit $100$ al nombre $${x}$.`,
+                `${inici}, però hauria d'haver multiplicat $${x}$ per ${alt}.`,
+                d.mode === 'oblida' ? `És correcte: $${x}$ ja és el tant per cent.` : `És correcte: per passar a tant per cent cal multiplicar per $${d.mode === 'per10' ? 10 : 1000}$.`,
             ],
         };
     },
     COMA_PRODUCTE(d) {
+        // l'altra posició errònia de la coma: si va escriure v/10, l'altra és v · 10, i al revés
+        const altre = d.petit ? qop(d.v, '·', Q(10)) : qop(d.v, ':', Q(10));
         return {
-            bona: `Ha calculat $${t(d.a)} · ${t(d.b)}$ i ha posat la coma un lloc ${d.petit ? 'massa a l\'esquerra' : 'massa a la dreta'}: el resultat és $${t(d.v)}$.`,
+            bona: `S'ha equivocat calculant, perquè $${t(d.a)} · ${t(d.b)} = ${t(d.v)}$.`,
             dolentes: [
+                `S'ha equivocat calculant, perquè $${t(d.a)} · ${t(d.b)} = ${t(altre)}$.`,
+                `S'ha equivocat calculant, perquè s'havia de fer $${t(d.a)} : ${t(d.b)}$.`,
+                `S'ha equivocat calculant, perquè s'havia de fer $${t(d.a)} + ${t(d.b)}$.`,
                 `És correcte, perquè $${t(d.a)} · ${t(d.b)} = ${t(d.w)}$.`,
-                `S'ha equivocat perquè havia de dividir $${t(d.a)} : ${t(d.b)}$.`,
-                `S'ha equivocat perquè havia de sumar $${t(d.a)} + ${t(d.b)}$.`,
             ],
         };
     },

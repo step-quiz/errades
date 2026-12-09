@@ -114,13 +114,12 @@ Fourth activity, in progress; README «Percentages» and SPEC §5.6 hold every d
 `js/percentatges/generador.js` (nine rules; R7 rejected by David), `data/errors-percentatges.json`,
 `tests/percentatges.test.js` (registered in `run-all.js`, rules also in `docs.test.js`), `eines/percentatges-mostra.mjs`. No page,
 no index entry and no `NIVELLS.percentatges` yet: the generator is not reachable from the site. **Next, in order:**
-(1) publish the 30-example sample as a review artifact (`node eines/percentatges-mostra.mjs out.html`; same db layout
-as the fractions sample: `respostes/<M01–M30>`, `general/general`, `rep/<id>`) and let David approve it; (2) page
+(1) the sample (`node eines/percentatges-mostra.mjs out.html`; db layout `respostes/<M01…>`, `general/general`, `rep/<id>`) is published for review (M01–M05 answered «Sí»; the examples were de-duplicated: forms 1 and 2 share R1–R4/R10, so no repeats); (2) page
 `percentatges.html` + `js/percentatges/pagina.js`, index option, `NIVELLS.percentatges`, `CODIS.percentatges = 'LT'`,
 `TEXTOS.percentatges` (keypad with a comma key: lines have decimals), and the notebook must draw **line 0 as a text
 sentence** (it is one token; `fm()` would italicise every «x»: render it as plain text) while the lines below align at
-«=» like the order of operations; (3) the «Per què?» sentences (`PERQUE`) are Claude's placeholders: David rewrites
-them in a review artifact (one checkbox per sentence, as in audit 2 stage 3b); (4) `'percentatges': 'LT'` in
+«=» like the order of operations; (3) the «Per què?» sentences (`PERQUE`) were redone in David's style from his M01–M05 answers; he reviews them sentence by sentence
+(`node eines/percentatges-frases.mjs out.html`; db `frases/<id>` = changed sentences with original, `grups/<id>`, `general/general`, `rep/<id>`); (4) `'percentatges': 'LT'` in
 `operacions/js/exercise-codes.js` (a separate delivery for that repository). Known limit: the rules are tied to one
 line each (the plan, the `· 100`, a decimal product), so ~70 % (form 2) and 88 % (form 1) of first errors fall on line 1;
 `tests/estadistica.test.js` does not cover this activity yet (add it with the page, with ceilings David accepts).

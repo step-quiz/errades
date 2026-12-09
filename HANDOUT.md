@@ -77,7 +77,7 @@ rows, tests. Only rules David asked for or real pupils' errors.
 - **Percentages (8/12/2026):** the fourth activity is being built in stages (`docs/STATE.md` «Percentages»; README «Percentages»). Stage 1
   (generator, tests, sample tool) is in the repository; David approved the design in the review artifact «Percentatges · proposta»
   (https://claude.ai/artifact/GWUcNmeFk24Zje8ZPCvWrm, slug `7d96aa19-392d-46a7-84bc-15ef1ea90092`; 17 «Sí», R7 «No»; replies to
-  his comments in `rep/<id>`). Its «Per què?» sentences are placeholders of Claude's, never to be treated as David's.
+  his comments in `rep/<id>`). Its «Per què?» sentences were redone from his answers on the sample (M01–M05 are his literal sentences); the rest are Claude's imitation under review in the sentence-by-sentence artifact: never treat them as David's until he approves them.
 - The day-by-day notes of the sessions of 29 and 30/11/2026 (fractions chapter, ZIP checks, artifact rounds) moved to
   `docs/HISTORY.md` («Sessions of 29–30/11/2026»): history only.
 - Artifacts made from a claude.ai chat cannot be read from a Claude Code session (404); those made here can.

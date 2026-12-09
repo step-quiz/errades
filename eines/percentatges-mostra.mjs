@@ -3,8 +3,8 @@
 //
 //   node eines/percentatges-mostra.mjs [sortida.html]   (per defecte: percentatges-mostra.html, a la carpeta on ets)
 //
-// - 30 exemples del generador (js/percentatges/generador.js): un de cada tipus d'errada a cada forma (nivell 1 i nivells
-//   2–5), un de cada tipus de problema, quatre amb dues errades, dos amb errades que es compensen, dos sense cap errada
+// - Exemples del generador (js/percentatges/generador.js): un de cada tipus d'errada (els de la forma 1 no es repeteixen a la
+//   forma 2), les tres variants del ×100, un de cada tipus de problema, quatre amb dues errades, dos amb errades que es compensen, dos sense cap errada
 //   i un a l'atzar. Per a cada cas, el més curt i amb els nombres més petits d'unes quantes llavors.
 // - La pàgina és autònoma (un sol fitxer) i es publica com a artifact de revisió de claude.ai: a cada exemple, els
 //   botons de decisió i un comentari, desats a la base de dades de l'artifact (col·leccions respostes, general i
@@ -31,8 +31,19 @@ function millor(o, llavors = 80) {
 const items = [];
 const afegeix = (titol, ex) => items.push({ titol, ex: perPagina(ex) });
 const NOMS_PROBLEMA = { part: 'un percentatge d\'una quantitat', mes: 'un augment', menys: 'una disminució', succ: 'dos percentatges successius', inv: 'el valor inicial', quin: 'quin tant per cent és a de b', var: 'variació percentual' };
+// una errada, un exemple: els tipus de la forma 1 també surten a la forma 2 amb la mateixa frase, i no es repeteixen
+const vists = new Set();
 for (const forma of [1, 2])
-    for (const t of TIPUS_PER_FORMA[forma]) afegeix(`Nivell ${forma === 1 ? 1 : '2–5'} · ${TIPUS[t].nom}`, millor({ nivell: forma, errades: 1, filtre: c => c.id === t }));
+    for (const t of TIPUS_PER_FORMA[forma]) {
+        if (vists.has(t)) continue;
+        vists.add(t);
+        afegeix(`${forma === 1 ? 'Nivell 1 (i també nivells 2–5)' : 'Nivells 2–5'} · ${TIPUS[t].nom}`, millor({ nivell: forma, errades: 1, filtre: c => c.id === t }));
+    }
+// les tres variants de «multiplica per 100 malament»: oblida el ×100, el fa ×10, el fa ×1000
+for (const mode of ['oblida', 'per10', 'per1000']) {
+    const ex = millor({ nivell: 2, errades: 1, filtre: c => c.id === 'PER_100_MAL' && c.res.dades.mode === mode });
+    if (ex) afegeix(`Nivells 2–5 · multiplicar per 100 malament, variant «${mode}»`, ex);
+}
 // un de cada tipus de problema, amb una errada qualsevol
 for (const p of TIPUS_PROBLEMA[2]) {
     const cands = [];
@@ -121,8 +132,8 @@ main.filtre .punt.contestat{display:none}
 </head>
 <body>
 <header><div class="in">
- <h1>Percentatges: 30 exemples del generador per revisar</h1>
- <p class="ajuda">Etapa 1 de l'activitat de percentatges. La línia 0 és l'enunciat; la resta, la solució de l'alumne fictici. Un exemple de cada tipus d'errada a cada nivell, un de cada tipus de problema, quatre amb dues errades, dos amb errades que es compensen, dos sense cap errada i un a l'atzar. Les línies equivocades porten el requadre vermell al terme; a sota hi ha l'explicació, les tres frases de «Per què?» (la certa, en negreta) i les tres opcions de «Corregeix-la» (la bona, en negreta). <b>Les frases de «Per què?» són provisionals, escrites per mi: les reescriuràs tu a l'etapa 3; ara només digues-me si alguna és falsa o confusa.</b></p>
+ <h1>Percentatges: ${dades.length} exemples del generador per revisar</h1>
+ <p class="ajuda">Etapa 1 de l'activitat de percentatges. La línia 0 és l'enunciat; la resta, la solució de l'alumne fictici. Un exemple de cada tipus d'errada (sense repetir-los entre nivells), les tres variants del ×100, un de cada tipus de problema, quatre amb dues errades, dos amb errades que es compensen, dos sense cap errada i un a l'atzar. Les línies equivocades porten el requadre vermell al terme; a sota hi ha l'explicació, les tres frases de «Per què?» (la certa, en negreta) i les tres opcions de «Corregeix-la» (la bona, en negreta). <b>Les frases de «Per què?» són les redactades a partir de les teves respostes; les revisaràs frase per frase en un altre artifact. Aquí digues-me només si l'exemple és bo.</b></p>
  <p class="ajuda">A cada exemple: <b>Sí, és bo</b>, <b>No</b>, <b>Més endavant</b> o <b>En parlem</b>, i un comentari si cal. Tot es desa sol. Quan acabis, digues-me «Revisa artifact».</p>
 </div></header>
 <div class="barra"><div class="in">

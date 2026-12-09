@@ -73,7 +73,20 @@ igual(fes('PER_100_MAL', L([null, 80], ['+', 12])), null, 'R9: no a una suma');
 ok(!('DIVIDEIX_PER_LA_NOVA' in REGLES) && Object.keys(REGLES).length === 9, 'no hi ha cap regla R7: 9 regles');
 
 // La frase falsa mai no és la certa
-const dades = { p: 15, mode: 'mult', q: 80, s: 1, p2: 10, g: D('0.8'), a: 20, b: 50, x: D('0.4'), v: D('12'), w: D('1.2'), petit: true, mal: Q(3, 2) };
+const dades = { p: 15, mode: 'mult', q: 80, s: 1, p2: 10, g: D('0.8'), i: D('1.2'), i1: D('1.2'), i2: D('0.9'), bo: D('0.15'), a: 20, b: 50, x: D('0.4'), v: D('12'), w: D('1.2'), petit: true, mal: Q(3, 2) };
+// Les frases del David (artifact de la mostra, 9/12/2026), literals; els nombres de la línia hi van entre $…$
+const fr = (id, d) => frasesPerque(id, { ...dades, ...d });
+igual(fr('PERCENT_COM_NOMBRE', { mode: 'div', p: 20 }).bona, 'El 20 % no vol dir dividir per $20$, sinó que cal multiplicar per $20$ i després dividir per $100$.', 'M01 (David)');
+igual(fr('COMA_DECIMAL', { p: 15, bo: D('0.15'), ix: false }).bona, 'Per calcular el 15 % cal multiplicar per $0,15$.', 'M02 (David)');
+igual(fr('NOMES_LA_PART', { p: 25 }).bona, 'Ha calculat només el 25 %, però el problema demana el valor final: havia de sumar-lo al valor inicial.', 'M03 (aprovada sense canvis)');
+igual(fr('RESTA_EL_NOMBRE', { p: 25, s: 1 }).bona, "Ha sumat $25$ al valor inicial, però hauria d'haver sumat el 25 % del valor inicial.", 'M04 (David)');
+igual(fr('COMA_PRODUCTE', { a: D('60'), b: D('0.7'), v: D('42'), w: D('4.2'), petit: true }).bona, "S'ha equivocat calculant, perquè $60 · 0,7 = 42$.", 'M05 (David)');
+igual(fr('COMA_PRODUCTE', { a: D('60'), b: D('0.7'), v: D('42'), w: D('4.2'), petit: true }).dolentes[0], "S'ha equivocat calculant, perquè $60 · 0,7 = 420$.", 'COMA_PRODUCTE: l\'altra posició de la coma');
+// cap frase falsa no repeteix cap nombre del problema amb un valor cert: les igualtats de COMA_PRODUCTE són falses
+for (const petit of [true, false]) {
+    const f = fr('COMA_PRODUCTE', { a: D('80'), b: D('0.15'), v: D('12'), w: petit ? D('1.2') : D('120'), petit });
+    ok(f.dolentes.every(x => !/= 12\$/.test(x)), 'COMA_PRODUCTE: cap distractor no diu la igualtat certa');
+}
 for (const id of Object.keys(REGLES)) {
     const f = frasesPerque(id, { ...dades, mode: id === 'PER_100_MAL' ? 'oblida' : 'mult' });
     ok(f.dolentes.length >= 2 && !f.dolentes.includes(f.bona), `${id}: la bona no és entre les dolentes i n'hi ha prou`);

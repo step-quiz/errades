@@ -39,9 +39,10 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 | `data/errors-prioritat.json` | Order-of-operations taxonomy. Keys = its `REGLES`. |
 | `js/fraccions/generador.js` | **Pure, seeded generator** of operations-with-fractions examples (chapter 3, stage 1 of 3, 29/11/2026; no page yet): exact rationals, the pupil's procedure, the mal-rules David approved, all texts (`PERQUE`, `expl`, correct-line texts), `valida()`. See «Operations with fractions». |
 | `data/errors-fraccions.json` | Fractions taxonomy. Keys = its `REGLES`. |
-| `js/percentatges/generador.js` | **Pure, seeded generator** of percentage examples (stage 1 of 4, 8/12/2026; no page yet): exact rationals (`Q`) printed as decimals with a comma, the pupil's procedure, the nine approved mal-rules, all texts (`PERQUE` provisional, `expl`, correct-line text), `valida()`. The statement is **line 0 in text** (`{ k: 't', text, v: answer }`). See «Percentages». |
+| `js/percentatges/generador.js` | **Pure, seeded generator** of percentage examples (stage 1 of 4, 8/12/2026; no page yet): exact rationals (`Q`) printed as decimals with a comma, the pupil's procedure, the nine approved mal-rules, all texts (`PERQUE` redone in David's style, under his review; `expl`, correct-line text), `valida()`. The statement is **line 0 in text** (`{ k: 't', text, v: answer }`). See «Percentages». |
 | `data/errors-percentatges.json` | Percentages taxonomy. Keys = its `REGLES`. |
-| `eines/percentatges-mostra.mjs` | Writes the self-contained review page of 30 generated percentage examples (`node eines/percentatges-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
+| `eines/percentatges-mostra.mjs` | Writes the self-contained review page of the generated percentage examples (one per error type, the three ×100 variants, one per problem type, two-error, compensating and no-error cases; `node eines/percentatges-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
+| `eines/percentatges-frases.mjs` | Writes the sentence-by-sentence review page of the «Per què?» sentences of every percentage rule (true + false sentences with concrete numbers; each an editable field, only changed ones saved with the original), published as a claude.ai review artifact. |
 | `eines/resolucio-banc.mjs` | Adds `resolucio` (the correct resolution shown in the report) to `data/banc.json` and `data/banc-fraccions.json`: parses each statement, solves it with the activity's generator (fractions: with or without writing wholes as {n|1}, whichever matches the pupil's lines). `--prova` writes nothing. |
 | `eines/fraccions-mostra.mjs` | Writes the self-contained review page of 30 generated fraction examples (`node eines/fraccions-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
 | `js/motor/llac.js` | Pure lasso geometry (R3): `avalua(points, lines)` → `{ linia, termes }` or `{ torna }`. |
@@ -466,8 +467,8 @@ anything else «En aquesta línia no hi ha cap errada.». L1-9 is unused: the pu
 
 **Stage 1 of 4 done** (8/12/2026): generator, taxonomy, tests (`tests/percentatges.test.js`), review sample
 (`eines/percentatges-mostra.mjs`). Stage 2 (page `percentatges.html`, index option, `NIVELLS.percentatges`,
-`TEXTOS.percentatges`, keypad with a comma, browser test), stage 3 (David rewrites the «Per què?» sentences, which are
-**provisional**, in a review artifact) and stage 4 (code `LT` in `operacions/js/exercise-codes.js`) are pending. Every
+`TEXTOS.percentatges`, keypad with a comma, browser test), stage 3 (David reviews the «Per què?» sentences, redone from his answers on M01–M05, in the
+sentence-by-sentence artifact; M01, M02, M04 and M05 are his literal sentences, M03 was accepted unchanged) and stage 4 (code `LT` in `operacions/js/exercise-codes.js`) are pending. Every
 decision is David's, from the review artifact «Percentatges · proposta · Localitza l'errada»
 (https://claude.ai/artifact/GWUcNmeFk24Zje8ZPCvWrm, slug `7d96aa19-392d-46a7-84bc-15ef1ea90092`; points F1–F3, N1–N2, L1,
 R1–R10, E1–E2; all «Sí» except R7 «No»; dialog of 8/12/2026 for the questions it raised).
@@ -515,8 +516,9 @@ of the single-error statements allow it (always allowed with two errors, where i
 `versemblant()` like the order-of-operations rules (not after a correct decimal product). Compensating pairs are rare:
 after 100 statements without one, the example has two errors that do not compensate.
 
-The «Per què?» sentences in `PERQUE` are **Claude's provisional placeholders** (never shown to pupils yet; the page does not
-exist): David rewrites them in stage 3, as he did with the other activities (style rules in `HANDOUT.md`). The statements are
+The «Per què?» sentences in `PERQUE` imitate David's style (his sentences for M01–M05 are tested verbatim in
+`tests/percentatges.test.js`; style rules in `HANDOUT.md`) and are **still under his review** in the sentence-by-sentence
+artifact (never shown to pupils yet; the page does not exist). The statements are
 generated, not curated: no bank for now.
 
 ## How the generator works
