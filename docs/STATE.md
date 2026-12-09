@@ -164,7 +164,8 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    done: rule `DIVIDEIX_UN_TERME`, audit 3 stage 4).
 7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. After that (David, 9/12/2026): the session is saved only once
    the pupil has taken a step, a discreet «🔄» in the header gives another example, and an answered-right «Per què?» folds
-   to the true sentence alone (no «Bé Per què?»); README `sessio.js` row and «Feedback». Still open: the fraction reviews (section «Fractions») and,
+   to the true sentence alone (no «Bé Per què?»); README `sessio.js` row and «Feedback».
+   The footer of the index (author, school, CC BY-NC-SA / MIT) is also on the three activity pages, static (`.peu-flux`). Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
