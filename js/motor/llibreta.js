@@ -221,21 +221,25 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         // A les pantalles amples, el missatge de la fase de buscar va en aquesta columna, per sobre de res: no mou cap línia
         const msg = filaMsg === i ? `<div class="msg-cv${cv ? ' amb-b' : ''}${i >= ex.linies.length - 2 ? ' baix' : ''}">${msgHTML()}</div>` : '';
         const atenua = S.fase !== 'busca' && S.fase !== 'fi' && !enJoc(i);
-        return `<div class="fila${atenua ? ' atenua' : ''}${cv ? ' amb-cv' : ''}${trobada ? ' trobada' : ''}" data-i="${i}"><div class="cv">${cv}${msg}</div>${ln}</div>`;
+        // a «Corregeix-la», la línia de sobre de l'errada es llegeix bé (a mig camí): és la que s'ha de seguir per corregir
+        const mig = atenua && S.fase === 'corregeix' && i === S.actual - 1;
+        return `<div class="fila${mig ? ' mig' : atenua ? ' atenua' : ''}${cv ? ' amb-cv' : ''}${trobada ? ' trobada' : ''}" data-i="${i}"><div class="cv">${cv}${msg}</div>${ln}</div>`;
     }
 
     // els missatges s'anuncien des d'una sola regió aria-live que no es torna a crear: vegeu anuncia()
     const msgHTML = () => `<div class="msg ${S.msg.tipus}">${txt(S.msg.text)}</div>`;
 
     /**
-     * «Per què?» ja contestat, plegat en una sola línia de text: «Bé» o «No» i la frase certa (la que explica l'errada).
-     * Així la pregunta d'ara i totes les opcions caben sota la línia. La frase triada i la certa, les dues, al bloc del final.
+     * «Per què?» ja contestat, plegat en una sola línia de text: la frase certa (la que explica l'errada) i, si la resposta
+     * era equivocada, «No Per què?» davant. Ben contestada, només la frase: menys text a la pantalla. Així la pregunta d'ara
+     * i totes les opcions caben sota la línia. La frase triada i la certa, les dues, al bloc del final.
      */
     function perquePlegat(e, j) {
         const T2 = TEXTOS_ETAPA2,
             bona = !!(e.perque[j] && e.perque[j][1]),
             certa = e.perque.find(([, b]) => b);
-        return `<p class="plegat ${bona ? 'si' : 'no'}"><b class="pl-v">${esc(bona ? T2.be : T2.no)}</b> ${esc(T2.perque2)} <span class="pl-certa">${txt(certa[0])}</span></p>`;
+        const davant = bona ? '' : `<b class="pl-v">${esc(T2.no)}</b> ${esc(T2.perque2)} `;
+        return `<p class="plegat ${bona ? 'si' : 'no'}">${davant}<span class="pl-certa">${txt(certa[0])}</span></p>`;
     }
 
     /**

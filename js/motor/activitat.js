@@ -63,7 +63,7 @@ export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA, tipu
  * El mode projector (?projector=1): el professor projecta, la classe en parla i el professor toca. Un exercici
  * rere l'altre, sense sessió, sense punts, sense codi i sense desar res; en acabar, «Un altre».
  */
-function projecta(llibreta, cfg, exemple) {
+function projecta(llibreta, cfg, exemple, refresca) {
     const progres = document.getElementById('progres');
     if (progres) progres.textContent = '';
     const lloc = llibreta.parentElement;
@@ -88,7 +88,26 @@ function projecta(llibreta, cfg, exemple) {
             },
         });
     };
+    if (refresca)
+        refresca.onclick = () => {
+            i++;
+            obre();
+        };
     obre();
+}
+
+/** El botó discret 🔄 de la capçalera, al costat del progrés: un altre exemple en lloc del d'ara. */
+function botoRefresca() {
+    const progres = document.getElementById('progres');
+    if (!progres) return null;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'refresca';
+    b.id = 'refresca';
+    b.setAttribute('aria-label', 'Un altre exemple');
+    b.textContent = '🔄';
+    progres.after(b);
+    return b;
 }
 
 const carrega = async url => {
@@ -121,9 +140,10 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
         nota: par.nota,
     };
     document.getElementById('nivell').textContent = capcalera(activitat, par.nivell, par.noerrors);
+    const refresca = botoRefresca();
     if (par.projector) {
         const b = par.llavor ?? llavorNova();
-        return projecta(document.getElementById('llibreta'), { ...cfg, projector: true, maxIntents: Infinity, escriu: false }, i => exemple(i, { base: b, par, dades: carregades }));
+        return projecta(document.getElementById('llibreta'), { ...cfg, projector: true, maxIntents: Infinity, escriu: false }, i => exemple(i, { base: b, par, dades: carregades }), refresca);
     }
     iniciaSessio({
         llibreta: document.getElementById('llibreta'),
@@ -145,5 +165,6 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
             const b = llavorNova();
             return { total: EXERCICIS_REPAS, exemple: i => exemple(i, { base: b, par, dades: carregades, repas }) };
         },
+        refresca,
     });
 }

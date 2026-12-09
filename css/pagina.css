@@ -410,3 +410,25 @@ body .franja-ko .franja-text {
 body .franja-punts {
     color: var(--blau);
 }
+
+/* 🔄 a la capçalera: discret, sense vora fins que s'hi passa el ratolí */
+.barra .refresca {
+    align-self: center;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 4px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+html:not(.tacte) .barra .refresca:hover {
+    opacity: 1;
+    background: var(--hover-fons);
+    border-color: var(--hover-vora);
+    box-shadow: inset 0 0 0 1.5px var(--hover-vora);
+}

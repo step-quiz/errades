@@ -236,6 +236,15 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css.
 .arrossega .fila {
     opacity: 0.25;
 }
+/* a «Corregeix-la», la línia de sobre de l'errada: més suau que la de l'errada, però per sobre del vel i ben llegible */
+.fila.mig {
+    opacity: 0.7;
+}
+.concentra .fila.mig .ln {
+    position: relative;
+    z-index: 960;
+    background: var(--paper);
+}
 /* la línia de sobre, a la fase del terme: la que s'ha de comparar */
 .ln.ref {
     background: rgba(30, 34, 48, 0.05);
