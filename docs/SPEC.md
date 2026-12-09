@@ -63,7 +63,7 @@ de l'anterior, encercla-la; si no n'hi ha cap, indica-ho.» (`js/motor/llibreta.
 | P3 | **No** «intention» annotations. |
 | C1 | Main engine: automatic generation with **mal-rules** injected into a correct solution (§5). |
 | C2 | Hand-curated bank: «la IA proposa errades i jo enriqueixo el banc» → R6. |
-| C3 | «Caça l'errada del solucionari» approved; proposed to live in `step-quiz/sol` (its data are there), linked from this index (stage 6). |
+| C3 | «Caça l'errada del solucionari» approved; proposed to live in `step-quiz/sol` (its data are there), linked from this index (stage 6). **Dropped** by David, 9/12/2026. |
 | C4 | One error taxonomy file (`data/errors.json`, like `cb/errors.json`) before the pilot. |
 | I1 | David prefers a **new repository `step-quiz/errades`** → R7 (agent agrees). |
 | I2 | Pilot: first-degree equations; then fractions, then order of operations. |
@@ -281,9 +281,9 @@ word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, ve
    term phase (R4), curated bank mechanism + first batch for review (R6), typed correction (`escriu=1`, chosen by
    the teacher; the student types only the circled term, corrected — David, 2026-11-25).
 3. Verification code `LE` + analyser support in `operacions`.
-4. Projector mode.
+4. Projector mode (done 9/12/2026: `projector=1`, README «URL parameters»).
 5. **DONE 2026-11-25 (before 3 and 4, David's order).** Lasso (R3): `js/motor/llac.js`, `encercla` parameter.
-6. «Caça l'errada del solucionari» inside `step-quiz/sol`.
+6. ~~«Caça l'errada del solucionari» inside `step-quiz/sol`~~ (dropped by David, 9/12/2026).
 7. **Order of operations DONE 2026-11-25** (`prioritat.html`, §5.4). Fractions (§5.5): stages 1–3 done
    2026-11-29 (generator, taxonomy, tests, review sample; `fraccions.html`; `LF` in `operacions`, separate ZIP).
 

@@ -64,6 +64,10 @@ const [LT_LLAVOR, LT] = (() => {
     }
 })();
 
+// una sessió amb la primera errada a la línia 4 o més avall (mode projector: tres línies bones per fallar)
+const L4_LLAVOR = (() => {
+    for (let s = 1; ; s++) if (primera(sessio(s)) >= 4) return s;
+})();
 let errors = 0,
     oks = 0;
 const ok = (c, m) => (c ? oks++ : (errors++, console.log('  ✗ ' + m)));
@@ -111,6 +115,7 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         await pg.focus('#act-reparteix');
         ok(/Iguals per a tothom/.test(await pg.textContent('#act-ajuda')), "U1: l'ajuda de «Repartiment»");
         ok((await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top)) === abans, "U1: canviar l'ajuda no mou «Obre»");
+        ok((await pg.getAttribute('#act-projecta', 'href')) === (await pg.getAttribute('#act-obre', 'href')) + ((await pg.getAttribute('#act-obre', 'href')).includes('?') ? '&' : '?') + 'projector=1', 'índex: «Projecta» és el mateix enllaç amb projector=1');
         ok((await pg.locator('#form-act select[title]').count()) === 0, 'U1: cap desplegable amb title');
     }
     await pg.selectOption('#act-nivell', '2');
@@ -603,6 +608,39 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok((await pg.textContent('#nivell')) === 'Nivell 5 · no et diem quantes errades hi ha', 'B1: la capçalera del nivell 5 no diu quantes errades hi ha');
     await pg.goto(BASE + 'index.html');
     ok(!(await pg.content()).includes('advertir'), "C2: l'índex ja no diu «sense advertir-ho»");
+
+    // Mode projector: sense xip d'intents, intents sense límit, «Mostra la resposta», sense punts ni codi, «Un altre»
+    for (const act of ['equacions', 'prioritat', 'fraccions']) {
+        await pg.goto(BASE + `${act}.html?projector=1&llavor=5`);
+        await pg.waitForSelector('#llibreta .ln');
+        ok(await pg.evaluate(() => document.documentElement.classList.contains('projector')), `projector (${act}): classe a <html>`);
+        ok((await pg.locator('#llibreta .chip.intents').count()) === 0, `projector (${act}): no es compten els intents`);
+        ok((await pg.locator('#llibreta [data-a=mostra]').count()) === 1, `projector (${act}): «Mostra la resposta»`);
+        for (let k = 0; k < 30 && !(await pg.locator('.un-altre button').count()); k++) {
+            const sel = ['#llibreta [data-a=mostra]', '#llibreta [data-pq]', '#llibreta [data-co]', '#llibreta [data-a=cap]'];
+            let fet = false;
+            for (const s of sel)
+                if (await pg.locator(s).count()) {
+                    await clica(s + (s.includes('data-a') ? '' : ':first-of-type'));
+                    fet = true;
+                    break;
+                }
+            if (!fet) break;
+        }
+        ok((await pg.locator('.un-altre button').count()) === 1, `projector (${act}): «Un altre» en acabar`);
+        ok((await pg.locator('#llibreta .rs-punts:visible').count()) === 0 && (await pg.locator('#copia-codi').count()) === 0, `projector (${act}): sense punts ni codi`);
+        if (process.env.CAPTURES) await pg.screenshot({ path: path.join(process.env.CAPTURES, `projector-${act}-${mida.width}.png`), fullPage: true });
+        await clica('.un-altre button');
+        ok((await pg.locator('.un-altre').count()) === 0 && (await pg.locator('#llibreta [data-a=mostra]').count()) === 1, `projector (${act}): un exercici nou`);
+    }
+    // els intents no s'acaben: tres línies bones seguides (amb maxintents=3, s'ensenyaria l'errada) i encara es busca
+    await pg.goto(BASE + 'equacions.html?projector=1&llavor=' + L4_LLAVOR);
+    await pg.waitForSelector('#llibreta .ln');
+    for (const l of [1, 2, 3]) {
+        await clica(`#llibreta [data-l="${l}"]`);
+        await clica(comprovaSel);
+    }
+    ok((await pg.locator('#llibreta [data-a=mostra]').count()) === 1 && !(await pg.locator('.respostes').count()), 'projector: després de 3 fallades encara es busca');
 
     ok(fallades.length === 0, 'errors o peticions externes: ' + fallades.join(' | '));
     await ctx.close();

@@ -40,6 +40,8 @@ export function llegeixParametres(cerca) {
         nota: ent('nota', 1, 0, 1) === 1,
         // fraccions: nombres negatius (N1 del David, 30/11/2026); opció «Nombres negatius» de l'índex
         negatius: ent('negatius', 0, 0, 1) === 1,
+        // per projectar a classe: lletra gran, sense punts ni codi, intents sense límit, «Mostra la resposta», «Un altre»
+        projector: ent('projector', 0, 0, 1) === 1,
     };
 }
 
