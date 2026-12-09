@@ -324,6 +324,8 @@ export function situacio(id, d, ctx) {
             if (Math.abs(d.A) !== Math.abs(d.B)) conds.add('AdiferentB');
             return { sid, conds, valors: { operació: fet, B: menys(d.B), A: menys(d.A), 'resultat canviat de signe': menys(-W), 'A i B enganxats': `${Math.abs(d.A)}${Math.abs(d.B)}` } };
         }
+        case 'DIVIDEIX_UN_TERME':
+            return { sid: 'DUT', conds, valors: { a: menys(d.a), b: menys(d.b), c: menys(d.c) } };
         case 'COEFICIENT_OBLIDAT':
             if (Math.abs(d.A) !== Math.abs(d.B)) conds.add('AdiferentB');
             return { sid: 'CO', conds, valors: { A: menys(d.A), B: menys(d.B) } };

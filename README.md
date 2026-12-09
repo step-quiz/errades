@@ -539,6 +539,7 @@ Mal-rules (`REGLES`):
 | `COEFICIENT_U` | red1, red2 | `3x + x + 6x = 4 − 2x → 9x = 4 − 2x`; `5x − x = 9 − 1 → 5x = 8` (a lone ±x is not counted; David's real error) |
 | `CALCUL` | red1, red2 | `8x + 4x = −3 + 15 → 12x = −12` (sign of the result) or `→ 12x = −18` (adds the absolute values of opposite-sign terms); `−3 − 15 → +18` or `→ −12`. Only two-term sums with at least one negative term (David, bank batch 1, B07) |
 | `OPERACIO_INVERSA` | div | `3x = 12 → x = 9` (B − A), `x = −9` (A − B, likelier when \|A\| > \|B\|), `x = 36` (A·B), `x = 15` (A + B) (Erbaş et al. 2009, YK06/YK03/YK05) |
+| `DIVIDEIX_UN_TERME` | tra | `3x + 5 = 12 → x = 12/3 − 5` or `→ x + 5 = 12/3`, half each; only on a line `ax + b = c` (\|a\| ≥ 2), so in practice only form 1 (levels without parentheses); division need not be exact (divide before transposing, Mathematics in School 1984; audit 3, A9) |
 | `COEFICIENT_OBLIDAT` | div | `3x = 12 → x = 12` (Erbaş et al. 2009, YK01) |
 | `DIVISIO_SIGNE` | div | `−3x = 9 → x = 9/3` |
 | `QUOCIENT_INVERTIT` | div | `2x = 16 → x = 2/16`; the «twin» case `12x = 3 → x = 12/3` (pupil thinks 3 : 12 is impossible) gets its own explanation when \|A\| > \|B\| (David, review page v1, item 12) |

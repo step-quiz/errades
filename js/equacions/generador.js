@@ -373,7 +373,7 @@ export const EVITA_LINIA = {
 };
 /** Els tipus que poden sortir amb cada forma d'enunciat (la baralla de la sessió, auditoria 2 P2; tests/estadistica.test.js ho comprova). */
 export const TIPUS_PER_FORMA = {
-    1: ['SIGNE_TRANSPOSAR', 'SIGNE_COPIAT', 'TERMES_NO_SEMBLANTS', 'COEFICIENT_U', 'CALCUL', 'OPERACIO_INVERSA', 'COEFICIENT_OBLIDAT', 'DIVISIO_SIGNE', 'QUOCIENT_INVERTIT', 'INVERS_X'],
+    1: ['SIGNE_TRANSPOSAR', 'DIVIDEIX_UN_TERME', 'SIGNE_COPIAT', 'TERMES_NO_SEMBLANTS', 'COEFICIENT_U', 'CALCUL', 'OPERACIO_INVERSA', 'COEFICIENT_OBLIDAT', 'DIVISIO_SIGNE', 'QUOCIENT_INVERTIT', 'INVERS_X'],
     2: ['DISTRIBUTIVA', 'DIST_SIGNE', 'SUMA_ABANS_PRODUCTE', 'DENOMINADORS', 'SIGNE_TRANSPOSAR', 'SIGNE_COPIAT', 'TERMES_NO_SEMBLANTS', 'COEFICIENT_U', 'CALCUL', 'OPERACIO_INVERSA', 'COEFICIENT_OBLIDAT', 'DIVISIO_SIGNE', 'QUOCIENT_INVERTIT'],
 };
 export const REGLES = {
@@ -544,6 +544,27 @@ export const REGLES = {
         expl(d, bona) {
             if (d.tots) return `${llistaTermes(d.tots, true)} han passat a l'altre membre sense canviar de signe, i en passar-hi havien de canviar de signe.`;
             return `El $${ambSigne(d.t)}$ ha passat a l'altre membre sense canviar de signe, i en passar-hi havia de canviar de signe.`;
+        },
+    },
+    DIVIDEIX_UN_TERME: {
+        // Divideix abans de transposar i només divideix un terme (Mathematics in School, 1984):
+        // 3x + 5 = 12 → x = 12/3 − 5 o → x + 5 = 12/3 (també quan la divisió no és exacta: x = 13/3 − 5).
+        op: 'tra',
+        fes(l, r) {
+            const xs = l.L.filter(esX),
+                ns = l.L.filter(esN);
+            if (xs.length !== 1 || ns.length !== 1 || l.L.length !== 2 || l.R.length !== 1 || !esN(l.R[0])) return null;
+            const a = xs[0].c,
+                b = ns[0].v,
+                c = l.R[0].v;
+            if (a.d !== 1 || b.d !== 1 || c.d !== 1 || Math.abs(a.n) < 2 || b.n === 0 || c.n === 0) return null;
+            const k = new Q(c.n, a.n);
+            const variant = r() < 0.5 ? 'resta' : 'suma';
+            const nova = variant === 'resta' ? linia([X(1)], [N(k), N(-b.n)]) : linia([X(1), N(b.n)], [N(k)]);
+            return { linia: nova, dades: { a: a.n, b: b.n, c: c.n, variant } };
+        },
+        expl(d) {
+            return `El $${menys(d.a)}$ només multiplica la $x$: primer el $${menys(d.b)}$ ha de passar a l'altre membre, i després es divideix entre $${menys(d.a)}$. Si es divideix abans, s'han de dividir tots els termes.`;
         },
     },
     SIGNE_COPIAT: {

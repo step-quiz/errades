@@ -100,7 +100,11 @@ export const FRASES = {
   "R16ST2": "El \\oposite{$[segon terme]$} no és correcte, [al membre] [costat].",
   "R01TNS1": "Hauria d'haver \\bold{restat} $[n]$ a $[x]$.",
   "R08CAL1": "Hi ha una errada en fer aquest càlcul: [altre càlcul].",
-  "R44DSIG2": "$[operació]$ fa $\\oposite{[escrit]}$: per tant, s'ha \\bold{equivocat en el signe}."
+  "R44DSIG2": "$[operació]$ fa $\\oposite{[escrit]}$: per tant, s'ha \\bold{equivocat en el signe}.",
+  "A9b": "Ha dividit entre $[a]$ el $[c]$, però no el $[b]$.",
+  "A9d1": "S'ha equivocat en dividir $[c]$ entre $[a]$.",
+  "A9d2": "Ha multiplicat per $[a]$ en lloc de dividir.",
+  "A9d3": "El $[b]$ s'havia de multiplicar per $[a]$."
  },
  "situacions": {
   "DIST": {
@@ -505,6 +509,20 @@ export const FRASES = {
     },
     {
      "id": "F89"
+    }
+   ]
+  },
+  "DUT": {
+   "bona": "A9b",
+   "dolentes": [
+    {
+     "id": "A9d1"
+    },
+    {
+     "id": "A9d2"
+    },
+    {
+     "id": "A9d3"
     }
    ]
   }
