@@ -270,6 +270,8 @@ certes massa llargues · 2a ronda» https://claude.ai/artifact/B7WnxWsk1aNdAbsmW
 groups OI1, ST1, SC1, SC2, SAP, CAL2 with a live estimate over real shown triples). David rewrote 14 sentences (F18, F20, F22,
 F26, F27, F30, F31, F32, F44, F50, F51, F52, Nmwyqnmvt9f, Nmwys8z5y74f). Levels 1–5: 29 % → 18 %; the test (levels 1–2): 47 % →
 33 %, no warning. Fingerprint again verified to differ only in `perque`.
+Round 3 (artifact «Frases certes massa llargues · 3a ronda», slug `88e9fb93-99c9-4cbe-83cd-c4ad574b0d4e`): David rewrote F22, F44
+and the new rule's sentences A9b, A9d3 (situation `DUT`, rule `DIVIDEIX_UN_TERME`, audit 3, A9). ST2 100 % → 42 %; CAL1 (shortest) 85 % → 0 %.
 Text review of N1 (artifact «Textos de durant l'exercici», https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug
 `23abe46f-f4c8-4f1c-8dc2-956933279ac4`): David removed every «(n punts menys)» from the messages of the moment (M2 is
 withdrawn: costs only in the end block), and rewrote the attempts («Queden 3 intents.»), the wrong-term messages,

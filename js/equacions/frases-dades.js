@@ -24,7 +24,7 @@ export const FRASES = {
   "F18": "El $[terme]$ no és correcte haver-lo canviat de [membre].",
   "F19": "El $[terme]$ havia de passar a [l'altre membre] \\bold{dividint}.",
   "F20": "Absolutament tots els termes s'han de passar a l'esquerra.",
-  "F22": "[Els termes] han canviat de [membre]: per tant, s'han d'escriure amb el signe canviat.",
+  "F22": "[Els termes] han canviat de [membre]: per tant, cal canviar el seu signe.",
   "F23": "Caldria haver canviat de signe \\bold{tots} els termes de l'equació, i no només [els termes].",
   "F24": "[Els termes] haurien de passar a [l'altre membre] \\bold{multiplicant}.",
   "F25": "És una errada escriure $[mal]$, hauria de ser $[terme]$.",
@@ -43,7 +43,7 @@ export const FRASES = {
   "F40": "Els nombres \\bold{no es poden sumar} amb els termes que contenen $x$.",
   "F41": "Els nombres han canviat de [membre]: per tant, s'han d'escriure amb el \\bold{signe canviat}.",
   "F43": "[Al membre] [costat] \\bold{falta sumar} una $[x sola]$.",
-  "F44": "El resultat de $[suma]$ no té el signe correcte.",
+  "F44": "El resultat de $[suma]$ no és correcte, s'ha de revisar el signe.",
   "F45": "L'errada és que els termes [del membre] [costat] no es poden sumar.",
   "F46": "Hauria d'haver \\bold{sumat} la $x$, en lloc de restar-la.",
   "F47": "Hauria d'haver \\bold{restat} la $x$, en lloc de sumar-la.",
@@ -101,10 +101,10 @@ export const FRASES = {
   "R01TNS1": "Hauria d'haver \\bold{restat} $[n]$ a $[x]$.",
   "R08CAL1": "Hi ha una errada en fer aquest càlcul: [altre càlcul].",
   "R44DSIG2": "$[operació]$ fa $\\oposite{[escrit]}$: per tant, s'ha \\bold{equivocat en el signe}.",
-  "A9b": "Ha dividit entre $[a]$ el $[c]$, però no el $[b]$.",
+  "A9b": "Ha oblidat dividir $[b]$ entre $[a]$.",
   "A9d1": "S'ha equivocat en dividir $[c]$ entre $[a]$.",
   "A9d2": "Ha multiplicat per $[a]$ en lloc de dividir.",
-  "A9d3": "El $[b]$ s'havia de multiplicar per $[a]$."
+  "A9d3": "Cal multiplicar $[b]$ per $[a]$."
  },
  "situacions": {
   "DIST": {

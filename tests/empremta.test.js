@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { ok, informe } from './lib.js';
 
 const EMPREMTES = {
-    equacions: '488d90318d8363c108397f5b15812795eaac7f61',
+    equacions: '84bb36bfe2b1ddbf94133a22d31a3d4e5af102ea',
     prioritat: 'ccf63561783b775c84587e35af0829a40a65d465',
     fraccions: '81c3ef14fd356bfc5a70119ac94088626c74551f',
 };
