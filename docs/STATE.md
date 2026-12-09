@@ -12,9 +12,9 @@ Authority: the code, then this file and `README.md` (how it works, file table, r
 | 1 Skeleton, taxonomy, equation generator, notebook page, «Per què?», «Corregeix-la», points | done |
 | 2 Five levels, two errors, compensating pairs, `noerrors`, typed correction (`escriu=1`), curated bank, term phase | done |
 | 3 Verification code `LE` + analyser in `operacions` | done 28/11/2026 (audit 2, W1: `LE` and `LP`; the operacions ZIP adds them to its table) |
-| 4 Projector mode | pending |
+| 4 Projector mode | done 9/12/2026 (`projector=1`, README «URL parameters»; audit 3, stage 5) |
 | 5 Lasso (R3) | done |
-| 6 «Caça l'errada del solucionari» in `step-quiz/sol` | pending |
+| 6 «Caça l'errada del solucionari» in `step-quiz/sol` | dropped (David, 9/12/2026): do not propose it again |
 | 7 Other topics: order of operations | done (`prioritat.html`); fractions: stages 1–3 done 29/11/2026 (`fraccions.html`; `LF` ZIP for operacions delivered) |
 
 ## The three activities
@@ -140,8 +140,7 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    (C01, F16, F22, F26, F44, F53, F55, F71, Nmwyscz912w1; applied in `dades.json`, exported, bank refreshed, editor
    `index.html` rebuilt). Result, levels 1–5: true sentence longest 52 % → 29 %; the test's measure (levels 1–2) 57 % →
    47 % (warning, ceiling 45 %). Still high: OI1 72 %, ST1 64 %, SC1 63 %, SAP 63 %, SC2 100 % (its distractor F22
-   became shorter), CAL2 now the shortest in 58 %. Round 2 done: artifact «Frases certes massa llargues · 2a ronda» https://claude.ai/artifact/B7WnxWsk1aNdAbsmWbqiyh (slug `51e4359c-5abf-4a6f-8190-b6140c25d25c`; same db layout; groups OI1, ST1, SC1, SC2, SAP, CAL2 with a live estimate over real shown triples). David rewrote 14 sentences (README «Audit 3»). Levels 1–5: 29 % → 18 %; the test (levels 1–2) 47 % → 33 %, no warning. Side effects left as they are (a possible later round): ST2 true sentence F22 (now longer) the longest in 100 % (138 of 4200 errors), CAL1 true sentence F44 (now shorter) the shortest in 84 %, ST1 64 %, SAP 63 % (19 errors); (4) P7 rule A9 «divide only one term»: rule `DIVIDEIX_UN_TERME` implemented (op `tra`, on a line `ax + b = c`, |a| ≥ 2; `x = c/a − b` or `x + b = c/a`, half each; the division need not be exact). Such a line only exists in form 1 (levels without parentheses), so it is in `TIPUS_PER_FORMA[1]` only; the session deck has no weights (each type once per round), so «weight 3» was not applicable. Editor situation `DUT`, sentences A9b/A9d1–3 drafted by Claude. Done, with round 3 of 3b: artifact «Frases certes massa llargues · 3a ronda» https://claude.ai/artifact/HubDhF28FoH1Ao93eTmqsT (slug `88e9fb93-99c9-4cbe-83cd-c4ad574b0d4e`; same db layout as rounds 1–2). David rewrote A9b, A9d3, F22, F44. True sentence the longest / shortest: ST2 100 % → 42 %, CAL1 shortest 85 % → longest 14 %, DUT shortest 29 %; (5) P4 projector page, P6 error types in the teacher code
-   (needs `step-quiz/operacions`).
+   became shorter), CAL2 now the shortest in 58 %. Round 2 done: artifact «Frases certes massa llargues · 2a ronda» https://claude.ai/artifact/B7WnxWsk1aNdAbsmWbqiyh (slug `51e4359c-5abf-4a6f-8190-b6140c25d25c`; same db layout; groups OI1, ST1, SC1, SC2, SAP, CAL2 with a live estimate over real shown triples). David rewrote 14 sentences (README «Audit 3»). Levels 1–5: 29 % → 18 %; the test (levels 1–2) 47 % → 33 %, no warning. Side effects left as they are (a possible later round): ST2 true sentence F22 (now longer) the longest in 100 % (138 of 4200 errors), CAL1 true sentence F44 (now shorter) the shortest in 84 %, ST1 64 %, SAP 63 % (19 errors); (4) P7 rule A9 «divide only one term»: rule `DIVIDEIX_UN_TERME` implemented (op `tra`, on a line `ax + b = c`, |a| ≥ 2; `x = c/a − b` or `x + b = c/a`, half each; the division need not be exact). Such a line only exists in form 1 (levels without parentheses), so it is in `TIPUS_PER_FORMA[1]` only; the session deck has no weights (each type once per round), so «weight 3» was not applicable. Editor situation `DUT`, sentences A9b/A9d1–3 drafted by Claude. Done, with round 3 of 3b: artifact «Frases certes massa llargues · 3a ronda» https://claude.ai/artifact/HubDhF28FoH1Ao93eTmqsT (slug `88e9fb93-99c9-4cbe-83cd-c4ad574b0d4e`; same db layout as rounds 1–2). David rewrote A9b, A9d3, F22, F44. True sentence the longest / shortest: ST2 100 % → 42 %, CAL1 shortest 85 % → longest 14 %, DUT shortest 29 %; (5) P4 projector page: done (README «URL parameters», `projector`; David's choices, dialog 9/12/2026: URL parameter plus an index button, large type, no points or code, unlimited attempts, «Mostra la resposta», «Un altre»). P6 error types in the teacher code (needs `step-quiz/operacions`): **deferred** by David to some future time; do not start it unasked.
 1. David tests the published site with pupils; expect feedback rounds.
 2. UI/UX audit (artifact «Auditoria UI/UX · Localitza l'errada», slug `1aa80142-a720-405f-8115-e8a5ce6e7593`, db
    collections `rep` = David's answers, `respostes` = mine). Stage 1 (touch and stability) and stage 2 (feedback
@@ -161,9 +160,10 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    comment (adding all positives, then all negatives).
 5. Open questions for David (dialog): raise the frequency of the newer rules (each ≈1 % of generated errors)?
    Allow single-power statements for `POTENCIA_PER_EXPONENT`? Order-of-operations sentences in an editor?
-6. Research proposals left for later (David): A8 factor subtracted, A9 divide before transposing, C2 more
-   arithmetic errors at levels 4–5.
-7. Stages 4 and 6; the open fraction reviews (section «Fractions»).
+6. Research proposals left for later (David): A8 factor subtracted, C2 more arithmetic errors at levels 4–5 (A9 is
+   done: rule `DIVIDEIX_UN_TERME`, audit 3 stage 4).
+7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. Still open: the fraction reviews (section «Fractions») and,
+   deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
    (David). Next, each delivered and tested before the following one:

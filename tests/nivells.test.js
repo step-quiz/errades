@@ -28,7 +28,7 @@ for (const n of [1, 2, 3, 4, 5]) {
 }
 igual([1, 2, 3, 4, 5].map(n => parametres(n, false, 1).anuncia), [true, true, false, true, false], 'es diu quantes n\'hi ha als nivells 1, 2 i 4');
 ok([1, 2, 3, 4, 5].every(n => !parametres(n, true, 1).anuncia), 'amb noerrors no es diu mai');
-igual(llegeixParametres('?nivell=4&noerrors=1&llavor=7'), { nivell: 4, noerrors: true, escriu: false, encercla: -1, total: 6, maxIntents: 3, llavor: 7, membre: 'membre', nota: true, negatius: false }, 'paràmetres de l\'adreça');
+igual(llegeixParametres('?nivell=4&noerrors=1&llavor=7'), { nivell: 4, noerrors: true, escriu: false, encercla: -1, total: 6, maxIntents: 3, llavor: 7, membre: 'membre', nota: true, negatius: false, projector: false }, 'paràmetres de l\'adreça');
 ok(llegeixParametres('?negatius=1').negatius === true, 'negatius=1 (fraccions, N1)');
 ok(llegeixParametres('?escriu=1').escriu === true, 'escriu=1');
 import { encerclaDe } from '../js/motor/parametres.js';

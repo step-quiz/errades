@@ -59,6 +59,8 @@ if (typeof document !== 'undefined') {
     const params = document.getElementById('act-params');
     const camp = document.getElementById('act-enllac');
     const obre = document.getElementById('act-obre');
+    // el mateix exercici, per projectar-lo a classe (js/motor/activitat.js, projecta)
+    const projecta = document.getElementById('act-projecta');
     const avis = document.getElementById('act-copiat');
     const selNivell = document.getElementById('act-nivell');
     const filaMembre = document.getElementById('fila-membre');
@@ -100,6 +102,7 @@ if (typeof document !== 'undefined') {
         const url = enllac(new URL(pagina(activitat), location.href).href, valors);
         camp.value = url;
         obre.href = url;
+        projecta.href = url + (url.includes('?') ? '&' : '?') + 'projector=1';
         avis.textContent = '';
     };
     // L'ajuda de cada camp: abans era un rètol emergent (title), que a una tauleta no

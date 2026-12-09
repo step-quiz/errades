@@ -47,7 +47,7 @@
  * DEPENDÈNCIES: js/motor/estat.js.
  * ============================================================================
  */
-import { nouEstat, selecciona, comprova, triaTerme, triaPerque, triaCorreccio, escriuAra, escriuCorreccio, capMes, errades, punts, seleccionable, arrossega, intentsQueden } from './estat.js';
+import { nouEstat, selecciona, comprova, triaTerme, triaPerque, triaCorreccio, escriuAra, escriuCorreccio, capMes, mostraResposta, errades, punts, seleccionable, arrossega, intentsQueden } from './estat.js';
 import { esc, esTactil, puntPrincipalTactil } from './util.js';
 import { fm, parts, partsTxt, TEXTOS, TEXTOS_ETAPA2, textSolucio, txt, maj, llegible, textPla } from './llibreta-text.js';
 import { respostesFinal } from './llibreta-respostes.js';
@@ -378,7 +378,9 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         let h = `<div class="cap-ex"><div class="fila-ins"><p class="ins">${esc(f1)}</p><div class="chips${S.fi ? ' amagat' : ''}">`;
         // «Trobades» només quan la frase no ho diu ja (dues errades, o sense dir quantes n'hi ha); els intents, en paraules
         if (n > 1 || !cfg.anuncia) h += `<span class="chip">${esc(TEXTOS_ETAPA2.trobades(S.trobades.length, cfg.anuncia ? n : null))}</span>`;
-        h += `<span class="chip intents">${esc(TEXTOS_ETAPA2.intents(intentsQueden(S, cfg)))}</span></div></div>`;
+        // al mode projector els intents no s'acaben: no es compten
+        if (Number.isFinite(cfg.maxIntents)) h += `<span class="chip intents">${esc(TEXTOS_ETAPA2.intents(intentsQueden(S, cfg)))}</span>`;
+        h += '</div></div>';
         // La consigna de buscar; a les fases i en acabar s'amaga però ocupa el seu lloc, perquè l'alçada no canviï. A
         // les fases, la pregunta només és al panell, sobre les opcions (el lector de pantalla la sent igualment)
         h += `<div class="ins-pila"><p class="ins${consignaFase() || S.fi ? ' amagat' : ''}">${esc(f2)}</p></div></div>`;
@@ -409,8 +411,12 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         if (cfg.encercla) h += `<svg class="traca" aria-hidden="true"><path d="${S.traca ? llac.cami(S.traca) : ''}"/></svg>`;
         h += '</div>';
         if (S.msg && !mb && !S.fi && !msgPosat) h += `<div class="sota sense-linia">${msgHTML()}</div>`;
+        const accions = [];
         if (!S.fi && S.fase === 'busca' && (n === 0 || !cfg.anuncia))
-            h += `<div class="acc"><button type="button" class="b" data-a="cap">${S.trobades.length ? 'No hi ha cap més errada' : 'No hi ha cap errada'}</button></div>`;
+            accions.push(`<button type="button" class="b" data-a="cap">${S.trobades.length ? 'No hi ha cap més errada' : 'No hi ha cap errada'}</button>`);
+        // el professor, al projector, quan la classe s'encalla
+        if (cfg.projector && !S.fi && (S.fase === 'busca' || S.fase === 'terme')) accions.push('<button type="button" class="b" data-a="mostra">Mostra la resposta</button>');
+        if (accions.length) h += `<div class="acc">${accions.join('')}</div>`;
         if (S.fi && ex.nota) h += `<div class="msg info">${txt(ex.nota)}</div>`;
         const final = S.fi ? respostesFinal(S, ex) : null;
         if (final) h += final.html;
@@ -486,6 +492,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
         else if (d.co !== undefined) triaCorreccio(S, ex, cfg, +d.co);
         else if (d.a === 'comprova') comprova(S, ex, cfg);
         else if (d.a === 'cap') capMes(S, ex, cfg);
+        else if (d.a === 'mostra') mostraResposta(S, ex, cfg);
         else return;
         pinta();
     }

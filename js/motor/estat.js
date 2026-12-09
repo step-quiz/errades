@@ -235,19 +235,40 @@ export function triaTerme(S, ex, cfg, j) {
  * Si s'han acabat els intents, s'ensenya el terme equivocat, l'exemple val 0 i es continua.
  */
 function termeFallat(S, ex, cfg, text) {
-    const i = S.actual,
-        bons = ex.errades[i].termes || [ex.errades[i].terme];
     S.errors++;
-    if (S.errors >= cfg.maxIntents) {
-        S.termes[i] = true;
-        apunta(S, { t: 'termeEnsenyat', e: i });
-        if (!S.ajuda.includes(i)) S.ajuda.push(i);
-        // un terme ensenyat no és un encert: el missatge es queda a la vista (els encerts els diu la llibreta)
-        if (bons.length > 1) return faseSeguent(S, ex, cfg, `Els termes equivocats són els que ara estan encerclats, ${bons.map(k => `$${ex.linies[i][k]}$`).join(' i ')}.`, 'noEncert');
-        return faseSeguent(S, ex, cfg, `El terme equivocat és el que ara està encerclat, $${ex.linies[i][bons[0]]}$.`, 'noEncert');
-    }
+    if (S.errors >= cfg.maxIntents) return ensenyaTerme(S, ex, cfg);
     S.msg = { tipus: 'noEncert', text };
     return S;
+}
+
+/** S'ensenya el terme equivocat (o els dos) i es passa a la fase següent; l'exemple val 0. */
+function ensenyaTerme(S, ex, cfg) {
+    const i = S.actual,
+        bons = ex.errades[i].termes || [ex.errades[i].terme];
+    S.termes[i] = true;
+    apunta(S, { t: 'termeEnsenyat', e: i });
+    if (!S.ajuda.includes(i)) S.ajuda.push(i);
+    // un terme ensenyat no és un encert: el missatge es queda a la vista (els encerts els diu la llibreta)
+    if (bons.length > 1) return faseSeguent(S, ex, cfg, `Els termes equivocats són els que ara estan encerclats, ${bons.map(k => `$${ex.linies[i][k]}$`).join(' i ')}.`, 'noEncert');
+    return faseSeguent(S, ex, cfg, `El terme equivocat és el que ara està encerclat, $${ex.linies[i][bons[0]]}$.`, 'noEncert');
+}
+
+/**
+ * «Mostra la resposta» (mode projector, on els intents no s'acaben): quan la classe s'encalla, el professor fa
+ * el que faria el darrer intent fallat. A la busca, s'ensenya l'errada que queda (o que no n'hi ha cap més); al
+ * terme, el terme. «Per què?» i «Corregeix-la» ja ensenyen la resposta a la primera fallada.
+ */
+export function mostraResposta(S, ex, cfg = CONFIG_PER_DEFECTE) {
+    if (S.fi) return S;
+    if (S.fase === 'terme') return ensenyaTerme(S, ex, cfg);
+    if (S.fase !== 'busca') return S;
+    S.sel = null;
+    const p = pendents(S, ex);
+    if (p.length) return ensenya(S, ex, cfg, p[0]);
+    S.msg = { tipus: 'noEncert', text: errades(ex).length ? "No n'hi ha cap més." : 'En aquest exercici totes les línies eren correctes i no hi havia cap errada.' };
+    S.msgLinia = null;
+    S.ajuda.push(-1);
+    return acaba(S);
 }
 
 export function triaPerque(S, ex, cfg, j) {

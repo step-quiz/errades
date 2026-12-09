@@ -892,3 +892,25 @@ i {
 .concentra .ln.focus {
     background: var(--paper);
 }
+
+/* Mode projector (?projector=1): tot més gran, perquè es llegeixi des del fons de l'aula; sense punts */
+html.projector .pagina {
+    zoom: 1.3;
+}
+@media (min-width: 1400px) {
+    html.projector .pagina {
+        zoom: 1.55;
+    }
+}
+@media (min-width: 1800px) {
+    html.projector .pagina {
+        zoom: 1.9;
+    }
+}
+html.projector .rs-punts {
+    display: none;
+}
+.un-altre {
+    margin-top: 16px;
+    justify-content: center;
+}

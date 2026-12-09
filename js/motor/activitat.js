@@ -26,6 +26,7 @@
  * ============================================================================
  */
 import { iniciaSessio, clauSessio, llegeixDesat, EXERCICIS_REPAS } from './sessio.js';
+import { creaLlibreta } from './llibreta.js';
 import { CONFIG_PER_DEFECTE } from './estat.js';
 import { llegeixParametres, encerclaDe, esTactil, llavorNova } from './parametres.js';
 import { parametres, capcalera } from './nivells.js';
@@ -58,6 +59,38 @@ export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA, tipu
     }
 }
 
+/**
+ * El mode projector (?projector=1): el professor projecta, la classe en parla i el professor toca. Un exercici
+ * rere l'altre, sense sessió, sense punts, sense codi i sense desar res; en acabar, «Un altre».
+ */
+function projecta(llibreta, cfg, exemple) {
+    const progres = document.getElementById('progres');
+    if (progres) progres.textContent = '';
+    const lloc = llibreta.parentElement;
+    let actual = null,
+        i = 0;
+    const obre = () => {
+        if (actual) actual.destrueix();
+        const vell = lloc.querySelector('.un-altre');
+        if (vell) vell.remove();
+        actual = creaLlibreta(llibreta, exemple(i), cfg, {
+            onAcaba() {
+                const d = document.createElement('div');
+                d.className = 'acc un-altre';
+                d.innerHTML = '<button type="button" class="b pri">Un altre</button>';
+                d.querySelector('button').addEventListener('click', () => {
+                    i++;
+                    obre();
+                    llibreta.focus({ preventScroll: true });
+                    scrollTo({ top: 0 });
+                });
+                lloc.appendChild(d);
+            },
+        });
+    };
+    obre();
+}
+
 const carrega = async url => {
     try {
         return await (await fetch(url)).json();
@@ -70,6 +103,7 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
     if (typeof document === 'undefined' || !document.getElementById('llibreta') || window.__erradesEngegat) return;
     window.__erradesEngegat = true;
     const par = llegeixParametres(location.search);
+    if (par.projector) document.documentElement.classList.add('projector');
     const noms = Object.keys(dades);
     const [tipus, ...extres] = await Promise.all([carrega(taxonomia), ...noms.map(k => carrega(dades[k]))]);
     const carregades = Object.fromEntries(noms.map((k, n) => [k, extres[n]]));
@@ -87,6 +121,10 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
         nota: par.nota,
     };
     document.getElementById('nivell').textContent = capcalera(activitat, par.nivell, par.noerrors);
+    if (par.projector) {
+        const b = par.llavor ?? llavorNova();
+        return projecta(document.getElementById('llibreta'), { ...cfg, projector: true, maxIntents: Infinity, escriu: false }, i => exemple(i, { base: b, par, dades: carregades }));
+    }
     iniciaSessio({
         llibreta: document.getElementById('llibreta'),
         progres: document.getElementById('progres'),
