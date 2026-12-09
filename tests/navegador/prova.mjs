@@ -32,7 +32,7 @@ try {
 }
 
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TIPUS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
+const TIPUS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // La Content-Security-Policy de les pàgines (_headers, bloc «/*»), perquè la prova vegi el que farà Cloudflare (auditoria 2, C7)
 const CSP = (fs.readFileSync(path.join(ARREL, '_headers'), 'utf8').split(/\n\/\*\n/)[1] || '').match(/Content-Security-Policy: (.*)/)[1];
 const servidor = http.createServer((req, res) => {
@@ -597,6 +597,13 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(xsF.length >= 3 && xsF.every(x => Math.abs(x - xsF[0]) <= 1), `fraccions: tots els «=» a la mateixa vertical (${xsF})`);
         ok(await lateral(), 'fraccions: desplaçament lateral');
         if (process.env.CAPTURES) await pg.screenshot({ path: path.join(process.env.CAPTURES, `fraccions-${mida.width}.png`), fullPage: true });
+    }
+
+    // El peu (autor, institut, llicències) a les tres pàgines d'activitat, amb la insígnia CC carregada
+    for (const act of ['equacions', 'prioritat', 'fraccions']) {
+        await pg.goto(BASE + act + '.html?llavor=3');
+        await pg.waitForSelector('#llibreta .ln');
+        ok(/David Arso Civil/.test(await pg.textContent('footer.peu')) && (await pg.evaluate(() => document.querySelector('.peu-cc img').naturalWidth > 0)), `${act}: peu amb la insígnia CC`);
     }
 
     // C2 i P12: la capçalera, de la taula única; amb noerrors no es diu quantes errades hi ha

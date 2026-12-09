@@ -8,6 +8,7 @@ ROL: El peu de pàgina (autor, institut i llicències), FLOTANT i sempre a la
 ARQUITECTURA:
 - Marcatge: <footer class="peu"> amb l'enllaç de la llicència (.peu-cc) i el
   text; .peu-dept i .peu-llicencies s'amaguen a les pantalles estretes.
+- .peu-flux (pàgines d'activitat): el mateix peu, al final del contingut, sense flotar.
 - --peu-reserva: l'espai que ha de deixar lliure la pàgina a baix perquè el peu
   no tapi res.
 - La insígnia CC és vendor/img/cc-by-nc-sa.svg (allotjada aquí: cap petició a
@@ -67,6 +68,13 @@ DEPENDÈNCIES: css/tokens.css.
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+/* A les pàgines d'activitat, al final del contingut i no flotant: no tapa la llibreta ni la franja de «Següent» */
+.peu.peu-flux {
+    position: static;
+    transform: none;
+    width: max-content;
+    margin: 0 auto 24px;
 }
 @media (max-width: 900px) {
     .peu-llicencies {
