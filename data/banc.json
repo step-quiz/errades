@@ -608,7 +608,7 @@
      ],
      "perque": [
       [
-       "Hauria d'haver sumat en primer lloc $+3x$ i $+7$.",
+       "En primer lloc cal sumar els termes $+3x$ i $+7$.",
        false
       ],
       [
@@ -727,7 +727,7 @@
        true
       ],
       [
-       "El $+4$ no interessa canviar-lo de [membre].",
+       "El $+4$ no és correcte haver-lo canviat de [membre].",
        false
       ],
       [
@@ -963,7 +963,7 @@
        false
       ],
       [
-       "S'ha equivocat, perquè el resultat és $−8$.",
+       "S'ha equivocat, perquè el resultat de l'operació és $−8$.",
        false
       ],
       [
@@ -2027,7 +2027,7 @@
        false
       ],
       [
-       "S'ha equivocat, perquè el resultat és $20$.",
+       "S'ha equivocat, perquè el resultat de l'operació és $20$.",
        false
       ],
       [
@@ -2827,7 +2827,7 @@
        false
       ],
       [
-       "El resultat de $−3 + 15$ no és correcte: s'ha equivocat en el signe.",
+       "El resultat de $−3 + 15$ no té el signe correcte.",
        true
       ],
       [
@@ -2939,7 +2939,7 @@
      ],
      "perque": [
       [
-       "$−3 + 15$ és un **producte**: per tant, s'ha de multiplicar.",
+       "$−3 + 15$ conté un **producte**: per tant, s'ha de multiplicar.",
        false
       ],
       [
@@ -2947,7 +2947,7 @@
        true
       ],
       [
-       "$−3$ i $+15$ tenen el **mateix signe**: per tant, s'han de sumar els seus valors.",
+       "$−3$ i $+15$ tenen el **mateix signe** i per això el resultat no és correcte.",
        false
       ]
      ],
@@ -3057,7 +3057,7 @@
        false
       ],
       [
-       "$−4 + 2$ és un **producte**: per tant, s'ha de multiplicar.",
+       "$−4 + 2$ conté un **producte**: per tant, s'ha de multiplicar.",
        false
       ],
       [
@@ -3317,11 +3317,11 @@
      ],
      "perque": [
       [
-       "S'ha equivocat sumant dos nombres.",
+       "S'ha equivocat quan ha fet la suma de dos nombres.",
        false
       ],
       [
-       "S'ha equivocat quan ha escrit el $−7$.",
+       "S'ha equivocat quan ha escrit com a resultat el $−7$.",
        false
       ],
       [
@@ -3450,7 +3450,7 @@
      ],
      "perque": [
       [
-       "S'ha equivocat sumant dos nombres.",
+       "S'ha equivocat quan ha fet la suma de dos nombres.",
        false
       ],
       [
@@ -3601,11 +3601,11 @@
      ],
      "perque": [
       [
-       "S'ha equivocat sumant dos nombres.",
+       "S'ha equivocat quan ha fet la suma de dos nombres.",
        false
       ],
       [
-       "El nombre que hi ha davant del parèntesi també ha de multiplicar el $−x$.",
+       "El nombre de davant del parèntesi també ha de multiplicar el $−x$.",
        false
       ],
       [
@@ -3744,11 +3744,11 @@
        true
       ],
       [
-       "S'ha equivocat sumant dos nombres.",
+       "S'ha equivocat quan ha fet la suma de dos nombres.",
        false
       ],
       [
-       "S'ha equivocat quan ha escrit el $−8$.",
+       "S'ha equivocat quan ha escrit com a resultat el $−8$.",
        false
       ]
      ],
@@ -4465,7 +4465,7 @@
        false
       ],
       [
-       "El resultat de $6x + x$ no és correcte: s'ha equivocat en el signe.",
+       "El resultat de $6x + x$ no té el signe correcte.",
        false
       ],
       [
@@ -4608,7 +4608,7 @@
        true
       ],
       [
-       "El resultat de $x − 8x$ no és correcte: s'ha equivocat en el signe.",
+       "El resultat de $x − 8x$ no té el signe correcte.",
        false
       ]
      ],
