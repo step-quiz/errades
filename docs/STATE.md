@@ -160,9 +160,10 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    comment (adding all positives, then all negatives).
 5. Open questions for David (dialog): raise the frequency of the newer rules (each ≈1 % of generated errors)?
    Allow single-power statements for `POTENCIA_PER_EXPONENT`? Order-of-operations sentences in an editor?
-6. Research proposals left for later (David): A8 factor subtracted, A9 divide before transposing, C2 more
-   arithmetic errors at levels 4–5.
-7. Stages 4 and 6; the open fraction reviews (section «Fractions»).
+6. Research proposals left for later (David): A8 factor subtracted, C2 more arithmetic errors at levels 4–5 (A9 is
+   done: rule `DIVIDEIX_UN_TERME`, audit 3 stage 4).
+7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. Still open: the fraction reviews (section «Fractions») and,
+   deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
    (David). Next, each delivered and tested before the following one:
