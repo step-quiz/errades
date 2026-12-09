@@ -218,10 +218,10 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         // C6: la resposta de «Per què?» es queda a la vista, amb la triada i la correcta marcades
         const exS = sessio(11, 0), bonaPq = exS.errades[errada].perque.findIndex(([, b]) => b);
         const pl = await pg.textContent('#llibreta .bloc .plegat');
-        ok((await pg.locator('#llibreta .bloc .plegat').count()) === 1 && (await pg.locator('#llibreta .bloc .msg').count()) === 0 && (bonaPq === 0 ? /^Bé Per què\? /.test(pl) : /^No Per què\? /.test(pl)), `P3: «Per què?» contestada, plegada en una línia (${pl})`);
+        ok((await pg.locator('#llibreta .bloc .plegat').count()) === 1 && (await pg.locator('#llibreta .bloc .msg').count()) === 0 && (bonaPq === 0 ? !/Bé|Per què\?/.test(pl) : /^No Per què\? /.test(pl)), `P3: «Per què?» contestada, plegada en una línia (${pl})`);
         ok((await pg.locator('#llibreta .fase [data-co]').count()) === 3, 'C6: i a sota, «Corregeix-la»');
         // «Corregeix-la»: la línia de sobre també esvaïda, la pregunta al marge (portàtil) i el vel, amb la línia i les opcions per sobre
-        ok(await pg.locator(`#llibreta .fila[data-i="${errada - 1}"]`).evaluate(f => f.classList.contains('atenua')), 'Corregeix-la: la línia de sobre també queda esvaïda');
+        ok(await pg.locator(`#llibreta .fila[data-i="${errada - 1}"]`).evaluate(f => f.classList.contains('mig') && getComputedStyle(f).opacity === '0.7'), 'Corregeix-la: la línia de sobre, a mig camí (es llegeix bé)');
         ok((await pg.locator('#llibreta .q-marge h3').count()) === (tactil ? 0 : 1) && (await pg.locator('#llibreta .fase h3').count()) === (tactil ? 1 : 0), `Corregeix-la: la pregunta ${tactil ? 'al panell (mòbil)' : 'a la columna de l\'esquerra'}`);
         ok(await pg.evaluate(() => {
             const sobre = el => { el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return el === t || el.contains(t); };
@@ -609,6 +609,37 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await pg.goto(BASE + 'index.html');
     ok(!(await pg.content()).includes('advertir'), "C2: l'índex ja no diu «sense advertir-ho»");
 
+    // La sessió només es desa amb algun pas fet; 🔄 canvia l'exemple d'ara
+    {
+        const enunciat = async () => (await pg.textContent('#llibreta .fila[data-i="0"] .ex')).replace(/\s+/g, ' ').trim();
+        await pg.goto(BASE + 'equacions.html?nivell=2');
+        await pg.evaluate(() => localStorage.clear());
+        await pg.reload();
+        await pg.waitForSelector('#llibreta .ln');
+        const e1 = await enunciat();
+        await pg.reload();
+        await pg.waitForSelector('#llibreta .ln');
+        const e2 = await enunciat();
+        ok(e1 !== e2, `sense cap pas, en tornar a entrar surt un exemple nou (${e1} / ${e2})`);
+        await clica('#llibreta [data-l="1"]');
+        await clica(comprovaSel);
+        await pg.reload();
+        await pg.waitForSelector('#llibreta .ln');
+        ok((await enunciat()) === e2, 'amb un pas fet, la sessió es continua');
+        await clica('#refresca');
+        await pg.waitForSelector('#llibreta .ln');
+        const e3 = await enunciat();
+        ok(e3 !== e2 && (await pg.locator('#llibreta .chip.intents').textContent()).includes('3'), `🔄: un altre exemple, de zero (${e3})`);
+        await pg.reload();
+        await pg.waitForSelector('#llibreta .ln');
+        ok((await enunciat()) !== e2, '🔄: la sessió desada ja no torna a l\'exemple d\'abans');
+        await pg.evaluate(() => localStorage.clear());
+        await pg.goto(BASE + 'equacions.html?projector=1&llavor=5');
+        await pg.waitForSelector('#llibreta .ln');
+        const p1 = await enunciat();
+        await clica('#refresca');
+        ok((await enunciat()) !== p1, '🔄 al projector: un altre exemple');
+    }
     // Mode projector: sense xip d'intents, intents sense límit, «Mostra la resposta», sense punts ni codi, «Un altre»
     for (const act of ['equacions', 'prioritat', 'fraccions']) {
         await pg.goto(BASE + `${act}.html?projector=1&llavor=5`);

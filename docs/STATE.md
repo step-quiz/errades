@@ -125,7 +125,7 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    Its texts were reviewed by David (artifact «Textos de durant l'exercici»,
    https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout):
    no points in the messages of the moment, new wording applied (README «Audit 3»). «Corregeix-la» as a moment of
-   concentration (line above faded, question in the left column, 15 % veil except the line and the options; README
+   concentration (line above half faded, `.fila.mig` 0.7, readable; question in the left column, 15 % veil except the line and the options; README
    «Feedback») done. Pupil names done: David chose 32 fictitious pupils (`NOMS` in `js/motor/exemple.js`, random per
    example; new fixed names dealt into both banks; README «Audit 3») in the artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG
    (slug `25d8360a-cc1a-4ceb-90b2-fe96d414de9b`; db `tria/<id>` = `{forma, triat, genere, grup, propi?}` (only names
@@ -162,7 +162,9 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    Allow single-power statements for `POTENCIA_PER_EXPONENT`? Order-of-operations sentences in an editor?
 6. Research proposals left for later (David): A8 factor subtracted, C2 more arithmetic errors at levels 4–5 (A9 is
    done: rule `DIVIDEIX_UN_TERME`, audit 3 stage 4).
-7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. Still open: the fraction reviews (section «Fractions») and,
+7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. After that (David, 9/12/2026): the session is saved only once
+   the pupil has taken a step, a discreet «🔄» in the header gives another example, and an answered-right «Per què?» folds
+   to the true sentence alone (no «Bé Per què?»); README `sessio.js` row and «Feedback». Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no

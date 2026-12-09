@@ -54,11 +54,17 @@ export const xifraResultat = p => (p >= PUNTS_MAX ? 1 : p >= 7 ? 2 : p >= 1 ? 3 
 export const EXERCICIS_REPAS = 4;
 
 export const clauSessio = (loc = location) => 'errades-sessio:' + loc.pathname.replace(/\.html$/, '') + loc.search;
-/** La sessió desada amb aquesta clau, si n'hi ha i encara val; si no, null. */
+/**
+ * Si l'alumne ja ha fet algun pas: un exercici acabat, la sessió acabada o alguna resposta a l'exercici d'ara (triar una
+ * línia sense comprovar-la no compta). Només llavors es desa la sessió: obrir l'enllaç i marxar no la guarda, i qui
+ * torna a entrar troba un exemple nou.
+ */
+export const ambPassos = d => !!d && (!!d.fi || (Array.isArray(d.resultats) && d.resultats.length > 0) || !!(d.S && Array.isArray(d.S.registre) && d.S.registre.length));
+/** La sessió desada amb aquesta clau, si n'hi ha, encara val i l'alumne hi havia fet algun pas; si no, null. */
 export function llegeixDesat(clau, ara = Date.now()) {
     try {
         const d = JSON.parse(localStorage.getItem(clau) || 'null');
-        if (!d || d.v !== 1 || !(ara - d.t < VIGENCIA_MS) || !Array.isArray(d.resultats)) return null;
+        if (!d || d.v !== 1 || !(ara - d.t < VIGENCIA_MS) || !Array.isArray(d.resultats) || !ambPassos(d)) return null;
         return d;
     } catch (e) {
         return null;
@@ -66,6 +72,7 @@ export function llegeixDesat(clau, ara = Date.now()) {
 }
 function desa(clau, dades) {
     if (!clau) return;
+    if (!ambPassos(dades)) return esborra(clau);
     try {
         localStorage.setItem(clau, JSON.stringify({ ...dades, v: 1, t: Date.now() }));
     } catch (e) {
@@ -84,7 +91,7 @@ function esborra(clau) {
  * clau: on es desa la sessió (null: no es desa); llavor(): la llavor dels exemples, que també es desa;
  * desat: la sessió desada que s'ha de continuar (llegeixDesat), o null.
  */
-export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, onNova, clau = null, llavor = () => null, desat = null, nomTipus = () => '', codi = null, onRepas = null, torna = null }) {
+export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, onNova, clau = null, llavor = () => null, desat = null, nomTipus = () => '', codi = null, onRepas = null, torna = null, refresca = null }) {
     const resultats = desat ? desat.resultats.slice(0, total) : [];
     // W1: el codi per al professor (js/motor/codi-finestra.js, el d'operacions): es fa un sol cop, en acabar, i es desa
     let codiFet = (desat && desat.codi) || null;
@@ -262,6 +269,16 @@ ${botons()}</div>`;
         final.querySelector('#informe').focus({ preventScroll: true });
     }
 
+    // 🔄: l'exemple d'ara se substitueix per un altre (una llavor nova), encara que ja s'hi hagi fet algun pas; els
+    // exercicis acabats es queden
+    if (refresca)
+        refresca.onclick = () => {
+            if (!final.hidden || torna) return;
+            if (typeof onNova === 'function') onNova();
+            amagaSeguent();
+            obre(index);
+            desa(clau, { llavor: llavor(), i: index, resultats, S: null });
+        };
     if (desat && (desat.fi || resultats.length >= total)) acaba();
     else if (desat) obre(Math.min(desat.i ?? resultats.length, total - 1), desat.i === resultats.length - 1 || desat.i === resultats.length ? desat.S || null : null);
     else obre(0);
