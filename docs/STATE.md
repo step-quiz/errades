@@ -176,7 +176,11 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    method; C1 a «Frases» row that opens a pop-up window (not a dropdown); C2 live example sentences in it, «clean, easy,
    intuitive, nice»; C3 saved with the per-activity preferences and passed in the link; C4 equations first.
    Stages: (1) V1 **done** (`canviaMembre()` in `js/equacions/frases.js` rewrites «membre» in `expl` and the correct-line
-   texts); (2) **next**: Claude drafts the sentence variants (balance method for every «passar a l'altre membre…»
+   texts); (2) **open, waiting for David**: sentence-by-sentence artifact «Frases noves: balança, «trobar el valor» i coeficient»
+   https://claude.ai/artifact/JjorSjekqnNFUYipBPVo4v (slug `8fa5782c-3f72-42f2-8531-9e7a03c5b29b`; db `frases/<id>` =
+   `{original, nou, canviada}` where original is Claude's draft, `grups/<g>`, `rep/<id>`; groups B balance «Per què?», E
+   balance explanations, T transposition explanations for OI/CO, which today say «dividir els dos membres», V «trobar el valor»,
+   N coefficient names; new marker `[als dos membres]`). Claude drafts the sentence variants (balance method for every «passar a l'altre membre…»
    sentence and explanation, «trobar el valor» for the «aïllar» ones, «coeficient / terme independent» for those naming
    them) in the editor data, David reviews them in a sentence-by-sentence artifact; (3) the «Frases» row and pop-up
    (word, method, aïllar / trobar el valor, names), live examples, URL parameters (e.g. `metode`, `aillar`, `noms`). Still open: the fraction reviews (section «Fractions») and,
