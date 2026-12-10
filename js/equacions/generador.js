@@ -786,14 +786,10 @@ export const REGLES = {
         },
         expl(d, bona, estil = {}) {
             const quo = `$${menys(d.B)} : ${d.A < 0 ? '(' + menys(d.A) + ')' : d.A}$`;
-            if (estil.aillar === 'trobar') {
-                if (Math.abs(d.A) > Math.abs(d.B)) return `Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient (${quo}).`;
-                return `Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.`;
-            }
-            // el cas «bessó» (12x = 3 → x = 12/3, perquè «3 entre 12 no es pot fer»)
-            if (Math.abs(d.A) > Math.abs(d.B))
-                return `Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient: $${menys(d.B)} : ${d.A < 0 ? '(' + menys(d.A) + ')' : d.A}$. Que el numerador sigui més petit no vol dir que no es pugui fer: dona una fracció.`;
-            return `Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i ha dividit al revés.`;
+            const per = estil.aillar === 'trobar' ? 'Per trobar el valor de la $x$' : 'Per aïllar la $x$';
+            // el cas «bessó» (12x = 3 → x = 12/3, perquè «3 entre 12 no es pot fer»): diu la divisió que tocava
+            if (Math.abs(d.A) > Math.abs(d.B)) return `${per} s'ha de dividir el terme independent entre el coeficient (${quo}).`;
+            return `${per} s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.`;
         },
     },
 };

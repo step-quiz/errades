@@ -183,9 +183,10 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    N coefficient names; new markers `[als dos membres]`, `[dels termes]`). David edited 26 of 29 drafts; Claude applied
    them as written except two approved fixes (B-F24 «dividir [els dos membres]», «l'oposat [dels termes]»), composed
    F53 «noms+balanca» from his two texts, and gave the balance version of the OI explanation his «En canvi, …». The
-   transposition explanations of OPERACIO_INVERSA and COEFICIENT_OBLIDAT changed by default (T group, M2). Missing:
-   balance versions of the ST1 reserve sentences F18 («…haver-lo canviat de [membre]») and F20 («…s'han de passar a
-   l'esquerra»), which still appear with `metode=balanca`; asked in the artifact. (3) **next**: the «Frases» row and
+   transposition explanations of OPERACIO_INVERSA and COEFICIENT_OBLIDAT changed by default (T group, M2). Round 2 (group comments):
+   balance versions of the ST1 reserve sentences F18 and F20, and the default QUOCIENT_INVERTIT explanations now match
+   the «trobar» ones («i en canvi ha dividit a l'inrevés»; the twin case only gives the division, without «Que el
+   numerador sigui més petit…»). (3) **next**: the «Frases» row and
    pop-up (word, method, aïllar / trobar el valor, names), live examples, saved in the preferences; `enllac()` already
    writes `metode`, `aillar`, `noms`. Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).

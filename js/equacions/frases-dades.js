@@ -532,8 +532,14 @@ export const FRASES = {
   "F03": {
    "trobar": "Per trobar el valor de la incògnita, hauria d'haver fet ${[A]|[B]}$."
   },
+  "F18": {
+   "balanca": "No és adequat haver sumat l'oposat de $[terme]$ [als dos membres] de l'equació."
+  },
   "F19": {
    "balanca": "Havia de \\bold{dividir} [els dos membres] de l'equació entre $[terme]$."
+  },
+  "F20": {
+   "balanca": "Cal tenir en compte absolutament tots els termes que hi ha [al membre] de la dreta."
   },
   "F22": {
    "balanca": "Cal sumar l'oposat [dels termes], [als dos membres] de l'equació."

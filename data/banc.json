@@ -731,7 +731,10 @@
       ],
       [
        "El $+4$ no és correcte haver-lo canviat de [membre].",
-       false
+       false,
+       {
+        "balanca": "No és adequat haver sumat l'oposat de $+4$ [als dos membres] de l'equació."
+       }
       ],
       [
        "El $+4$ havia de passar a [l'altre membre] **dividint**.",
