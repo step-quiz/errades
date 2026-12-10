@@ -107,6 +107,12 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok(await pg.isVisible('#act-params'), "índex: en triar l'activitat apareixen els paràmetres");
     // el David, 7/12/2026: amb el menú desplegat, «Obre» es veu sense desplaçar la pàgina i el peu no el tapa
     if (!tactil) ok(await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().bottom <= document.querySelector('.peu').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight), "índex: amb el menú desplegat, «Obre» es veu sense fer scroll");
+    // i també en una pantalla baixa (un portàtil amb el text ampliat: 650 px útils)
+    if (!tactil) {
+        await pg.setViewportSize({ width: 1280, height: 650 });
+        ok(await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().bottom <= document.querySelector('.peu').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight), 'índex: a 650 px d\'alçada, sense scroll i «Obre» a la vista');
+        await pg.setViewportSize(mida);
+    }
     // U1 (auditoria 3): l'ajuda de cada camp surt a #act-ajuda en posar-hi el focus, sense moure «Obre»
     {
         const abans = await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top);
@@ -114,6 +120,14 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(/consigna no diu mai/.test(await pg.textContent('#act-ajuda')), "U1: l'ajuda de «Sense errada» surt sota els camps");
         await pg.focus('#act-reparteix');
         ok(/Iguals per a tothom/.test(await pg.textContent('#act-ajuda')), "U1: l'ajuda de «Repartiment»");
+        await pg.evaluate(() => document.activeElement.blur());
+        ok((await pg.textContent('#act-ajuda')) === '', "l'ajuda s'esborra quan el camp perd el focus (i no hi ha cap frase per defecte)");
+        if (!tactil) {
+            await pg.hover('#act-noerrors');
+            const amb = await pg.textContent('#act-ajuda');
+            await pg.hover('.titol');
+            ok(/consigna no diu mai/.test(amb) && (await pg.textContent('#act-ajuda')) === '', "l'ajuda surt amb el ratolí a sobre del camp i s'esborra quan en surt");
+        }
         ok((await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top)) === abans, "U1: canviar l'ajuda no mou «Obre»");
         ok((await pg.getAttribute('#act-projecta', 'href')) === (await pg.getAttribute('#act-obre', 'href')) + ((await pg.getAttribute('#act-obre', 'href')).includes('?') ? '&' : '?') + 'projector=1', 'índex: «Projecta» és el mateix enllaç amb projector=1');
         ok((await pg.locator('#form-act select[title]').count()) === 0, 'U1: cap desplegable amb title');
