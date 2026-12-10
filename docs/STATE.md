@@ -165,7 +165,15 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
 7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. After that (David, 9/12/2026): the session is saved only once
    the pupil has taken a step, a discreet «🔄» in the header gives another example, and an answered-right «Per què?» folds
    to the true sentence alone (no «Bé Per què?»); README `sessio.js` row and «Feedback».
-   The footer of the index (author, school, CC BY-NC-SA / MIT) is also on the three activity pages, static (`.peu-flux`). Still open: the fraction reviews (section «Fractions») and,
+   The footer of the index (author, school, CC BY-NC-SA / MIT) is also on the three activity pages, static (`.peu-flux`).
+   **Open, waiting for David:** teacher language for equations (replacing the «Paraula» row): review artifact «Les frases
+   de les equacions: com parla el professor» https://claude.ai/artifact/Y7EGE3ieYoqqd3gwfZ7PaT (slug
+   `fbe9ef33-dcf3-4167-9dc4-5ebeb876525c`; db `respostes/<id>` = `{decisio, comentari}`, `general/general` = `{text}`,
+   `rep/<id>` = Claude). Points: V1 the chosen side word everywhere (today the teacher explanations `expl` in
+   `generador.js` always say «membre»), V2 «equacions equivalents», V3 «aïllar» / «deixar la x sola», V4 coefficient
+   names, M1–M2 method transposition / balance (one option), M3 Claude drafts the ~25 balance sentences and David edits
+   them, M4 no neutral method, C1 one «Frases» row opening a panel, C2 live example sentences, C3 saved with the
+   preferences and passed in the link, C4 equations first. Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
