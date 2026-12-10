@@ -13,13 +13,15 @@
  *   i les seves opcions es barregen amb la llavor de l'exercici.
  * - «membre» (paràmetre de l'adreça): la paraula de les frases de «Per què?»
  *   (exempleAmbParaula, frases.js), per als exemples generats i els del banc.
- * - La resta (adreça, sessió desada, capçalera, informe) és de js/motor/activitat.js (auditoria 2, C1).
+ * - «metode», «aillar» i «noms»: l'estil del professor (exempleAmbEstil, frases.js) tria les variants que porta
+ *   l'exemple; s'aplica abans de la paraula, perquè les variants també porten marcadors de «membre».
+ * - La resta (adreça, sessió desada, capçalera, informe) és de js/motor/activitat.js.
  * DEPENDÈNCIES: generador.js, frases.js, nivells.js, js/motor/activitat.js.
  * ============================================================================
  */
 import * as generador from './generador.js';
 import { DESACTIVADES } from './generador.js';
-import { exempleAmbParaula } from './frases.js';
+import { exempleAmbParaula, exempleAmbEstil } from './frases.js';
 import { exempleDelBanc } from '../motor/banc.js';
 import { engega, exempleGenerat } from '../motor/activitat.js';
 import { llegeixParametres } from '../motor/parametres.js';
@@ -27,10 +29,11 @@ import { llegeixParametres } from '../motor/parametres.js';
 export { llegeixParametres };
 
 /** L'exemple i-èsim d'una sessió: del banc o del generador (pur, per a les proves). */
-export function exempleSessio(i, { base, nivell, noerrors, banc = [], membre = 'membre', repas = null }) {
-    // el repàs (W2): només del generador, amb els tipus que han costat i sempre amb alguna errada
-    if (repas) return exempleAmbParaula(exempleGenerat(generador, nivell, false, base, i, repas), membre);
-    return exempleAmbParaula(exempleBrut(i, { base, nivell, noerrors, banc }), membre);
+export function exempleSessio(i, { base, nivell, noerrors, banc = [], membre = 'membre', estil = {}, repas = null }) {
+    const text = ex => exempleAmbParaula(exempleAmbEstil(ex, estil), membre);
+    // el repàs: només del generador, amb els tipus que han costat i sempre amb alguna errada
+    if (repas) return text(exempleGenerat(generador, nivell, false, base, i, repas));
+    return text(exempleBrut(i, { base, nivell, noerrors, banc }));
 }
 function exempleBrut(i, { base, nivell, noerrors, banc }) {
     return exempleDelBanc(i, { base, nivell, noerrors, banc, desactivades: DESACTIVADES }) || exempleGenerat(generador, nivell, noerrors, base, i);
@@ -41,5 +44,5 @@ engega({
     taxonomia: 'data/errors.json',
     dades: { banc: 'data/banc.json' },
     exemple: (i, { base, par, dades, repas }) =>
-        exempleSessio(i, { base, nivell: par.nivell, noerrors: par.noerrors, banc: (dades.banc && Array.isArray(dades.banc.exemples) && dades.banc.exemples) || [], membre: par.membre, repas }),
+        exempleSessio(i, { base, nivell: par.nivell, noerrors: par.noerrors, banc: (dades.banc && Array.isArray(dades.banc.exemples) && dades.banc.exemples) || [], membre: par.membre, estil: { metode: par.metode, aillar: par.aillar, noms: par.noms }, repas }),
 });

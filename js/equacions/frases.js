@@ -21,9 +21,14 @@
  *   [mal] [bo] el terme mal escrit i com havia de ser.
  *   [abans|alumne|bona].[esq|dre].n  el terme n (des d'1) d'un membre d'una línia.
  *   [membre] [membres] [el membre] [al membre] [Al membre] [del membre]
- *   [l'altre membre] [el seu membre] [al seu membre] [els dos membres]
+ *   [l'altre membre] [el seu membre] [al seu membre] [els dos membres] [als dos membres] [dels dos membres]
  *              la paraula triada a l'índex (membre, costat, banda, part).
  *              Es deixen tal qual i les resol posaParaula() a la pàgina.
+ *   [dels termes] com [els termes], amb «del» («del $−7$ i del $−6x$»).
+ * - Variants (frases-dades.js, variants): una frase pot tenir un altre text per a les opcions del professor:
+ *   balanca (el mètode de la balança en lloc de la transposició), trobar («trobar el valor de la incògnita» en lloc
+ *   d'«aïllar») i noms («el coeficient», «el terme independent»), o una combinació («noms+balanca»). perque() les
+ *   escriu totes al costat de la frase, i exempleAmbEstil() tria a la pàgina la que toca.
  * - Un valor negatiu just després d'un operador (+ − ·, i «:» dins d'una fórmula) va entre parèntesis:
  *   «42 − (−14)».
  * - Una frase amb un valor que en aquest exemple no existeix (p. ex. [altre terme]
@@ -42,7 +47,7 @@ export const PARAULES = {
     banda: { m: false, s: 'banda', p: 'bandes' },
     part: { m: false, s: 'part', p: 'parts' },
 };
-export const MARCADORS_MEMBRE = ['membre', 'membres', 'el membre', 'al membre', 'Al membre', 'del membre', "l'altre membre", 'el seu membre', 'al seu membre', 'els dos membres'];
+export const MARCADORS_MEMBRE = ['membre', 'membres', 'el membre', 'al membre', 'Al membre', 'del membre', "l'altre membre", 'el seu membre', 'al seu membre', 'els dos membres', 'als dos membres', 'dels dos membres'];
 export function formaMembre(nom, paraula = 'membre') {
     const w = PARAULES[paraula] || PARAULES.membre,
         m = w.m;
@@ -57,6 +62,8 @@ export function formaMembre(nom, paraula = 'membre') {
         'el seu membre': (m ? 'el seu ' : 'la seva ') + w.s,
         'al seu membre': (m ? 'al seu ' : 'a la seva ') + w.s,
         'els dos membres': (m ? 'els dos ' : 'les dues ') + w.p,
+        'als dos membres': (m ? 'als dos ' : 'a les dues ') + w.p,
+        'dels dos membres': (m ? 'dels dos ' : 'de les dues ') + w.p,
     }[nom];
 }
 const RE_MEMBRE = new RegExp('\\[(' + MARCADORS_MEMBRE.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\]', 'g');
@@ -88,6 +95,32 @@ export function canviaMembre(text, paraula = 'membre') {
         return f[0] === f[0].toUpperCase() && f[0] !== f[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r;
     });
 }
+// ---------- L'estil del professor: mètode, «aïllar» o «trobar el valor», noms dels nombres ----------
+/** Les claus de variant que valen per a un estil, de la més concreta a la més general: «noms+balanca», «noms», «balanca»… */
+export function clausEstil(estil = {}) {
+    const on = [estil.noms && 'noms', estil.metode === 'balanca' && 'balanca', estil.aillar === 'trobar' && 'trobar'].filter(Boolean);
+    const claus = [];
+    for (let m = (1 << on.length) - 1; m > 0; m--) claus.push(on.filter((_, i) => m & (1 << i)));
+    return claus.sort((a, b) => b.length - a.length).map(c => c.join('+'));
+}
+const triaVariant = (text, vars, claus) => {
+    if (vars) for (const k of claus) if (typeof vars[k] === 'string') return vars[k];
+    return text;
+};
+/** Un exemple amb les frases i les explicacions de l'estil triat (les variants que l'exemple porta al costat). */
+export function exempleAmbEstil(ex, estil = {}) {
+    const claus = clausEstil(estil);
+    const errades = {};
+    for (const [j, e] of Object.entries(ex.errades || {})) {
+        const { explV, ...resta } = e;
+        errades[j] = {
+            ...resta,
+            ...(e.perque ? { perque: e.perque.map(([t, b, v]) => [triaVariant(t, v, claus), b]) } : {}),
+            ...(e.expl ? { expl: triaVariant(e.expl, explV, claus) } : {}),
+        };
+    }
+    return { ...ex, errades };
+}
 /** Un exemple (generat o del banc) amb la paraula triada a les frases de «Per què?» i a les explicacions. */
 export function exempleAmbParaula(ex, paraula = 'membre') {
     const errades = {};
@@ -101,6 +134,8 @@ export function exempleAmbParaula(ex, paraula = 'membre') {
 // ---------- Valors ----------
 // els valors que són text (no fórmula) quan van fora de $…$
 const TEXT = new Set(['costat', 'termes sense denominador']);
+/** «el $−7$ i el $−6x$» → «del $−7$ i del $−6x$» (per a [dels termes]) */
+const dels = t => String(t).replace(/(^|\s)el /g, '$1del ');
 const neteja = v => String(v).replace(/\$/g, '').replace(/-/g, '−').trim();
 function termes(v) {
     v = neteja(v);
@@ -293,6 +328,7 @@ export function situacio(id, d, ctx) {
                     valors: {
                         'els termes': T.llistaTermes(d.tots),
                         'Els termes': T.llistaTermes(d.tots, true),
+                        'dels termes': dels(T.llistaTermes(d.tots)),
                         'primer terme': T.ambSigne(d.tots[0]),
                         'segon terme': T.ambSigne(d.tots[1]),
                         costat: costat(d.tots[1]),
@@ -306,7 +342,7 @@ export function situacio(id, d, ctx) {
                 return {
                     sid: 'SC2',
                     conds,
-                    valors: { 'els termes': T.llistaTermes(d.ts), 'Els termes': T.llistaTermes(d.ts, true), 'primer terme': T.ambSigne(d.ts[0]), 'segon terme': T.ambSigne(d.ts[1]) },
+                    valors: { 'els termes': T.llistaTermes(d.ts), 'Els termes': T.llistaTermes(d.ts, true), 'dels termes': dels(T.llistaTermes(d.ts)), 'primer terme': T.ambSigne(d.ts[0]), 'segon terme': T.ambSigne(d.ts[1]) },
                 };
             // [altre terme]: un terme que en aquest pas ha passat bé a l'altre membre (només en passar termes)
             let altre = null;
@@ -405,6 +441,19 @@ export function perque(id, d, ctx) {
         }
     }
     const fa = id => render(FRASES.frases[id], v);
+    // les variants de cada frase que surt, amb els mateixos valors: text → { clau: text }
+    const variants = {};
+    const anota = id => {
+        const t = fa(id),
+            vs = (FRASES.variants || {})[id];
+        if (!t || !vs) return;
+        const r = {};
+        for (const [k, pl] of Object.entries(vs)) {
+            const x = render(pl, v);
+            if (x && x !== t) r[k] = x;
+        }
+        if (Object.keys(r).length) variants[t] = r;
+    };
     const bona = fa(S.bona);
     if (!bona) throw new Error(`${s.sid}: la frase bona (${S.bona}) no té tots els valors`);
     const vistes = new Set([bona]);
@@ -418,6 +467,7 @@ export function perque(id, d, ctx) {
     };
     for (const x of S.dolentes) if (!x.cond || s.conds.has(x.cond)) posa(x.id);
     for (const id of S.reserva || []) if (dolentes.length < 2) posa(id);
+    [S.bona, ...S.dolentes.map(x => x.id), ...(S.reserva || [])].forEach(anota);
     if (DIAGNOSI.actiu) DIAGNOSI.vistes.push({ sid: s.sid, id, bona, dolentes, valors: v });
-    return { bona, dolentes, sid: s.sid };
+    return { bona, dolentes, sid: s.sid, variants };
 }

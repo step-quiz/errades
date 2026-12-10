@@ -23,8 +23,10 @@
 import { llavorNova, PARAULES_MEMBRE } from './motor/parametres.js';
 import { NIVELLS } from './motor/nivells.js';
 
-export const PER_DEFECTE = { nivell: '1', noerrors: '0', escriu: '0', encercla: 'auto', totaloperations: '6', maxintents: '3', llavor: '', membre: 'membre', nota: '1', negatius: '0' };
-const LIMITS = { nivell: [1, 5], noerrors: [0, 1], escriu: [0, 1], encercla: [0, 1], totaloperations: [1, 20], maxintents: [1, 5], llavor: [0, 4294967295], nota: [0, 1], negatius: [0, 1] };
+export const PER_DEFECTE = { nivell: '1', noerrors: '0', escriu: '0', encercla: 'auto', totaloperations: '6', maxintents: '3', llavor: '', membre: 'membre', metode: 'transposicio', aillar: 'aillar', noms: '0', nota: '1', negatius: '0' };
+const LIMITS = { nivell: [1, 5], noerrors: [0, 1], escriu: [0, 1], encercla: [0, 1], totaloperations: [1, 20], maxintents: [1, 5], llavor: [0, 4294967295], noms: [0, 1], nota: [0, 1], negatius: [0, 1] };
+// els paràmetres que són una paraula d'una llista (l'enllaç només els porta si no són la de per defecte)
+const PARAULES_PARAMETRE = { membre: PARAULES_MEMBRE, metode: ['transposicio', 'balanca'], aillar: ['aillar', 'trobar'] };
 export const PAGINES = { equacions: 'equacions.html', prioritat: 'prioritat.html', fraccions: 'fraccions.html' };
 export const pagina = activitat => PAGINES[activitat] || PAGINES.equacions;
 
@@ -35,9 +37,9 @@ export function enllac(base, valors) {
     const p = new URLSearchParams();
     for (const k of Object.keys(PER_DEFECTE)) {
         const brut = valors[k] === undefined ? '' : String(valors[k]).trim();
-        if (k === 'membre') {
+        if (PARAULES_PARAMETRE[k]) {
             // una paraula, no un nombre: només si és una de les que es poden triar i no és la de per defecte
-            if (PARAULES_MEMBRE.includes(brut) && brut !== PER_DEFECTE.membre) p.set(k, brut);
+            if (PARAULES_PARAMETRE[k].includes(brut) && brut !== PER_DEFECTE[k]) p.set(k, brut);
             continue;
         }
         if ((k === 'encercla' && (brut === 'auto' || brut === '')) || (k === 'llavor' && brut === '')) continue;

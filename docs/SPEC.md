@@ -240,7 +240,9 @@ més curtes», C1–C8; audit P3).
 Parameters (`js/motor/parametres.js`, both activities; the index sets every one): `nivell`, `noerrors` (R5),
 `escriu`, `encercla` (R3; absent = circle on touch screens, tap with a mouse), `totaloperations`, `maxintents`
 (default 3), `llavor` (same examples for everyone), `membre` (equations only: membre, costat, banda or part, the
-word used in the «Per què?» sentences). Not yet: `totalsessions`, `fixed`, verification code (stage 3).
+word used in the «Per què?» sentences), `metode` (transposicio | balanca), `aillar` (aillar | trobar), `noms` (0/1)
+(equations only: the teacher's style, artifact «Les frases de les equacions: com parla el professor», M1–M4, V3, V4,
+10/12/2026; one method for every step). Not yet: `totalsessions`, `fixed`, verification code (stage 3).
 
 ## 7. Interaction (as prototyped)
 

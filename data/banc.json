@@ -613,7 +613,10 @@
       ],
       [
        "El $+3x$ havia de passar a [l'altre membre] **dividint**.",
-       false
+       false,
+       {
+        "balanca": "Havia de **dividir** [els dos membres] de l'equació entre $+3x$."
+       }
       ],
       [
        "L'errada és que [al membre] de l'esquerra hi ha d'haver $−3x$.",
@@ -732,7 +735,10 @@
       ],
       [
        "El $+4$ havia de passar a [l'altre membre] **dividint**.",
-       false
+       false,
+       {
+        "balanca": "Havia de **dividir** [els dos membres] de l'equació entre $+4$."
+       }
       ]
      ],
      "opcions": [
@@ -960,7 +966,10 @@
      "perque": [
       [
        "Per aïllar la incògnita, hauria d'haver fet ${2|10}$.",
-       false
+       false,
+       {
+        "trobar": "Per trobar el valor de la incògnita, hauria d'haver fet ${2|10}$."
+       }
       ],
       [
        "S'ha equivocat, perquè el resultat de l'operació és $−8$.",
@@ -968,7 +977,12 @@
       ],
       [
        "Com que el $2$ multiplica la $x$, cal passar-lo dividint.",
-       true
+       true,
+       {
+        "balanca": "Com que el $2$ multiplica la $x$, cal dividir [els dos membres] de l'equació entre $2$.",
+        "noms": "El coeficient que multiplica la $x$ és $2$, i per tant cal passar-lo dividint.",
+        "noms+balanca": "El coeficient que multiplica la $x$ és $2$, i per tant cal dividir [els dos membres] de l'equació entre $2$."
+       }
       ]
      ],
      "opcions": [
@@ -1089,11 +1103,19 @@
       ],
       [
        "Per aïllar la incògnita, hauria d'haver fet ${4|−24}$.",
-       false
+       false,
+       {
+        "trobar": "Per trobar el valor de la incògnita, hauria d'haver fet ${4|−24}$."
+       }
       ],
       [
        "Com que el $4$ multiplica la $x$, cal passar-lo dividint.",
-       true
+       true,
+       {
+        "balanca": "Com que el $4$ multiplica la $x$, cal dividir [els dos membres] de l'equació entre $4$.",
+        "noms": "El coeficient que multiplica la $x$ és $4$, i per tant cal passar-lo dividint.",
+        "noms+balanca": "El coeficient que multiplica la $x$ és $4$, i per tant cal dividir [els dos membres] de l'equació entre $4$."
+       }
       ]
      ],
      "opcions": [
@@ -1213,15 +1235,24 @@
      "perque": [
       [
        "Hauria d'haver aïllat d'aquesta manera: ${−7|−21}$.",
-       false
+       false,
+       {
+        "trobar": "Hauria d'haver trobat el valor de la $x$ així: ${−7|−21}$."
+       }
       ],
       [
        "El $−7$ és el que va al denominador.",
-       true
+       true,
+       {
+        "noms": "El coeficient, $−7$, és el que apareix al denominador."
+       }
       ],
       [
        "Hauria d'haver **multiplicat** $−21$ per $−7$.",
-       false
+       false,
+       {
+        "noms": "Hauria d'haver **multiplicat** el terme independent, $−21$, pel coeficient, $−7$."
+       }
       ]
      ],
      "opcions": [
@@ -1352,15 +1383,24 @@
      "perque": [
       [
        "Hauria d'haver **multiplicat** $21$ per $−7$.",
-       false
+       false,
+       {
+        "noms": "Hauria d'haver **multiplicat** el terme independent, $21$, pel coeficient, $−7$."
+       }
       ],
       [
        "El $−7$ és el que va al denominador.",
-       true
+       true,
+       {
+        "noms": "El coeficient, $−7$, és el que apareix al denominador."
+       }
       ],
       [
        "Hauria d'haver aïllat d'aquesta manera: ${−7|21}$.",
-       false
+       false,
+       {
+        "trobar": "Hauria d'haver trobat el valor de la $x$ així: ${−7|21}$."
+       }
       ]
      ],
      "opcions": [
@@ -1473,7 +1513,10 @@
      "perque": [
       [
        "Caldria haver fet una **resta**: $4 − 2$.",
-       false
+       false,
+       {
+        "noms": "Caldria haver **restat** el coeficient al terme independent, d'aquesta manera: $4 − 2$."
+       }
       ],
       [
        "La divisió està ben plantejada, però falta **simplificar**.",
@@ -1481,7 +1524,10 @@
       ],
       [
        "És una errada: al denominador ha d'haver-hi un $2$.",
-       true
+       true,
+       {
+        "noms": "És una errada: al denominador hi ha d'aparèixer el coeficient $2$."
+       }
       ]
      ],
      "opcions": [
@@ -1590,7 +1636,10 @@
      "perque": [
       [
        "És una errada: al denominador ha d'haver-hi un $2$.",
-       true
+       true,
+       {
+        "noms": "És una errada: al denominador hi ha d'aparèixer el coeficient $2$."
+       }
       ],
       [
        "La divisió està ben plantejada, però falta **simplificar**.",
@@ -1598,7 +1647,10 @@
       ],
       [
        "Caldria haver fet un **producte**: $−12 · 2$.",
-       false
+       false,
+       {
+        "noms": "Caldria haver **multiplicat** el terme independent pel coeficient, d'aquesta manera: $−12 · 2$."
+       }
       ]
      ],
      "opcions": [
@@ -2032,7 +2084,12 @@
       ],
       [
        "Com que el $−12$ multiplica la $x$, cal passar-lo dividint.",
-       true
+       true,
+       {
+        "balanca": "Com que el $−12$ multiplica la $x$, cal dividir [els dos membres] de l'equació entre $−12$.",
+        "noms": "El coeficient que multiplica la $x$ és $−12$, i per tant cal passar-lo dividint.",
+        "noms+balanca": "El coeficient que multiplica la $x$ és $−12$, i per tant cal dividir [els dos membres] de l'equació entre $−12$."
+       }
       ]
      ],
      "opcions": [
@@ -2588,11 +2645,19 @@
       ],
       [
        "Per aïllar la incògnita, hauria d'haver fet ${−12|−16}$.",
-       false
+       false,
+       {
+        "trobar": "Per trobar el valor de la incògnita, hauria d'haver fet ${−12|−16}$."
+       }
       ],
       [
        "Com que el $−12$ multiplica la $x$, cal passar-lo dividint.",
-       true
+       true,
+       {
+        "balanca": "Com que el $−12$ multiplica la $x$, cal dividir [els dos membres] de l'equació entre $−12$.",
+        "noms": "El coeficient que multiplica la $x$ és $−12$, i per tant cal passar-lo dividint.",
+        "noms+balanca": "El coeficient que multiplica la $x$ és $−12$, i per tant cal dividir [els dos membres] de l'equació entre $−12$."
+       }
       ]
      ],
      "opcions": [
@@ -4100,11 +4165,17 @@
       ],
       [
        "Caldria haver fet una **resta**: $−12 − (−2)$.",
-       false
+       false,
+       {
+        "noms": "Caldria haver **restat** el coeficient al terme independent, d'aquesta manera: $−12 − (−2)$."
+       }
       ],
       [
        "És una errada: al denominador ha d'haver-hi un $−2$.",
-       true
+       true,
+       {
+        "noms": "És una errada: al denominador hi ha d'aparèixer el coeficient $−2$."
+       }
       ]
      ],
      "opcions": [

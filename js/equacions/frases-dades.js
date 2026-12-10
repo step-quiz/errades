@@ -4,6 +4,7 @@
 // situacions: id → { bona, dolentes: [{ id, cond? }], reserva? }. cond: exp | red1 | tra (el pas),
 // xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant).
 // Una frase amb un valor que falta no surt.
+// variants: id → { balanca | trobar | noms | «noms+balanca»…: plantilla } (les opcions del professor; frases.js).
 export const FRASES = {
  "frases": {
   "F01": "Ha oblidat multiplicar $[c]$ per $[b]$.",
@@ -525,6 +526,64 @@ export const FRASES = {
      "id": "A9d3"
     }
    ]
+  }
+ },
+ "variants": {
+  "F03": {
+   "trobar": "Per trobar el valor de la incògnita, hauria d'haver fet ${[A]|[B]}$."
+  },
+  "F19": {
+   "balanca": "Havia de \\bold{dividir} [els dos membres] de l'equació entre $[terme]$."
+  },
+  "F22": {
+   "balanca": "Cal sumar l'oposat [dels termes], [als dos membres] de l'equació."
+  },
+  "F24": {
+   "balanca": "Cal \\bold{dividir} [els dos membres] de l'equació per treure [els termes]."
+  },
+  "F31": {
+   "balanca": "[Els termes] s'han d'escriure amb el \\bold{mateix signe}."
+  },
+  "F41": {
+   "balanca": "S'ha sumat l'oposat dels nombres [als dos membres] de l'equació. Per tant, han de sortir amb el \\bold{signe canviat}."
+  },
+  "F53": {
+   "balanca": "Com que el $[A]$ multiplica la $x$, cal dividir [els dos membres] de l'equació entre $[A]$.",
+   "noms": "El coeficient que multiplica la $x$ és $[A]$, i per tant cal passar-lo dividint.",
+   "noms+balanca": "El coeficient que multiplica la $x$ és $[A]$, i per tant cal dividir [els dos membres] de l'equació entre $[A]$."
+  },
+  "F59": {
+   "noms": "Ha oblidat \\bold{dividir} entre el coeficient, que és $[A]$."
+  },
+  "F62": {
+   "noms": "Hauria d'haver \\bold{multiplicat} el terme independent, $[B]$, pel coeficient, $[A]$."
+  },
+  "F63": {
+   "noms": "El coeficient, $[A]$, és el que apareix al denominador."
+  },
+  "F66": {
+   "trobar": "Hauria d'haver trobat el valor de la $x$ així: ${[A]|[B]}$."
+  },
+  "F67": {
+   "noms": "És una errada: al denominador hi ha d'aparèixer el coeficient $[A]$."
+  },
+  "F68": {
+   "noms": "Caldria haver \\bold{restat} el coeficient al terme independent, d'aquesta manera: $[B menys A]$."
+  },
+  "F69": {
+   "noms": "Caldria haver \\bold{multiplicat} el terme independent pel coeficient, d'aquesta manera: $[B per A]$."
+  },
+  "Nmwysdlcm2lh": {
+   "noms": "Hauria d'haver \\bold{restat} el coeficient al terme independent, d'aquesta manera: $[B]$ − $[A]$."
+  },
+  "Nmwysf7cz4k7": {
+   "noms": "Hauria d'haver \\bold{restat} el terme independent al coeficient, d'aquesta manera: $[A]$ − $[B]$."
+  },
+  "F77": {
+   "balanca": "Havia de restar $[B]$ [als dos membres] de l'equació."
+  },
+  "F89": {
+   "balanca": "Ha sumat un terme a un sol [membre] de l'equació, i cal fer-ho [als dos membres]."
   }
  }
 };

@@ -176,14 +176,18 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    method; C1 a «Frases» row that opens a pop-up window (not a dropdown); C2 live example sentences in it, «clean, easy,
    intuitive, nice»; C3 saved with the per-activity preferences and passed in the link; C4 equations first.
    Stages: (1) V1 **done** (`canviaMembre()` in `js/equacions/frases.js` rewrites «membre» in `expl` and the correct-line
-   texts); (2) **open, waiting for David**: sentence-by-sentence artifact «Frases noves: balança, «trobar el valor» i coeficient»
+   texts); (2) **done 10/12/2026** (URL parameters `metode`, `aillar`, `noms`; README «Variants»): sentence-by-sentence artifact «Frases noves: balança, «trobar el valor» i coeficient»
    https://claude.ai/artifact/JjorSjekqnNFUYipBPVo4v (slug `8fa5782c-3f72-42f2-8531-9e7a03c5b29b`; db `frases/<id>` =
    `{original, nou, canviada}` where original is Claude's draft, `grups/<g>`, `rep/<id>`; groups B balance «Per què?», E
    balance explanations, T transposition explanations for OI/CO, which today say «dividir els dos membres», V «trobar el valor»,
-   N coefficient names; new marker `[als dos membres]`). Claude drafts the sentence variants (balance method for every «passar a l'altre membre…»
-   sentence and explanation, «trobar el valor» for the «aïllar» ones, «coeficient / terme independent» for those naming
-   them) in the editor data, David reviews them in a sentence-by-sentence artifact; (3) the «Frases» row and pop-up
-   (word, method, aïllar / trobar el valor, names), live examples, URL parameters (e.g. `metode`, `aillar`, `noms`). Still open: the fraction reviews (section «Fractions») and,
+   N coefficient names; new markers `[als dos membres]`, `[dels termes]`). David edited 26 of 29 drafts; Claude applied
+   them as written except two approved fixes (B-F24 «dividir [els dos membres]», «l'oposat [dels termes]»), composed
+   F53 «noms+balanca» from his two texts, and gave the balance version of the OI explanation his «En canvi, …». The
+   transposition explanations of OPERACIO_INVERSA and COEFICIENT_OBLIDAT changed by default (T group, M2). Missing:
+   balance versions of the ST1 reserve sentences F18 («…haver-lo canviat de [membre]») and F20 («…s'han de passar a
+   l'esquerra»), which still appear with `metode=balanca`; asked in the artifact. (3) **next**: the «Frases» row and
+   pop-up (word, method, aïllar / trobar el valor, names), live examples, saved in the preferences; `enllac()` already
+   writes `metode`, `aillar`, `noms`. Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
