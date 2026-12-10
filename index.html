@@ -82,14 +82,45 @@
                     </select>
                 </div>
                 <div class="fila-sel" id="fila-membre">
-                    <label for="act-membre">Paraula</label>
-                    <select id="act-membre" name="membre" aria-describedby="act-ajuda" data-ajuda="Com s'anomenen, a les frases de «Per què?», les dues parts de l'equació separades pel «=».">
-                        <option value="membre" selected>membre</option>
-                        <option value="costat">costat</option>
-                        <option value="banda">banda</option>
-                        <option value="part">part</option>
-                    </select>
+                    <label for="act-frases">Frases</label>
+                    <button type="button" id="act-frases" class="obre-frases" aria-haspopup="dialog" aria-describedby="act-ajuda" data-ajuda="Com parlen les frases de «Per què?» i les explicacions: la paraula, el mètode i els noms."></button>
                 </div>
+                <dialog id="dlg-frases" class="dlg-frases" aria-labelledby="dlg-frases-titol">
+                    <h2 id="dlg-frases-titol">Com parlen les frases</h2>
+                    <div class="fila-sel">
+                        <label for="act-membre">Paraula</label>
+                        <select id="act-membre" name="membre">
+                            <option value="membre" selected>membre</option>
+                            <option value="costat">costat</option>
+                            <option value="banda">banda</option>
+                            <option value="part">part</option>
+                        </select>
+                    </div>
+                    <div class="fila-sel">
+                        <label for="act-metode">Mètode</label>
+                        <select id="act-metode" name="metode">
+                            <option value="transposicio" selected>Transposició</option>
+                            <option value="balanca">Balança</option>
+                        </select>
+                    </div>
+                    <div class="fila-sel">
+                        <label for="act-aillar">Incògnita</label>
+                        <select id="act-aillar" name="aillar">
+                            <option value="aillar" selected>Aïllar-la</option>
+                            <option value="trobar">Trobar-ne el valor</option>
+                        </select>
+                    </div>
+                    <div class="fila-sel">
+                        <label for="act-noms">Nombres</label>
+                        <select id="act-noms" name="noms">
+                            <option value="0" selected>El valor: «el 3»</option>
+                            <option value="1">El nom: «el coeficient»</option>
+                        </select>
+                    </div>
+                    <p class="dlg-titol-ex">Així ho llegirà l'alumne:</p>
+                    <ul id="dlg-frases-ex" class="dlg-ex" aria-live="polite"></ul>
+                    <div class="dlg-peu"><button type="button" class="b pri" id="dlg-frases-fet">Fet</button></div>
+                </dialog>
                 <div class="fila-sel" id="fila-negatius" hidden>
                     <label for="act-negatius">Nombres negatius</label>
                     <select id="act-negatius" name="negatius" aria-describedby="act-ajuda" data-ajuda="Amb nombres negatius: fraccions negatives a l'enunciat, i les errades de signes.">

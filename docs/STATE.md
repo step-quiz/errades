@@ -186,9 +186,10 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    transposition explanations of OPERACIO_INVERSA and COEFICIENT_OBLIDAT changed by default (T group, M2). Round 2 (group comments):
    balance versions of the ST1 reserve sentences F18 and F20, and the default QUOCIENT_INVERTIT explanations now match
    the «trobar» ones («i en canvi ha dividit a l'inrevés»; the twin case only gives the division, without «Que el
-   numerador sigui més petit…»). (3) **next**: the «Frases» row and
-   pop-up (word, method, aïllar / trobar el valor, names), live examples, saved in the preferences; `enllac()` already
-   writes `metode`, `aillar`, `noms`. Still open: the fraction reviews (section «Fractions») and,
+   numerador sigui més petit…»). (3) **done 10/12/2026**: the index row «Frases»
+   (summary «membre · transposició · aïllar») opens a `<dialog>` inside the form with the four selects and three live
+   example sentences; the choices are saved with the per-activity preferences and go into the link. Next (C4): the same
+   for prioritat and fraccions, if David wants it. Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no

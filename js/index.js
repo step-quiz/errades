@@ -22,6 +22,8 @@
  */
 import { llavorNova, PARAULES_MEMBRE } from './motor/parametres.js';
 import { NIVELLS } from './motor/nivells.js';
+import { render, posaParaula, clausEstil } from './equacions/frases.js';
+import { FRASES } from './equacions/frases-dades.js';
 
 export const PER_DEFECTE = { nivell: '1', noerrors: '0', escriu: '0', encercla: 'auto', totaloperations: '6', maxintents: '3', llavor: '', membre: 'membre', metode: 'transposicio', aillar: 'aillar', noms: '0', nota: '1', negatius: '0' };
 const LIMITS = { nivell: [1, 5], noerrors: [0, 1], escriu: [0, 1], encercla: [0, 1], totaloperations: [1, 20], maxintents: [1, 5], llavor: [0, 4294967295], noms: [0, 1], nota: [0, 1], negatius: [0, 1] };
@@ -60,7 +62,32 @@ export function enllac(base, valors) {
  * Els desplegables del segon bloc, que es recorden d'un dia per l'altre i per a cada activitat (localStorage,
  * CLAU_PREFERENCIES: { equacions: { encercla, … }, prioritat: {…}, fraccions: {…} }).
  */
-export const PREFERENCIES = ['encercla', 'noerrors', 'escriu', 'nota', 'membre', 'negatius'];
+export const PREFERENCIES = ['encercla', 'noerrors', 'escriu', 'nota', 'membre', 'metode', 'aillar', 'noms', 'negatius'];
+/** Les opcions de la finestra «Frases» (només equacions). */
+const FRASES_OPCIONS = ['membre', 'metode', 'aillar', 'noms'];
+/**
+ * Les frases d'exemple de la finestra «Frases»: les de debò (frases-dades.js), amb valors fixos, en l'estil triat.
+ * Torna HTML: la fórmula sense $, la negreta com <b>.
+ */
+export function exemplesFrases(v) {
+    const claus = clausEstil({ metode: v.metode, aillar: v.aillar, noms: v.noms === '1' });
+    const tria = id => {
+        const vs = FRASES.variants[id] || {};
+        const k = claus.find(c => typeof vs[c] === 'string');
+        return k ? vs[k] : FRASES.frases[id];
+    };
+    const valors = { 'Els termes': 'El $−7$ i el $−6x$', 'els termes': 'el $−7$ i el $−6x$', 'dels termes': 'del $−7$ i del $−6x$', A: '3', B: '12' };
+    const html = t =>
+        posaParaula(render(tria(t), valors), v.membre)
+            .replace(/\$\{([^{}|]+)\|([^{}|]+)\}\$/g, '$1/$2')
+            .replace(/\$/g, '')
+            .replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+            .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    return ['F22', 'F53', 'F03'].map(html);
+}
+/** El resum de la fila «Frases»: «membre · transposició · aïllar», i «· noms» si cal. */
+export const resumFrases = v =>
+    [v.membre, v.metode === 'balanca' ? 'balança' : 'transposició', v.aillar === 'trobar' ? 'trobar el valor' : 'aïllar', ...(v.noms === '1' ? ['noms'] : [])].join(' · ');
 export const CLAU_PREFERENCIES = 'errades-preferencies';
 const netes = d => Object.fromEntries(PREFERENCIES.filter(k => d && typeof d[k] === 'string').map(k => [k, d[k]]));
 /** Les preferències desades d'una activitat ({} si no n'hi ha). Un format antic, pla, val per a totes. */
@@ -93,6 +120,16 @@ if (typeof document !== 'undefined') {
     const avis = document.getElementById('act-copiat');
     const selNivell = document.getElementById('act-nivell');
     const filaMembre = document.getElementById('fila-membre');
+    const botoFrases = document.getElementById('act-frases');
+    const dlgFrases = document.getElementById('dlg-frases');
+    const exFrases = document.getElementById('dlg-frases-ex');
+    botoFrases.addEventListener('click', () => dlgFrases.showModal());
+    document.getElementById('dlg-frases-fet').addEventListener('click', () => dlgFrases.close());
+    // un clic fora de la finestra també la tanca
+    dlgFrases.addEventListener('click', e => {
+        const r = dlgFrases.getBoundingClientRect();
+        if (e.target === dlgFrases && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dlgFrases.close();
+    });
     const filaNegatius = document.getElementById('fila-negatius');
     let activitat = '';
     let llavor = '';
@@ -122,9 +159,13 @@ if (typeof document !== 'undefined') {
             if (llavor === '') llavor = String(llavorNova());
         } else llavor = '';
         valors.llavor = llavor;
-        // la paraula «membre» només té sentit a les equacions
+        // les frases (paraula, mètode, noms) només són de les equacions
         filaMembre.hidden = activitat !== 'equacions';
-        if (activitat !== 'equacions') delete valors.membre;
+        if (activitat !== 'equacions') FRASES_OPCIONS.forEach(k => delete valors[k]);
+        else {
+            botoFrases.textContent = resumFrases(valors);
+            exFrases.innerHTML = exemplesFrases(valors).map(t => `<li>${t}</li>`).join('');
+        }
         // els nombres negatius, només a fraccions (P7 del David, 30/11/2026)
         filaNegatius.hidden = activitat !== 'fraccions';
         if (activitat !== 'fraccions') delete valors.negatius;

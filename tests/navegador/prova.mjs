@@ -115,20 +115,31 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     }
     // Les preferències del segon bloc es recorden per a cada activitat en tornar a obrir l'índex; l'activitat, no
     await pg.selectOption('#act-noerrors', '1');
+    // la finestra «Frases»: paraula, mètode, incògnita i noms, amb frases d'exemple que canvien en triar
+    await pg.click('#act-frases');
+    ok(await pg.isVisible('#dlg-frases'), 'índex: «Frases» obre la finestra');
     await pg.selectOption('#act-membre', 'banda');
+    await pg.selectOption('#act-metode', 'balanca');
+    const exFr = await pg.textContent('#dlg-frases-ex');
+    ok(/les dues bandes/.test(exFr) && !/\[|membre/.test(exFr), `índex: frases d'exemple amb la balança i «banda»: ${exFr}`);
+    await pg.click('#dlg-frases-fet');
+    ok(!(await pg.isVisible('#dlg-frases')) && /banda · balança/.test(await pg.textContent('#act-frases')), 'índex: «Fet» tanca la finestra i la fila en fa el resum');
     await pg.selectOption('#act-activitat', 'fraccions');
     ok((await pg.inputValue('#act-noerrors')) === '0', 'índex: una altra activitat té les seves preferències');
     await pg.selectOption('#act-negatius', '1');
     await pg.reload();
     ok((await pg.inputValue('#act-activitat')) === '', "índex: l'activitat no es recorda");
     await pg.selectOption('#act-activitat', 'equacions');
-    ok((await pg.inputValue('#act-noerrors')) === '1' && (await pg.inputValue('#act-membre')) === 'banda' && /noerrors=1/.test(await pg.inputValue('#act-enllac')) && /membre=banda/.test(await pg.inputValue('#act-enllac')), "índex: les preferències d'equacions es recorden i van a l'enllaç");
+    ok((await pg.inputValue('#act-noerrors')) === '1' && (await pg.inputValue('#act-membre')) === 'banda' && /noerrors=1/.test(await pg.inputValue('#act-enllac')) && /membre=banda&metode=balanca/.test(await pg.inputValue('#act-enllac')), "índex: les preferències d'equacions es recorden i van a l'enllaç");
     await pg.selectOption('#act-activitat', 'fraccions');
     ok((await pg.inputValue('#act-negatius')) === '1' && (await pg.inputValue('#act-noerrors')) === '0' && /negatius=1/.test(await pg.inputValue('#act-enllac')), 'índex: «Nombres negatius» de fraccions es recorda');
     await pg.selectOption('#act-negatius', '0');
     await pg.selectOption('#act-activitat', 'equacions');
     await pg.selectOption('#act-noerrors', '0');
+    await pg.click('#act-frases');
     await pg.selectOption('#act-membre', 'membre');
+    await pg.selectOption('#act-metode', 'transposicio');
+    await pg.click('#dlg-frases-fet');
     // U1 (auditoria 3): l'ajuda de cada camp surt a #act-ajuda en posar-hi el focus, sense moure «Obre»
     {
         const abans = await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top);
@@ -160,9 +171,9 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await pg.selectOption('#act-reparteix', '');
     ok(!/llavor/.test(await pg.inputValue('#act-enllac')), 'índex: «Diferents per a cada alumne» treu la llavor');
     ok(/potències/.test(await pg.locator('#act-nivell option[value="2"]').textContent()), "índex: el nivell 2 es descriu segons l'activitat");
-    ok(!(await pg.isVisible('#fila-membre')) && !(await pg.isVisible('#fila-negatius')), 'índex: a prioritat, ni «Paraula» ni «Nombres negatius»');
+    ok(!(await pg.isVisible('#fila-membre')) && !(await pg.isVisible('#fila-negatius')), 'índex: a prioritat, ni «Frases» ni «Nombres negatius»');
     await pg.selectOption('#act-activitat', 'fraccions');
-    ok(await pg.isVisible('#fila-negatius') && !(await pg.isVisible('#fila-membre')), 'índex: a fraccions, «Nombres negatius» (P7) i no «Paraula»');
+    ok(await pg.isVisible('#fila-negatius') && !(await pg.isVisible('#fila-membre')), 'índex: a fraccions, «Nombres negatius» i no «Frases»');
     await pg.selectOption('#act-negatius', '1');
     ok(/fraccions\.html\?.*negatius=1/.test(await pg.inputValue('#act-enllac')), 'índex: enllaç amb negatius=1');
     await pg.selectOption('#act-negatius', '0');
