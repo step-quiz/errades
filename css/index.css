@@ -109,6 +109,27 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     cursor: pointer;
     text-overflow: ellipsis;
 }
+.fila-sel .obre-frases {
+    width: 100%;
+    min-height: 34px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: var(--text);
+    background: var(--paper);
+    border: 1.5px solid var(--vora);
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fila-sel .obre-frases::after {
+    content: ' …';
+    color: var(--text-suau);
+}
+.fila-sel .obre-frases:hover,
 .fila-sel select:hover {
     background-color: var(--hover-fons);
     border-color: var(--hover-vora);
@@ -199,4 +220,47 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     .bloc-enllac .acc .b {
         min-height: 38px;
     }
+}
+
+/* La finestra «Frases»: les opcions de llenguatge de les equacions, amb frases d'exemple que canvien en triar */
+.dlg-frases {
+    width: min(560px, calc(100vw - 24px));
+    padding: 18px 20px 16px;
+    border: 1.5px solid var(--vora);
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--text);
+}
+.dlg-frases::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+.dlg-frases h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+.dlg-frases .fila-sel {
+    grid-template-columns: 90px minmax(0, 1fr);
+    padding: 3px 0;
+}
+.dlg-titol-ex {
+    margin: 14px 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.dlg-ex {
+    margin: 0;
+    padding: 10px 12px 10px 28px;
+    min-height: 7.5em;
+    font-size: 14.5px;
+    line-height: 1.45;
+    background: var(--hover-fons);
+    border-radius: 8px;
+}
+.dlg-ex li + li {
+    margin-top: 6px;
+}
+.dlg-peu {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
 }
