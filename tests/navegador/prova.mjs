@@ -113,13 +113,20 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().bottom <= document.querySelector('.peu').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight), 'índex: a 650 px d\'alçada, sense scroll i «Obre» a la vista');
         await pg.setViewportSize(mida);
     }
-    // Les preferències (encercla, noerrors, escriu, nota, membre) es recorden en tornar a obrir l'índex; l'activitat, no
+    // Les preferències del segon bloc es recorden per a cada activitat en tornar a obrir l'índex; l'activitat, no
     await pg.selectOption('#act-noerrors', '1');
     await pg.selectOption('#act-membre', 'banda');
+    await pg.selectOption('#act-activitat', 'fraccions');
+    ok((await pg.inputValue('#act-noerrors')) === '0', 'índex: una altra activitat té les seves preferències');
+    await pg.selectOption('#act-negatius', '1');
     await pg.reload();
-    ok((await pg.inputValue('#act-noerrors')) === '1' && (await pg.inputValue('#act-membre')) === 'banda' && (await pg.inputValue('#act-activitat')) === '', "índex: les preferències es recorden l'endemà; l'activitat, no");
+    ok((await pg.inputValue('#act-activitat')) === '', "índex: l'activitat no es recorda");
     await pg.selectOption('#act-activitat', 'equacions');
-    ok(/noerrors=1/.test(await pg.inputValue('#act-enllac')) && /membre=banda/.test(await pg.inputValue('#act-enllac')), "índex: l'enllaç porta les preferències recordades");
+    ok((await pg.inputValue('#act-noerrors')) === '1' && (await pg.inputValue('#act-membre')) === 'banda' && /noerrors=1/.test(await pg.inputValue('#act-enllac')) && /membre=banda/.test(await pg.inputValue('#act-enllac')), "índex: les preferències d'equacions es recorden i van a l'enllaç");
+    await pg.selectOption('#act-activitat', 'fraccions');
+    ok((await pg.inputValue('#act-negatius')) === '1' && (await pg.inputValue('#act-noerrors')) === '0' && /negatius=1/.test(await pg.inputValue('#act-enllac')), 'índex: «Nombres negatius» de fraccions es recorda');
+    await pg.selectOption('#act-negatius', '0');
+    await pg.selectOption('#act-activitat', 'equacions');
     await pg.selectOption('#act-noerrors', '0');
     await pg.selectOption('#act-membre', 'membre');
     // U1 (auditoria 3): l'ajuda de cada camp surt a #act-ajuda en posar-hi el focus, sense moure «Obre»
