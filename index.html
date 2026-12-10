@@ -13,8 +13,10 @@
 </head>
 <body>
     <main class="pagina">
-        <a class="logo" href="https://step-quiz.net/" aria-label="Step Quiz: pàgina principal" title="Step Quiz"><img src="icon.png" alt="" width="96" height="64"></a>
-        <h1 class="titol">Localitza l'errada</h1>
+        <header class="cap">
+            <a class="logo" href="https://step-quiz.net/" aria-label="Step Quiz: pàgina principal" title="Step Quiz"><img src="icon.png" alt="" width="96" height="64"></a>
+            <h1 class="titol">Localitza l'errada</h1>
+        </header>
         <form class="panell" id="form-act" aria-label="Prepara l'activitat">
             <div class="fila-sel">
                 <label for="act-activitat">Activitat</label>
@@ -95,7 +97,7 @@
                         <option value="1">Sí</option>
                     </select>
                 </div>
-                <p id="act-ajuda" class="ajuda">Passa per un camp per veure què vol dir.</p>
+                <p id="act-ajuda" class="ajuda"></p>
                 <div class="bloc-enllac">
                     <label for="act-enllac" class="lbl">Enllaç per a l'alumnat</label>
                     <input id="act-enllac" class="enllac" type="text" readonly>

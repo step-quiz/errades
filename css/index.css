@@ -8,14 +8,21 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
 ============================================================================
 */
 .pagina {
-    /* compacte (el David, 7/12/2026): amb el menú desplegat, «Obre» s'ha de veure sense desplaçar la pàgina */
+    /* compacte: amb el menú desplegat, «Obre» s'ha de veure sense desplaçar la pàgina */
     padding-top: 6px;
     padding-bottom: calc(var(--peu-reserva) + 16px);
+}
+/* La icona a l'esquerra del títol, a la mateixa fila: menys alçada */
+.cap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 8px;
 }
 .logo {
     display: block;
     width: max-content;
-    margin: 0 auto;
     padding: 2px 12px;
     line-height: 0;
     border: 1.5px solid transparent;
@@ -32,7 +39,7 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     box-shadow: inset 0 0 0 1.5px var(--hover-vora);
 }
 .titol {
-    margin: 0 0 8px;
+    margin: 0;
     text-align: center;
     font-size: clamp(22px, 4vw, 28px);
     line-height: 1.1;
@@ -160,11 +167,36 @@ DEPENDÈNCIES: css/tokens.css, css/pagina.css (el peu: css/peu.css).
     color: var(--text-suau);
 }
 /* Pantalles baixes (el Chromebook: ~650 px útils): encara una mica més compacte, perquè «Obre» no quedi sota el peu */
-@media (max-height: 700px) {
+@media (max-height: 760px) {
+    .pagina {
+        padding-bottom: calc(var(--peu-reserva) + 4px);
+    }
     .logo img {
         height: 30px;
     }
+    .cap {
+        margin-bottom: 4px;
+    }
+    .panell {
+        padding: 6px 18px 8px;
+    }
     .fila-sel {
         padding: 1px 0;
+    }
+    .fila-sel select {
+        min-height: 30px;
+    }
+    .fila-sel.separada {
+        margin-top: 4px;
+        padding-top: 5px;
+    }
+    .ajuda {
+        margin-top: 4px;
+        font-size: 12.5px;
+        line-height: 1.35;
+        min-height: 2.7em;
+    }
+    .bloc-enllac .acc .b {
+        min-height: 38px;
     }
 }

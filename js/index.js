@@ -105,18 +105,23 @@ if (typeof document !== 'undefined') {
         projecta.href = url + (url.includes('?') ? '&' : '?') + 'projector=1';
         avis.textContent = '';
     };
-    // L'ajuda de cada camp: abans era un rètol emergent (title), que a una tauleta no
-    // surt mai; ara, a la línia #act-ajuda, que té el lloc reservat (no mou res), quan el camp té el focus o el ratolí.
+    // L'ajuda de cada camp: un rètol emergent (title) no surt mai a una tauleta; per això va a la línia #act-ajuda, que té
+    // el lloc reservat (no mou res), mentre el camp té el ratolí a sobre o el focus. Quan el ratolí en surt o el focus
+    // se'n va, la línia queda buida: una explicació que es queda a la vista sense el camp al costat confon.
     const ajuda = document.getElementById('act-ajuda');
-    const ajudaBuida = ajuda.textContent;
     const mostraAjuda = el => {
         const fila = el && el.closest && el.closest('.fila-sel');
-        if (!fila) return;
-        const s = fila.querySelector('[data-ajuda]');
-        ajuda.textContent = s ? s.dataset.ajuda : ajudaBuida;
+        const s = fila && fila.querySelector('[data-ajuda]');
+        ajuda.textContent = s ? s.dataset.ajuda : '';
     };
     form.addEventListener('focusin', e => mostraAjuda(e.target));
+    form.addEventListener('focusout', () => (ajuda.textContent = ''));
     form.addEventListener('pointerover', e => mostraAjuda(e.target));
+    form.addEventListener('pointerout', e => {
+        // només en sortir de la fila (no en passar d'un fill a un altre de la mateixa fila)
+        const fila = e.target.closest && e.target.closest('.fila-sel');
+        if (fila && !fila.contains(e.relatedTarget)) ajuda.textContent = '';
+    });
     form.addEventListener('input', posa);
     form.addEventListener('change', posa);
     form.addEventListener('submit', e => e.preventDefault());
