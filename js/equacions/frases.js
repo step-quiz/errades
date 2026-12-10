@@ -62,12 +62,39 @@ export function formaMembre(nom, paraula = 'membre') {
 const RE_MEMBRE = new RegExp('\\[(' + MARCADORS_MEMBRE.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\]', 'g');
 /** Canvia els marcadors de «membre» per la paraula triada. */
 export const posaParaula = (text, paraula = 'membre') => String(text).replace(RE_MEMBRE, (m, n) => formaMembre(n, paraula));
-/** Un exemple (generat o del banc) amb la paraula triada a les frases de «Per què?». */
+/**
+ * Els textos sense marcadors (les explicacions del generador i del banc: «ha passat a l'altre membre…», «es divideixen
+ * els dos membres…») també han de dir la paraula triada, perquè l'alumne no llegeixi «membre» just després de «costat».
+ */
+const RE_MEMBRE_TEXT = /\b(l'altre membre|dels dos membres|els dos membres|als dos membres|[Aa]l membre|[Dd]el membre|[Ee]l membre|membres|membre)\b/g;
+export function canviaMembre(text, paraula = 'membre') {
+    if (paraula === 'membre' || !PARAULES[paraula]) return text;
+    const w = PARAULES[paraula],
+        m = w.m;
+    const forma = {
+        "l'altre membre": (m ? "l'altre " : "l'altra ") + w.s,
+        'dels dos membres': (m ? 'dels dos ' : 'de les dues ') + w.p,
+        'els dos membres': (m ? 'els dos ' : 'les dues ') + w.p,
+        'als dos membres': (m ? 'als dos ' : 'a les dues ') + w.p,
+        'al membre': (m ? 'al ' : 'a la ') + w.s,
+        'del membre': (m ? 'del ' : 'de la ') + w.s,
+        'el membre': (m ? 'el ' : 'la ') + w.s,
+        membres: w.p,
+        membre: w.s,
+    };
+    // amb majúscula a l'inici («Al membre…»), la forma també
+    return String(text).replace(RE_MEMBRE_TEXT, f => {
+        const r = forma[f[0].toLowerCase() + f.slice(1)];
+        return f[0] === f[0].toUpperCase() && f[0] !== f[0].toLowerCase() ? r[0].toUpperCase() + r.slice(1) : r;
+    });
+}
+/** Un exemple (generat o del banc) amb la paraula triada a les frases de «Per què?» i a les explicacions. */
 export function exempleAmbParaula(ex, paraula = 'membre') {
     const errades = {};
-    for (const [j, e] of Object.entries(ex.errades || {})) errades[j] = e.perque ? { ...e, perque: e.perque.map(([t, b]) => [posaParaula(t, paraula), b]) } : e;
+    for (const [j, e] of Object.entries(ex.errades || {}))
+        errades[j] = { ...e, ...(e.perque ? { perque: e.perque.map(([t, b]) => [posaParaula(t, paraula), b]) } : {}), ...(e.expl ? { expl: canviaMembre(e.expl, paraula) } : {}) };
     // els textos de les línies correctes també poden portar [els dos membres] (P7)
-    const correctes = Object.fromEntries(Object.entries(ex.correctes || {}).map(([i, t]) => [i, posaParaula(t, paraula)]));
+    const correctes = Object.fromEntries(Object.entries(ex.correctes || {}).map(([i, t]) => [i, canviaMembre(posaParaula(t, paraula), paraula)]));
     return { ...ex, errades, correctes };
 }
 

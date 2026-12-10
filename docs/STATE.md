@@ -166,14 +166,20 @@ the bank batches 1–3, «Errades documentades a la recerca» and «Versemblanç
    the pupil has taken a step, a discreet «🔄» in the header gives another example, and an answered-right «Per què?» folds
    to the true sentence alone (no «Bé Per què?»); README `sessio.js` row and «Feedback».
    The footer of the index (author, school, CC BY-NC-SA / MIT) is also on the three activity pages, static (`.peu-flux`).
-   **Open, waiting for David:** teacher language for equations (replacing the «Paraula» row): review artifact «Les frases
-   de les equacions: com parla el professor» https://claude.ai/artifact/Y7EGE3ieYoqqd3gwfZ7PaT (slug
-   `fbe9ef33-dcf3-4167-9dc4-5ebeb876525c`; db `respostes/<id>` = `{decisio, comentari}`, `general/general` = `{text}`,
-   `rep/<id>` = Claude). Points: V1 the chosen side word everywhere (today the teacher explanations `expl` in
-   `generador.js` always say «membre»), V2 «equacions equivalents», V3 «aïllar» / «deixar la x sola», V4 coefficient
-   names, M1–M2 method transposition / balance (one option), M3 Claude drafts the ~25 balance sentences and David edits
-   them, M4 no neutral method, C1 one «Frases» row opening a panel, C2 live example sentences, C3 saved with the
-   preferences and passed in the link, C4 equations first. Still open: the fraction reviews (section «Fractions») and,
+   Teacher language for equations (replacing the «Paraula» row): review artifact «Les frases de les equacions: com parla
+   el professor» https://claude.ai/artifact/Y7EGE3ieYoqqd3gwfZ7PaT (slug `fbe9ef33-dcf3-4167-9dc4-5ebeb876525c`; db
+   `respostes/<id>` = `{decisio, comentari}`, `general/general`, `rep/<id>` = Claude). David's decisions (10/12/2026):
+   V1 yes, the chosen side word everywhere; V2 no «equacions equivalents»; V3 two forms, «aïllar la incògnita x»
+   (default) / «trobar el valor de la incògnita x»; V4 option for «coeficient» / «terme independent», default as today
+   (the concrete number); M1 option «Mètode», transposició (default) / balança; M2 one option for every step (always one
+   method, explanations too); M3 Claude drafts the balance sentences, David edits them sentence by sentence; M4 no neutral
+   method; C1 a «Frases» row that opens a pop-up window (not a dropdown); C2 live example sentences in it, «clean, easy,
+   intuitive, nice»; C3 saved with the per-activity preferences and passed in the link; C4 equations first.
+   Stages: (1) V1 **done** (`canviaMembre()` in `js/equacions/frases.js` rewrites «membre» in `expl` and the correct-line
+   texts); (2) **next**: Claude drafts the sentence variants (balance method for every «passar a l'altre membre…»
+   sentence and explanation, «trobar el valor» for the «aïllar» ones, «coeficient / terme independent» for those naming
+   them) in the editor data, David reviews them in a sentence-by-sentence artifact; (3) the «Frases» row and pop-up
+   (word, method, aïllar / trobar el valor, names), live examples, URL parameters (e.g. `metode`, `aillar`, `noms`). Still open: the fraction reviews (section «Fractions») and,
    deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
 8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
    David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
