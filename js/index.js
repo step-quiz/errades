@@ -54,6 +54,25 @@ export function enllac(base, valors) {
     return base + (q ? '?' + q : '');
 }
 
+/** Els desplegables que es recorden d'un dia per l'altre (localStorage, CLAU_PREFERENCIES). */
+export const PREFERENCIES = ['encercla', 'noerrors', 'escriu', 'nota', 'membre'];
+export const CLAU_PREFERENCIES = 'errades-preferencies';
+export function llegeixPreferencies() {
+    try {
+        const d = JSON.parse(localStorage.getItem(CLAU_PREFERENCIES) || '{}');
+        return Object.fromEntries(PREFERENCIES.filter(k => typeof d[k] === 'string').map(k => [k, d[k]]));
+    } catch (e) {
+        return {};
+    }
+}
+function desaPreferencies(p) {
+    try {
+        localStorage.setItem(CLAU_PREFERENCIES, JSON.stringify(p));
+    } catch (e) {
+        /* sense localStorage: no es recorda, i prou */
+    }
+}
+
 if (typeof document !== 'undefined') {
     const form = document.getElementById('form-act');
     const params = document.getElementById('act-params');
@@ -121,6 +140,16 @@ if (typeof document !== 'undefined') {
         // només en sortir de la fila (no en passar d'un fill a un altre de la mateixa fila)
         const fila = e.target.closest && e.target.closest('.fila-sel');
         if (fila && !fila.contains(e.relatedTarget)) ajuda.textContent = '';
+    });
+    // Les preferències del professor (com es marca la línia, si hi pot haver exemples sense errada, com es corregeix, la
+    // nota final i la paraula «membre»): es desen al navegador i es recuperen l'endemà. L'activitat, el nivell i la resta
+    // depenen de cada classe i no es desen. Cap dada personal.
+    for (const [k, v] of Object.entries(llegeixPreferencies())) {
+        const sel = form.elements[k];
+        if (sel && [...sel.options].some(o => o.value === v)) sel.value = v;
+    }
+    form.addEventListener('change', e => {
+        if (PREFERENCIES.includes(e.target.name)) desaPreferencies(Object.fromEntries(PREFERENCIES.map(k => [k, form.elements[k].value])));
     });
     form.addEventListener('input', posa);
     form.addEventListener('change', posa);

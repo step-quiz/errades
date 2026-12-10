@@ -113,6 +113,15 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         ok(await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().bottom <= document.querySelector('.peu').getBoundingClientRect().top && document.documentElement.scrollHeight <= innerHeight), 'índex: a 650 px d\'alçada, sense scroll i «Obre» a la vista');
         await pg.setViewportSize(mida);
     }
+    // Les preferències (encercla, noerrors, escriu, nota, membre) es recorden en tornar a obrir l'índex; l'activitat, no
+    await pg.selectOption('#act-noerrors', '1');
+    await pg.selectOption('#act-membre', 'banda');
+    await pg.reload();
+    ok((await pg.inputValue('#act-noerrors')) === '1' && (await pg.inputValue('#act-membre')) === 'banda' && (await pg.inputValue('#act-activitat')) === '', "índex: les preferències es recorden l'endemà; l'activitat, no");
+    await pg.selectOption('#act-activitat', 'equacions');
+    ok(/noerrors=1/.test(await pg.inputValue('#act-enllac')) && /membre=banda/.test(await pg.inputValue('#act-enllac')), "índex: l'enllaç porta les preferències recordades");
+    await pg.selectOption('#act-noerrors', '0');
+    await pg.selectOption('#act-membre', 'membre');
     // U1 (auditoria 3): l'ajuda de cada camp surt a #act-ajuda en posar-hi el focus, sense moure «Obre»
     {
         const abans = await pg.evaluate(() => document.querySelector('#act-obre').getBoundingClientRect().top);
