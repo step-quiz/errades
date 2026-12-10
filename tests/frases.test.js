@@ -1,6 +1,6 @@
 // tests/frases.test.js — les frases de «Per què?» de l'editor del David (js/equacions/frases.js).
 import fs from 'node:fs';
-import { render, posaParaula, formaMembre, exempleAmbParaula, oposat, DIAGNOSI } from '../js/equacions/frases.js';
+import { render, posaParaula, formaMembre, exempleAmbParaula, exempleAmbEstil, clausEstil, oposat, DIAGNOSI } from '../js/equacions/frases.js';
 import { FRASES } from '../js/equacions/frases-dades.js';
 import { generaExemple, REGLES, T, aplica, fitxes, frasesErrada } from '../js/equacions/generador.js';
 import { ok, igual, informe } from './lib.js';
@@ -105,6 +105,52 @@ for (const ex of banc)
         }
     }
     ok(vistos > 20, 'DENOMINADORS: prou exemples per a les proves de DEN1 i DEN2');
+}
+
+// ---------- L'estil del professor: mètode (transposició o balança), «aïllar» o «trobar el valor», noms ----------
+{
+    igual(clausEstil({}), [], 'estil per defecte: cap variant');
+    igual(clausEstil({ metode: 'balanca', noms: true }), ['noms+balanca', 'balanca', 'noms'], 'les claus, de la més concreta a la més general');
+    for (const [id, vs] of Object.entries(FRASES.variants))
+        for (const [k, t] of Object.entries(vs)) {
+            ok(FRASES.frases[id] !== undefined, `variant ${id}.${k}: la frase existeix`);
+            ok(k.split('+').every(x => ['noms', 'balanca', 'trobar'].includes(x)), `variant ${id}.${k}: clau coneguda`);
+            ok(!/passa|passar|canviat de \[membre\]/.test(t) || !k.includes('balanca'), `variant ${id}.${k}: la balança no parla de passar termes`);
+        }
+    const estils = [{ metode: 'balanca' }, { aillar: 'trobar' }, { noms: true }, { metode: 'balanca', aillar: 'trobar', noms: true }];
+    const vistes = new Set();
+    let ambVariants = 0;
+    for (let s = 1; s <= 400; s++) {
+        const ex = generaExemple({ llavor: s * 31, nivell: 1 + (s % 2), errades: 1 });
+        for (const e of Object.values(ex.errades)) {
+            if (e.explV) Object.keys(e.explV).forEach(k => vistes.add('expl:' + e.tipus + ':' + k));
+            for (const o of e.perque) if (o[2]) { ambVariants++; Object.keys(o[2]).forEach(k => vistes.add('perque:' + k)); }
+        }
+        for (const est of estils) {
+            const x = exempleAmbParaula(exempleAmbEstil(ex, est), 'banda');
+            for (const e of Object.values(x.errades)) {
+                ok(e.explV === undefined && e.perque.every(o => o.length === 2), 'exempleAmbEstil treu les variants de l\'exemple');
+                ok(e.perque.filter(o => o[1]).length === 1, 'una sola frase certa amb qualsevol estil');
+                ok(new Set(e.perque.map(o => o[0])).size === e.perque.length, `${e.tipus}: les frases continuen sent diferents amb ${JSON.stringify(est)}`);
+                for (const t of [e.expl, ...e.perque.map(o => o[0])]) {
+                    ok(!/\[[^\]]*\]/.test(t), `${e.tipus}: sense marcadors per resoldre: ${t}`);
+                    if (est.metode === 'balanca') ok(!/membre/.test(t), `${e.tipus}: la paraula triada també a les variants: ${t}`);
+                }
+                if (est.metode === 'balanca' && ['SIGNE_TRANSPOSAR', 'OPERACIO_INVERSA', 'COEFICIENT_OBLIDAT', 'DIVIDEIX_UN_TERME'].includes(e.tipus))
+                    ok(!/passa|passar/.test(e.expl), `${e.tipus}: amb la balança l'explicació no parla de passar termes: ${e.expl}`);
+            }
+        }
+    }
+    ok(ambVariants > 50, 'prou frases amb variants als exemples generats');
+    for (const k of ['perque:balanca', 'perque:trobar', 'perque:noms', 'perque:noms+balanca', 'expl:SIGNE_TRANSPOSAR:balanca', 'expl:OPERACIO_INVERSA:trobar', 'expl:QUOCIENT_INVERTIT:trobar', 'expl:COEFICIENT_OBLIDAT:balanca+trobar'])
+        ok(vistes.has(k), `surt alguna variant ${k}`);
+    // per defecte, res no canvia
+    const ex = generaExemple({ llavor: 99, nivell: 1, errades: 1 });
+    const def = exempleAmbEstil(ex, {});
+    for (const [j, e] of Object.entries(def.errades)) {
+        igual(e.expl, ex.errades[j].expl, 'per defecte, la mateixa explicació');
+        igual(e.perque, ex.errades[j].perque.map(o => o.slice(0, 2)), 'per defecte, les mateixes frases');
+    }
 }
 
 informe('frases');

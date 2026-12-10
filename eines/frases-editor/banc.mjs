@@ -7,7 +7,7 @@
 // Per a cada errada, busca les dades de la regla tornant a aplicar-la a la línia de sobre
 // fins que dona la línia de l'alumne; si no les troba, l'errada es queda amb les frases d'abans.
 import fs from 'node:fs';
-import { REGLES, Q, T, text, aplica, frasesErrada, OPS, perQueBona } from '../../js/equacions/generador.js';
+import { REGLES, Q, T, text, aplica, frasesErrada, OPS, perQueBona, ambVariants } from '../../js/equacions/generador.js';
 import { creaAtzar, barreja } from '../../js/motor/atzar.js';
 import { DISTRACTORS_PERQUE, opcionsPerque } from '../../js/motor/exemple.js';
 const FITXER = new URL('../../data/banc.json', import.meta.url);
@@ -67,7 +67,7 @@ for (const ex of banc.exemples) {
             continue;
         }
         const fr = frasesErrada(e.tipus, trobat.dades, { op: trobat.op, abans, malF: ex.linies[j], bonaF: e.fitxesBona, terme: e.terme });
-        e.perque = opcionsPerque(r, fr.bona, fr.dolentes);
+        e.perque = ambVariants(opcionsPerque(r, fr.bona, fr.dolentes), fr.variants);
         fets++;
     }
 }

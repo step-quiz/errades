@@ -84,6 +84,9 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 | `totaloperations` | 1–20 | 6 | Examples per session. |
 | `maxintents` | 1–5 | 3 | Attempts per example: 1st miss explains the tapped line, 2nd adds the direction, the last one shows the error (0 points). |
 | `llavor` | integer ≥ 0 | random | Seed: the same seed gives the same examples (the index offers it as the select «Repartiment: Iguals per a tothom»; it generates the seed, there is no free seed field). |
+| `metode` | `transposicio`, `balanca` | `transposicio` | Equations only (no index control yet: the «Frases» pop-up is the next stage). The method the «Per què?» sentences and the error explanations speak of: transposition («passa a l'altre membre dividint») or the balance («cal dividir els dos membres de l'equació entre 3»). Always one method for every step. |
+| `aillar` | `aillar`, `trobar` | `aillar` | Equations only. «Per aïllar la incògnita…» or «Per trobar el valor de la incògnita…» in the sentences and explanations that say it. |
+| `noms` | `0`, `1` | `0` | Equations only. With `noms=1` the sentences about the last division name the numbers: «el coeficient, $3$», «el terme independent» (with false sentences named the same way, so that the word does not give the true one away). |
 | `membre` | `membre`, `costat`, `banda`, `part` | `membre` | Equations only (index row «Paraula»). The word for the two sides of the equation in the «Per què?» sentences, the error explanations and the correct-line texts (`canviaMembre()` rewrites the plain «membre» of texts without markers), with gender and plural handled (`membre`, `costat` masculine; `banda`, `part` feminine): «a la banda de la dreta», «l'altra banda», «les dues bandes». |
 | `nota` | 0, 1 | 1 | Index row «Nota final». 0: the final screen and the «Informe» show only the points, no mark out of 10 and no 🏆 (`cfg.nota === false`; audit 2, P10). |
 | `projector` | 0, 1 | 0 | Projector mode (index button «Projecta», next to «Obre»: the same link plus `projector=1`). The teacher projects, the class discusses, the teacher taps. `html.projector`: the page is zoomed (`zoom` 1.3 / 1.55 from 1400 px / 1.9 from 1800 px, `css/llibreta.css`); no session, no progress, no points (`.rs-punts` hidden), no teacher code, nothing saved (`projecta()` in `js/motor/activitat.js`, instead of `iniciaSessio`); `cfg.maxIntents = Infinity` (no attempts chip) and `cfg.escriu = false`; a button «Mostra la resposta» in the search and term phases (`mostraResposta()` in `estat.js`: does what the last failed attempt would do; «Per què?» and «Corregeix-la» already show the answer at the first miss); at the end, «Un altre» opens the next example of the same seed and level. Audit 3, stage 5 (P4). |
@@ -521,8 +524,17 @@ Template language of the «Per què?» sentences (`render()` in `js/equacions/fr
 - `[mal]` / `[bo]`: the wrongly written term and what it should have been; `[abans|alumne|bona].[esq|dre].n`:
   term n (from 1) of a side of the line above, the pupil's line or the correct line.
 - «Membre» markers `[membre] [membres] [el membre] [al membre] [Al membre] [del membre] [l'altre membre]
-  [el seu membre] [al seu membre] [els dos membres]` stay in the example; the page replaces them with the word of
-  the URL parameter `membre`, with gender and plural (`posaParaula`).
+  [el seu membre] [al seu membre] [els dos membres] [als dos membres] [dels dos membres]` stay in the example; the page
+  replaces them with the word of the URL parameter `membre`, with gender and plural (`posaParaula`).
+- `[dels termes]`: like `[els termes]` with «del» («del $−7$ i del $−6x$»).
+- Variants (the teacher's style: `metode`, `aillar`, `noms`): a sentence in `dades.json` may carry
+  `variants: { balanca | trobar | noms | "noms+balanca": template }` (exported to `FRASES.variants`). `perque()` renders
+  every variant of each sentence shown with the same values; the generator (and `banc.mjs`) stores them as a third
+  element of each «Per què?» option, `[text, bona, { key: text }]`, and the explanations of the other styles as
+  `explV: { balanca, trobar, "balanca+trobar" }` (each rule's `expl(d, bona, estil)`). On the page, `exempleAmbEstil()`
+  picks the most specific key that applies (`clausEstil`) and drops the rest, before `exempleAmbParaula()`. The bank's
+  explanations are its own texts and have no variants. Variants are added to `dades.json` by Claude from David's
+  review artifacts (the editor does not show them yet).
 
 Deactivated rules: `DESACTIVADES` (in each generator) lists rules, or `RULE:variant`, that the generator never
 uses (neither as the error nor as a «Corregeix-la» option) and whose bank examples `encaixaBanc` skips. Filled after

@@ -74,13 +74,19 @@ for (const [sid, s] of Object.entries(SIT)) {
 const frases = {};
 for (const s of Object.values(situacions)) for (const id of [s.bona, ...s.dolentes.map(d => d.id), ...(s.reserva || [])]) frases[id] = neteja(F[id]);
 const ordenat = Object.fromEntries(Object.entries(frases).sort(([a], [b]) => (ordre(a) < ordre(b) ? -1 : 1)));
+// variants (les opcions del professor: balanca, trobar, noms, o combinacions «noms+balanca»), de dades.json
+const variants = {};
+for (const f of dades.frases)
+    if (f.variants && canonic[f.id] && frases[canonic[f.id]])
+        variants[canonic[f.id]] = Object.fromEntries(Object.entries(f.variants).map(([k, t]) => [k, neteja(t)]));
 const js = `// GENERAT per eines/frases-editor/exporta.mjs a partir de l'editor de frases del David.
 // No l'editis a mà: canvia l'editor (o dades.json) i torna a executar exporta.mjs.
 // frases: id → plantilla (llenguatge de plantilles: js/equacions/frases.js).
 // situacions: id → { bona, dolentes: [{ id, cond? }], reserva? }. cond: exp | red1 | tra (el pas),
 // xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant).
 // Una frase amb un valor que falta no surt.
-export const FRASES = ${JSON.stringify({ frases: ordenat, situacions }, null, 1)};
+// variants: id → { balanca | trobar | noms | «noms+balanca»…: plantilla } (les opcions del professor; frases.js).
+export const FRASES = ${JSON.stringify({ frases: ordenat, situacions, variants }, null, 1)};
 `;
 fs.writeFileSync(new URL('js/equacions/frases-dades.js', ARREL), js);
 console.log(Object.keys(ordenat).length, 'frases,', Object.keys(situacions).length, 'situacions');

@@ -10,7 +10,9 @@
  *   totaloperations (1–20, per defecte 6), maxintents (1–5, per defecte 3),
  *   llavor (enter ≥ 0; la mateixa llavor dona els mateixos exemples),
  *   membre (la paraula per als dos costats de l'equació a les frases de «Per què?»:
- *   membre, costat, banda o part; per defecte membre. El David, 27/11/2026),
+ *   membre, costat, banda o part; per defecte membre),
+ *   metode (equacions: transposicio, per defecte, o balanca), aillar (aillar, per defecte, o trobar: «trobar el
+ *   valor de la incògnita»), noms (0/1: «el coeficient», «el terme independent»), per a les frases i les explicacions,
  *   nota (0/1, per defecte 1: amb nota=0 la pantalla final no mostra la nota ni el trofeu; auditoria P10).
  * - encerclaDe(par, tactil): R3, encerclar amb el dit per defecte a les pantalles
  *   tàctils (qualsevol, també un Chromebook tàctil en mode portàtil) i tocar amb el
@@ -37,6 +39,9 @@ export function llegeixParametres(cerca) {
         maxIntents: ent('maxintents', 3, 1, 5),
         llavor: Number.isInteger(llavor) && llavor >= 0 ? llavor : null,
         membre: PARAULES_MEMBRE.includes(p.get('membre')) ? p.get('membre') : 'membre',
+        metode: p.get('metode') === 'balanca' ? 'balanca' : 'transposicio',
+        aillar: p.get('aillar') === 'trobar' ? 'trobar' : 'aillar',
+        noms: ent('noms', 0, 0, 1) === 1,
         nota: ent('nota', 1, 0, 1) === 1,
         // fraccions: nombres negatius (N1 del David, 30/11/2026); opció «Nombres negatius» de l'índex
         negatius: ent('negatius', 0, 0, 1) === 1,

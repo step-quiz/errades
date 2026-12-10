@@ -167,7 +167,7 @@ igual(aplica('exp', tL([tX(1), T.P(-2, 6, 3)], [tX(3), tN(7)])) && text(aplica('
     // la variant «5x − 4» està desactivada (enquesta, item 4)
     igual(rs, ['5·(x − 4) = 4x − 2'], 'SUMA_ABANS_PRODUCTE: 3 + 2·(x − 4) → 5·(x − 4), mai 5x − 4');
     igual(resultats('SUMA_ABANS_PRODUCTE', tL([tN(3), T.P(-2, -4)], [tN(1)]), 'exp'), [null], 'SUMA_ABANS_PRODUCTE: no amb un − davant del parèntesi');
-    ok(/no vol dir que no es pugui fer/.test(REGLES.QUOCIENT_INVERTIT.expl({ A: 12, B: 3 })), 'QUOCIENT_INVERTIT: explicació del cas bessó (12x = 3 → x = 12/3)');
+    ok(REGLES.QUOCIENT_INVERTIT.expl({ A: 12, B: 3 }).includes('($3 : 12$)'), 'QUOCIENT_INVERTIT: explicació del cas bessó (12x = 3 → x = 12/3): diu la divisió que tocava');
 }
 
 // Tres errades noves (el David, 26/11/2026)

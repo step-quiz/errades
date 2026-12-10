@@ -541,7 +541,11 @@ export const REGLES = {
             if (doble) return { linia: linia(L, buit(R)), dades: { t: tots[0], tots } };
             return { linia: linia(L, buit(R)), dades: { t: qui, altres: tots.filter(t => t !== qui) } };
         },
-        expl(d, bona) {
+        expl(d, bona, estil = {}) {
+            if (estil.metode === 'balanca') {
+                if (d.tots) return `Cal sumar l'oposat ${llistaTermes(d.tots).replace(/(^|\s)el /g, '$1del ')} als dos membres de l'equació.`;
+                return `Cal sumar $${ambSigne(negT(d.t))}$ als dos membres de l'equació.`;
+            }
             if (d.tots) return `${llistaTermes(d.tots, true)} han passat a l'altre membre sense canviar de signe, i en passar-hi havien de canviar de signe.`;
             return `El $${ambSigne(d.t)}$ ha passat a l'altre membre sense canviar de signe, i en passar-hi havia de canviar de signe.`;
         },
@@ -563,7 +567,9 @@ export const REGLES = {
             const nova = variant === 'resta' ? linia([X(1)], [N(k), N(-b.n)]) : linia([X(1), N(b.n)], [N(k)]);
             return { linia: nova, dades: { a: a.n, b: b.n, c: c.n, variant } };
         },
-        expl(d) {
+        expl(d, bona, estil = {}) {
+            if (estil.metode === 'balanca')
+                return `El $${menys(d.a)}$ només multiplica la $x$: primer se suma $${d.b > 0 ? '−' + d.b : '+' + -d.b}$ als dos membres, i després es divideixen entre $${menys(d.a)}$. Si es divideix abans, cal dividir tots els termes entre $${menys(d.a)}$.`;
             return `El $${menys(d.a)}$ només multiplica la $x$: primer el $${menys(d.b)}$ ha de passar a l'altre membre, i després es divideix entre $${menys(d.a)}$. Si es divideix abans, s'han de dividir tots els termes.`;
         },
     },
@@ -617,12 +623,14 @@ export const REGLES = {
             if (!c.enter || !b.enter || c.suma(b).zero) return null;
             return { linia: linia([X(c.suma(b))], l.R), dades: { x: xs[0], n: ns[0] } };
         },
-        expl(d, bona) {
+        expl(d, bona, estil = {}) {
             if (d.tres) {
                 const xs = `$${pTx(d.xs[0])}$ i $${ambSigne(d.xs[1])}$`;
                 if (d.ns.length === 1) return `El $${ambSigne(d.ns[0])}$ no té $x$: no és un terme semblant a ${xs}, i no s'hi pot sumar.`;
                 return `Els nombres no tenen $x$: no són termes semblants a ${xs}, i no s'hi poden sumar.`;
             }
+            if (estil.metode === 'balanca')
+                return `$${pTx(d.x)}$ i $${pTx(d.n)}$ no són termes semblants: no es poden sumar. El que convé fer és sumar $${ambSigne(negT(d.n))}$ als dos membres de l'equació.`;
             return `$${pTx(d.x)}$ i $${pTx(d.n)}$ no són termes semblants: no es poden sumar. El $${ambSigne(d.n)}$ havia de passar a l'altre membre.`;
         },
     },
@@ -727,9 +735,12 @@ export const REGLES = {
             if (W === 0) return null;
             return { linia: linia([X(1)], [N(W)]), dades: { A, B, v, W } };
         },
-        expl(d) {
-            const fet = { resta: 'Ha restat', inversa: 'Ha restat', producte: 'Ha multiplicat', suma: 'Ha sumat' }[d.v || 'resta'];
-            return `El $${menys(d.A)}$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $${menys(d.A)}$. ${fet}.`;
+        expl(d, bona, estil = {}) {
+            // el mètode és sempre el mateix: transposició («passa a l'altre membre dividint») o balança («dividir els dos membres»)
+            const fet = { resta: 'ha restat', inversa: 'ha restat', producte: 'ha multiplicat', suma: 'ha sumat' }[d.v || 'resta'];
+            const per = estil.aillar === 'trobar' ? 'per trobar-ne el valor' : 'per aïllar-la';
+            if (estil.metode === 'balanca') return `El $${menys(d.A)}$ multiplica la $x$: ${per} s'han de dividir els dos membres entre $${menys(d.A)}$. En canvi, ${fet}.`;
+            return `El $${menys(d.A)}$ multiplica la $x$: ${per}, el $${menys(d.A)}$ passa a l'altre membre dividint. En canvi, ${fet}.`;
         },
     },
     COEFICIENT_OBLIDAT: {
@@ -742,8 +753,12 @@ export const REGLES = {
             if (Math.abs(A) < 2 || B === 0) return null;
             return { linia: linia([X(1)], [N(B)]), dades: { A, B } };
         },
-        expl(d) {
-            return `El $${menys(d.A)}$ multiplica la $x$: per deixar-la sola s'han de dividir els dos membres entre $${menys(d.A)}$, i el $${menys(d.A)}$ ha desaparegut sense dividir.`;
+        expl(d, bona, estil = {}) {
+            const A = menys(d.A);
+            if (estil.metode === 'balanca')
+                return `El $${A}$ multiplica la $x$: ${estil.aillar === 'trobar' ? 'per trobar-ne el valor' : 'per deixar-la sola'} s'han de dividir els dos membres entre $${A}$, i el $${A}$ ha desaparegut sense dividir.`;
+            if (estil.aillar === 'trobar') return `El $${A}$ multiplica la $x$: per trobar-ne el valor, el $${A}$ passa a l'altre membre dividint, i aquí en canvi ha desaparegut.`;
+            return `El $${A}$ multiplica la $x$: per aïllar-la, el $${A}$ passa a l'altre membre dividint, i en canvi aquí ha desaparegut.`;
         },
     },
     DIVISIO_SIGNE: {
@@ -769,11 +784,12 @@ export const REGLES = {
             if (Math.abs(A) < 2 || B === 0 || Math.abs(A) === Math.abs(B)) return null;
             return { linia: linia([X(1)], [F(A, B)]), dades: { A, B } };
         },
-        expl(d) {
-            // el cas «bessó» (el David, banc d'errades): 12x = 3 → x = 12/3, perquè «3 entre 12 no es pot fer»
-            if (Math.abs(d.A) > Math.abs(d.B))
-                return `Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient: $${menys(d.B)} : ${d.A < 0 ? '(' + menys(d.A) + ')' : d.A}$. Que el numerador sigui més petit no vol dir que no es pugui fer: dona una fracció.`;
-            return `Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i ha dividit al revés.`;
+        expl(d, bona, estil = {}) {
+            const quo = `$${menys(d.B)} : ${d.A < 0 ? '(' + menys(d.A) + ')' : d.A}$`;
+            const per = estil.aillar === 'trobar' ? 'Per trobar el valor de la $x$' : 'Per aïllar la $x$';
+            // el cas «bessó» (12x = 3 → x = 12/3, perquè «3 entre 12 no es pot fer»): diu la divisió que tocava
+            if (Math.abs(d.A) > Math.abs(d.B)) return `${per} s'ha de dividir el terme independent entre el coeficient (${quo}).`;
+            return `${per} s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.`;
         },
     },
 };
@@ -789,6 +805,20 @@ export function frasesErrada(id, dades, { op, abans, malF, bonaF, terme }) {
     const fr = frasesPerque(id, dades, { op, abans, T: TX, linies: { abans: fitxes(abans), mal: malF, bona: bonaF }, terme });
     if (!fr) throw new Error(`La regla ${id} no té cap situació a l'editor de frases`);
     return fr;
+}
+
+/** Les opcions de «Per què?» amb les variants de cada frase al costat: [text, bona, { clau: text }?]. */
+export const ambVariants = (perque, variants = {}) => perque.map(([t, b]) => (variants[t] ? [t, b, variants[t]] : [t, b]));
+/** Les explicacions de les altres opcions del professor (mètode i «trobar el valor»), si n'hi ha: { explV: { clau: text } }. */
+const ESTILS = { balanca: { metode: 'balanca' }, trobar: { aillar: 'trobar' }, 'balanca+trobar': { metode: 'balanca', aillar: 'trobar' } };
+function explVariants(regla, d, bona) {
+    const base = regla.expl(d, bona),
+        v = {};
+    for (const [k, e] of Object.entries(ESTILS)) {
+        const t = regla.expl(d, bona, e);
+        if (t !== base) v[k] = t;
+    }
+    return Object.keys(v).length ? { explV: v } : {};
 }
 
 const opsDe = regla => (Array.isArray(regla.op) ? regla.op : [regla.op]);
@@ -1159,7 +1189,7 @@ function construeix(r, llavor, nivell, e0, linies, ops, marques, compensades) {
         const { terme, termes } = termesEquivocats(malF, bonaF, c.res.dades && c.res.dades.marca);
         // «Per què?»: la frase certa i DISTRACTORS_PERQUE de falses, triades a l'atzar, concretes d'aquesta línia
         const fr = frasesErrada(c.id, c.res.dades, { op: c.op, abans, malF, bonaF, terme });
-        const perque = opcionsPerque(r, fr.bona, fr.dolentes);
+        const perque = ambVariants(opcionsPerque(r, fr.bona, fr.dolentes), fr.variants);
         // «Corregeix-la»: la línia bona i dues de dolentes (d'altres regles o retocades)
         const opcions = opcionsCorregeix(r, {
             bona,
@@ -1176,6 +1206,7 @@ function construeix(r, llavor, nivell, e0, linies, ops, marques, compensades) {
             terme,
             ...(termes.length > 1 ? { termes } : {}),
             expl: regla.expl(c.res.dades, bona),
+            ...explVariants(regla, c.res.dades, bona),
             bona: text(bona),
             fitxesBona: bonaF,
             perque,
