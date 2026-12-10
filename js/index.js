@@ -54,20 +54,28 @@ export function enllac(base, valors) {
     return base + (q ? '?' + q : '');
 }
 
-/** Els desplegables que es recorden d'un dia per l'altre (localStorage, CLAU_PREFERENCIES). */
-export const PREFERENCIES = ['encercla', 'noerrors', 'escriu', 'nota', 'membre'];
+/**
+ * Els desplegables del segon bloc, que es recorden d'un dia per l'altre i per a cada activitat (localStorage,
+ * CLAU_PREFERENCIES: { equacions: { encercla, … }, prioritat: {…}, fraccions: {…} }).
+ */
+export const PREFERENCIES = ['encercla', 'noerrors', 'escriu', 'nota', 'membre', 'negatius'];
 export const CLAU_PREFERENCIES = 'errades-preferencies';
-export function llegeixPreferencies() {
+const netes = d => Object.fromEntries(PREFERENCIES.filter(k => d && typeof d[k] === 'string').map(k => [k, d[k]]));
+/** Les preferències desades d'una activitat ({} si no n'hi ha). Un format antic, pla, val per a totes. */
+export function llegeixPreferencies(act) {
     try {
         const d = JSON.parse(localStorage.getItem(CLAU_PREFERENCIES) || '{}');
-        return Object.fromEntries(PREFERENCIES.filter(k => typeof d[k] === 'string').map(k => [k, d[k]]));
+        return netes(d[act] && typeof d[act] === 'object' ? d[act] : d);
     } catch (e) {
         return {};
     }
 }
-function desaPreferencies(p) {
+function desaPreferencies(act, p) {
     try {
-        localStorage.setItem(CLAU_PREFERENCIES, JSON.stringify(p));
+        let d = JSON.parse(localStorage.getItem(CLAU_PREFERENCIES) || '{}');
+        if (!Object.keys(PAGINES).some(a => d[a])) d = {};
+        d[act] = p;
+        localStorage.setItem(CLAU_PREFERENCIES, JSON.stringify(d));
     } catch (e) {
         /* sense localStorage: no es recorda, i prou */
     }
@@ -141,15 +149,20 @@ if (typeof document !== 'undefined') {
         const fila = e.target.closest && e.target.closest('.fila-sel');
         if (fila && !fila.contains(e.relatedTarget)) ajuda.textContent = '';
     });
-    // Les preferències del professor (com es marca la línia, si hi pot haver exemples sense errada, com es corregeix, la
-    // nota final i la paraula «membre»): es desen al navegador i es recuperen l'endemà. L'activitat, el nivell i la resta
-    // depenen de cada classe i no es desen. Cap dada personal.
-    for (const [k, v] of Object.entries(llegeixPreferencies())) {
-        const sel = form.elements[k];
-        if (sel && [...sel.options].some(o => o.value === v)) sel.value = v;
-    }
+    // Les preferències del professor (el segon bloc: com es marca la línia, si hi pot haver exemples sense errada, com es
+    // corregeix, la nota final, la paraula «membre» i els nombres negatius): es desen al navegador per a cada activitat, i
+    // en triar-ne una es recuperen. L'activitat, el nivell i la resta depenen de cada classe i no es desen. Cap dada personal.
+    const recupera = act => {
+        for (const k of PREFERENCIES) {
+            const sel = form.elements[k];
+            const v = llegeixPreferencies(act)[k] ?? (PER_DEFECTE[k] === undefined ? sel.options[0].value : PER_DEFECTE[k]);
+            if (sel && [...sel.options].some(o => o.value === v)) sel.value = v;
+        }
+    };
+    form.elements.activitat.addEventListener('input', () => recupera(form.elements.activitat.value));
     form.addEventListener('change', e => {
-        if (PREFERENCIES.includes(e.target.name)) desaPreferencies(Object.fromEntries(PREFERENCIES.map(k => [k, form.elements[k].value])));
+        const act = form.elements.activitat.value;
+        if (act in PAGINES && PREFERENCIES.includes(e.target.name)) desaPreferencies(act, Object.fromEntries(PREFERENCIES.map(k => [k, form.elements[k].value])));
     });
     form.addEventListener('input', posa);
     form.addEventListener('change', posa);
