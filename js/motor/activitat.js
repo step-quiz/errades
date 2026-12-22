@@ -19,13 +19,15 @@
  * - engega({ activitat, taxonomia, dades, exemple }): taxonomia és el JSON dels tipus d'errada
  *   (els noms de l'informe final); dades, altres JSON opcionals ({ banc: 'data/banc.json' }).
  *   Tot s'espera abans de començar (abans, la prioritat no esperava la taxonomia i l'informe
- *   podia sortir sense noms). Si un fitxer no es pot carregar, val null i l'activitat continua.
+ *   podia sortir sense noms). Sense la taxonomia, l'activitat continua. Sense les altres dades (el banc) no: donaria uns
+ *   altres exercicis; surt un avís amb «Torna-ho a provar» (js/avis-carrega.js), el mateix que si falla un mòdul.
  *   exemple(i, { base, par, dades }) torna l'exemple i-èsim.
+ * - Amb una llavor a l'adreça («Iguals per a tothom»), no hi ha 🔄, i «Tornar a jugar» repeteix els mateixos exercicis.
  * - Només s'engega un cop i només en una pàgina amb #llibreta (les proves importen les pàgines).
  * DEPENDÈNCIES: js/motor/sessio.js, js/motor/estat.js, js/motor/parametres.js, js/motor/nivells.js.
  * ============================================================================
  */
-import { iniciaSessio, clauSessio, llegeixDesat, EXERCICIS_REPAS } from './sessio.js';
+import { iniciaSessio, clauSessio, llegeixDesat, netejaCaducades, EXERCICIS_REPAS } from './sessio.js';
 import { creaLlibreta } from './llibreta.js';
 import { CONFIG_PER_DEFECTE } from './estat.js';
 import { llegeixParametres, encerclaDe, esTactil, llavorNova } from './parametres.js';
@@ -60,6 +62,26 @@ export function exempleGenerat({ generaExemple, perPagina, TIPUS_PER_FORMA, tipu
 }
 
 /**
+ * Mode projector: l'ampliació més gran (fins a --ampliacio-max, css/llibreta.css) amb què es veuen totes les línies de
+ * l'exercici, i mai menys que la mida normal. Es calcula en obrir-lo; amb una pregunta oberta no canvia, perquè res no
+ * es mogui sol.
+ */
+function ajustaAmpliacio() {
+    const arrel = document.documentElement,
+        llibreta = document.getElementById('llibreta');
+    if (llibreta.querySelector('.sota, .arrossega')) return;
+    arrel.style.removeProperty('--ampliacio');
+    const hiCaben = () => {
+        const linies = llibreta.querySelector('.linies');
+        return !linies || linies.getBoundingClientRect().bottom + scrollY <= innerHeight;
+    };
+    for (let z = parseFloat(getComputedStyle(arrel).getPropertyValue('--ampliacio-max')) || 1; z > 1 && !hiCaben(); ) {
+        z = Math.max(1, z - 0.05);
+        arrel.style.setProperty('--ampliacio', z.toFixed(2));
+    }
+}
+
+/**
  * El mode projector (?projector=1): el professor projecta, la classe en parla i el professor toca. Un exercici
  * rere l'altre, sense sessió, sense punts, sense codi i sense desar res; en acabar, «Un altre».
  */
@@ -87,7 +109,11 @@ function projecta(llibreta, cfg, exemple, refresca) {
                 lloc.appendChild(d);
             },
         });
+        ajustaAmpliacio();
     };
+    // abans que la llibreta dibuixi la demostració del traç, que també espera les lletres
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustaAmpliacio);
+    addEventListener('resize', ajustaAmpliacio);
     if (refresca)
         refresca.onclick = () => {
             i++;
@@ -110,21 +136,32 @@ function botoRefresca() {
     return b;
 }
 
+/** Un JSON, amb un segon intent i un límit de temps (la wifi d'una aula en perd algun), o null. */
 const carrega = async url => {
-    try {
-        return await (await fetch(url)).json();
-    } catch (e) {
-        return null;
+    for (let k = 0; k < 2; k++) {
+        try {
+            const r = await fetch(url, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(10000) } : {});
+            if (r.ok) return await r.json();
+        } catch (e) {
+            /* un altre intent */
+        }
     }
+    return null;
 };
 
 export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
     if (typeof document === 'undefined' || !document.getElementById('llibreta') || window.__erradesEngegat) return;
     window.__erradesEngegat = true;
+    if (window.avisCarrega) window.avisCarrega.treu();
+    netejaCaducades();
     const par = llegeixParametres(location.search);
     if (par.projector) document.documentElement.classList.add('projector');
     const noms = Object.keys(dades);
     const [tipus, ...extres] = await Promise.all([carrega(taxonomia), ...noms.map(k => carrega(dades[k]))]);
+    if (extres.includes(null)) {
+        if (window.avisCarrega) window.avisCarrega.mostra();
+        return;
+    }
     const carregades = Object.fromEntries(noms.map((k, n) => [k, extres[n]]));
     // una sessió desada d'aquesta mateixa adreça continua on era, amb la mateixa llavor (auditoria E2)
     const clau = clauSessio(),
@@ -140,7 +177,7 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
         nota: par.nota,
     };
     document.getElementById('nivell').textContent = capcalera(activitat, par.nivell, par.noerrors);
-    const refresca = botoRefresca();
+    const refresca = par.projector || par.llavor === null ? botoRefresca() : null;
     if (par.projector) {
         const b = par.llavor ?? llavorNova();
         return projecta(document.getElementById('llibreta'), { ...cfg, projector: true, maxIntents: Infinity, escriu: false }, i => exemple(i, { base: b, par, dades: carregades }), refresca);
@@ -152,8 +189,9 @@ export async function engega({ activitat, taxonomia, dades = {}, exemple }) {
         total: par.total,
         cfg,
         exemple: i => exemple(i, { base, par, dades: carregades }),
+        altre: par.llavor === null ? i => exemple(i, { base: llavorNova(), par, dades: carregades }) : null,
         onNova: () => {
-            base = llavorNova();
+            base = par.llavor ?? llavorNova();
         },
         clau,
         llavor: () => base,

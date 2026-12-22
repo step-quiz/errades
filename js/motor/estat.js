@@ -294,6 +294,11 @@ export const escriuAra = (S, ex, cfg) => S.fase === 'corregeix' && !!cfg.escriu 
 
 export function escriuCorreccio(S, ex, cfg, text) {
     if (!escriuAra(S, ex, cfg)) return S;
+    // la casella buida no és cap resposta (també hi arriba qui prem Enter dos cops seguits a «Per què?»)
+    if (!String(text).trim()) {
+        S.msg = { tipus: 'info', text: 'Escriu el terme abans de comprovar.' };
+        return S;
+    }
     const e = ex.errades[S.actual],
         bo = e.fitxesBona[e.terme];
     apunta(S, { t: 'escriu', e: S.actual, text: String(text).trim(), ok: correcte(text, bo) });

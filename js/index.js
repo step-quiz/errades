@@ -17,6 +17,8 @@
  * - Fins que no es tria l'activitat, els paràmetres i l'enllaç són amagats.
  * - «Repartiment» (selector) substitueix el camp de la llavor: «Iguals per a
  *   tothom» genera una llavor (llavorNova) i la deixa només a l'enllaç.
+ * - Mentre la pestanya és oberta es recorda tota la configuració (sessionStorage, CLAU_FORMULARI): en tornar enrere des
+ *   d'una activitat o en recarregar, el navegador només en recupera una part, i el formulari quedava a mitges.
  * DEPENDÈNCIES: js/motor/parametres.js (llavorNova), js/motor/nivells.js (NIVELLS).
  * ============================================================================
  */
@@ -110,6 +112,8 @@ function desaPreferencies(act, p) {
     }
 }
 
+const CLAU_FORMULARI = 'errades-index';
+
 if (typeof document !== 'undefined') {
     const form = document.getElementById('form-act');
     const params = document.getElementById('act-params');
@@ -174,6 +178,25 @@ if (typeof document !== 'undefined') {
         obre.href = url;
         projecta.href = url + (url.includes('?') ? '&' : '?') + 'projector=1';
         avis.textContent = '';
+        try {
+            sessionStorage.setItem(CLAU_FORMULARI, JSON.stringify({ ...Object.fromEntries(new FormData(form).entries()), llavor }));
+        } catch (e) {
+            /* sense sessionStorage: no es recorda, i prou */
+        }
+    };
+    /** Torna a posar la configuració d'aquesta pestanya, si n'hi ha cap; la llavor també, perquè l'enllaç sigui el mateix. */
+    const recuperaFormulari = () => {
+        let d = null;
+        try {
+            d = JSON.parse(sessionStorage.getItem(CLAU_FORMULARI));
+        } catch (e) {
+            /* res */
+        }
+        if (!d || !Object.hasOwn(PAGINES, d.activitat)) return;
+        omple(d.activitat);
+        for (const sel of form.querySelectorAll('select')) if ([...sel.options].some(o => o.value === d[sel.name])) sel.value = d[sel.name];
+        llavor = typeof d.llavor === 'string' ? d.llavor : '';
+        posa();
     };
     // L'ajuda de cada camp: un rètol emergent (title) no surt mai a una tauleta; per això va a la línia #act-ajuda, que té
     // el lloc reservat (no mou res), mentre el camp té el ratolí a sobre o el focus. Quan el ratolí en surt o el focus
@@ -210,6 +233,7 @@ if (typeof document !== 'undefined') {
     form.addEventListener('input', posa);
     form.addEventListener('change', posa);
     form.addEventListener('submit', e => e.preventDefault());
+    recuperaFormulari();
     document.getElementById('act-copia').addEventListener('click', () => {
         const fet = () => (avis.textContent = 'Enllaç copiat.');
         const aMa = () => {

@@ -12,9 +12,10 @@
  *   cap errada no sigui d'una regla desactivada.
  * - PROPORCIO_BANC: més o menys 1 exemple de cada 3 surt del banc (R6).
  * - exempleDelBanc(): la k-èsima vegada que un exercici surt del banc, agafa la
- *   posició k d'una permutació del banc feta amb la llavor de la sessió (cap
- *   exemple no es repeteix fins que no han sortit tots; auditoria E1). Les
- *   opcions es barregen amb la llavor de l'exercici. Si no surt del banc, torna null.
+ *   posició k d'una permutació del banc feta amb la llavor de la sessió. Quan han
+ *   sortit tots, torna null (la resta, del generador): cap exemple no es repeteix
+ *   dins d'una sessió. Les opcions es barregen amb la llavor de l'exercici. Si
+ *   aquest exercici no surt del banc, també torna null.
  * DEPENDÈNCIES: atzar.js, activitat.js (llavorExercici).
  * ============================================================================
  */
@@ -45,9 +46,8 @@ export function exempleDelBanc(i, { base, nivell, noerrors, banc = [], desactiva
     if (!delBanc.length || atzarExercici(base, i)() >= PROPORCIO_BANC) return null;
     let k = 0;
     for (let j = 0; j < i; j++) if (atzarExercici(base, j)() < PROPORCIO_BANC) k++;
-    const volta = Math.floor(k / delBanc.length);
-    const ordre = barreja(creaAtzar(((base ^ 0x2c1b3c6d) + volta * 104729) >>> 0), delBanc);
-    const ex = ordre[k % delBanc.length];
+    if (k >= delBanc.length) return null;
+    const ex = barreja(creaAtzar((base ^ 0x2c1b3c6d) >>> 0), delBanc)[k];
     const r = creaAtzar((llavorExercici(base, i) ^ 0x68e31da4) >>> 0);
     const errades = {};
     for (const [j, e] of Object.entries(ex.errades || {})) errades[j] = { ...e, perque: barreja(r, e.perque), opcions: barreja(r, e.opcions) };

@@ -2,7 +2,8 @@
 // No l'editis a mà: canvia l'editor (o dades.json) i torna a executar exporta.mjs.
 // frases: id → plantilla (llenguatge de plantilles: js/equacions/frases.js).
 // situacions: id → { bona, dolentes: [{ id, cond? }], reserva? }. cond: exp | red1 | tra (el pas),
-// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant).
+// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant),
+// signeBo (el signe del resultat de l'alumne és bo), BmenysAfals | AmenysBfals (la resta no dona la solució), AnoMenys1 (A ≠ −1).
 // Una frase amb un valor que falta no surt.
 // variants: id → { balanca | trobar | noms | «noms+balanca»…: plantilla } (les opcions del professor; frases.js).
 export const FRASES = {
@@ -285,11 +286,11 @@ export const FRASES = {
     },
     {
      "id": "F46",
-     "cond": "xPositiva"
+     "cond": "xNegativa"
     },
     {
      "id": "F47",
-     "cond": "xNegativa"
+     "cond": "xPositiva"
     },
     {
      "id": "F48"
@@ -317,7 +318,8 @@ export const FRASES = {
    "bona": "C01",
    "dolentes": [
     {
-     "id": "F44"
+     "id": "F44",
+     "cond": "signeBo"
     },
     {
      "id": "F50"
@@ -403,10 +405,12 @@ export const FRASES = {
      "cond": "AdiferentB"
     },
     {
-     "id": "Nmwysdlcm2lh"
+     "id": "Nmwysdlcm2lh",
+     "cond": "BmenysAfals"
     },
     {
-     "id": "Nmwysf7cz4k7"
+     "id": "Nmwysf7cz4k7",
+     "cond": "AmenysBfals"
     }
    ]
   },
@@ -414,7 +418,8 @@ export const FRASES = {
    "bona": "F63",
    "dolentes": [
     {
-     "id": "F62"
+     "id": "F62",
+     "cond": "AnoMenys1"
     },
     {
      "id": "F65"
@@ -429,7 +434,8 @@ export const FRASES = {
    "bona": "F67",
    "dolentes": [
     {
-     "id": "F68"
+     "id": "F68",
+     "cond": "BmenysAfals"
     },
     {
      "id": "F69"

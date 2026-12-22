@@ -11,6 +11,31 @@
     <link rel="stylesheet" href="css/seguent.css">
     <link rel="stylesheet" href="css/codi.css">
     <link rel="stylesheet" href="css/peu.css">
+    <link rel="icon" href="icon.png">
+    <!-- els mòduls de la pàgina: node eines/precarrega.mjs -->
+    <link rel="modulepreload" href="js/fraccions/pagina.js">
+    <link rel="modulepreload" href="js/fraccions/generador.js">
+    <link rel="modulepreload" href="js/motor/banc.js">
+    <link rel="modulepreload" href="js/motor/atzar.js">
+    <link rel="modulepreload" href="js/motor/activitat.js">
+    <link rel="modulepreload" href="js/motor/exemple.js">
+    <link rel="modulepreload" href="js/motor/generacio.js">
+    <link rel="modulepreload" href="js/motor/util.js">
+    <link rel="modulepreload" href="js/motor/sessio.js">
+    <link rel="modulepreload" href="js/motor/llibreta.js">
+    <link rel="modulepreload" href="js/motor/estat.js">
+    <link rel="modulepreload" href="js/motor/parametres.js">
+    <link rel="modulepreload" href="js/motor/nivells.js">
+    <link rel="modulepreload" href="js/motor/codi-finestra.js">
+    <link rel="modulepreload" href="js/comu/seguent.js">
+    <link rel="modulepreload" href="js/comu/punts.js">
+    <link rel="modulepreload" href="js/motor/llibreta-text.js">
+    <link rel="modulepreload" href="js/motor/llibreta-respostes.js">
+    <link rel="modulepreload" href="js/motor/llibreta-llac.js">
+    <link rel="modulepreload" href="js/motor/llibreta-teclat.js">
+    <link rel="modulepreload" href="js/motor/escriure.js">
+    <link rel="modulepreload" href="js/motor/codi-verificacio.js">
+    <link rel="modulepreload" href="js/motor/llac.js">
 </head>
 <body>
     <header class="barra">
@@ -19,7 +44,7 @@
         <p class="progres" id="progres" aria-live="polite">Carregant…</p>
     </header>
     <main class="pagina activitat">
-        <div id="llibreta" class="llibreta" tabindex="0" aria-label="Llibreta de l'alumne"></div>
+        <div id="llibreta" class="llibreta" role="group" tabindex="0" aria-label="Llibreta de l'alumne"></div>
         <section id="final" class="final" hidden aria-live="polite"></section>
         <noscript><p class="msg noEncert">Aquesta activitat necessita JavaScript.</p></noscript>
     </main>
@@ -27,6 +52,7 @@
         <a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="vendor/img/cc-by-nc-sa.svg" width="62" height="22"></a>
         <span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
     </footer>
+    <script src="js/avis-carrega.js"></script>
     <script type="module" src="js/fraccions/pagina.js"></script>
 </body>
 </html>

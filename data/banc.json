@@ -598,6 +598,10 @@
      "tipus": "SIGNE_TRANSPOSAR",
      "terme": 1,
      "expl": "El $+3x$ ha passat a l'altre membre sense canviar de signe, i en passar-hi havia de canviar de signe.",
+     "explV": {
+      "balanca": "Cal sumar $−3x$ als dos membres de l'equació.",
+      "balanca+trobar": "Cal sumar $−3x$ als dos membres de l'equació."
+     },
      "bona": "9x − 3x = −23 − 7",
      "fitxesBona": [
       "9x",
@@ -717,6 +721,10 @@
      "tipus": "SIGNE_TRANSPOSAR",
      "terme": 3,
      "expl": "El $+4$ ha passat a l'altre membre sense canviar de signe, i en passar-hi havia de canviar de signe.",
+     "explV": {
+      "balanca": "Cal sumar $−4$ als dos membres de l'equació.",
+      "balanca+trobar": "Cal sumar $−4$ als dos membres de l'equació."
+     },
      "bona": "2x = 6 − 4",
      "fitxesBona": [
       "2x",
@@ -959,7 +967,12 @@
     "5": {
      "tipus": "OPERACIO_INVERSA",
      "terme": 2,
-     "expl": "El $2$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $2$. Ha restat $2$.",
+     "expl": "El $2$ multiplica la $x$: per aïllar-la, el $2$ passa a l'altre membre dividint. En canvi, ha restat.",
+     "explV": {
+      "balanca": "El $2$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $2$. En canvi, ha restat.",
+      "trobar": "El $2$ multiplica la $x$: per trobar-ne el valor, el $2$ passa a l'altre membre dividint. En canvi, ha restat.",
+      "balanca+trobar": "El $2$ multiplica la $x$: per trobar-ne el valor s'han de dividir els dos membres entre $2$. En canvi, ha restat."
+     },
      "bona": "x = {10|2}",
      "fitxesBona": [
       "x",
@@ -1092,7 +1105,12 @@
     "3": {
      "tipus": "OPERACIO_INVERSA",
      "terme": 2,
-     "expl": "El $4$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $4$. Ha restat $4$.",
+     "expl": "El $4$ multiplica la $x$: per aïllar-la, el $4$ passa a l'altre membre dividint. En canvi, ha restat.",
+     "explV": {
+      "balanca": "El $4$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $4$. En canvi, ha restat.",
+      "trobar": "El $4$ multiplica la $x$: per trobar-ne el valor, el $4$ passa a l'altre membre dividint. En canvi, ha restat.",
+      "balanca+trobar": "El $4$ multiplica la $x$: per trobar-ne el valor s'han de dividir els dos membres entre $4$. En canvi, ha restat."
+     },
      "bona": "x = {−24|4}",
      "fitxesBona": [
       "x",
@@ -1506,7 +1524,11 @@
     "3": {
      "tipus": "QUOCIENT_INVERTIT",
      "terme": 2,
-     "expl": "Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i ha dividit al revés.",
+     "expl": "Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.",
+     "explV": {
+      "trobar": "Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.",
+      "balanca+trobar": "Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés."
+     },
      "bona": "x = {4|2}",
      "fitxesBona": [
       "x",
@@ -1515,15 +1537,11 @@
      ],
      "perque": [
       [
-       "Caldria haver fet una **resta**: $4 − 2$.",
+       "Caldria haver fet un **producte**: $4 · 2$.",
        false,
        {
-        "noms": "Caldria haver **restat** el coeficient al terme independent, d'aquesta manera: $4 − 2$."
+        "noms": "Caldria haver **multiplicat** el terme independent pel coeficient, d'aquesta manera: $4 · 2$."
        }
-      ],
-      [
-       "La divisió està ben plantejada, però falta **simplificar**.",
-       false
       ],
       [
        "És una errada: al denominador ha d'haver-hi un $2$.",
@@ -1531,6 +1549,10 @@
        {
         "noms": "És una errada: al denominador hi ha d'aparèixer el coeficient $2$."
        }
+      ],
+      [
+       "La divisió està ben plantejada, però falta **simplificar**.",
+       false
       ]
      ],
      "opcions": [
@@ -1629,7 +1651,11 @@
     "4": {
      "tipus": "QUOCIENT_INVERTIT",
      "terme": 2,
-     "expl": "Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i ha dividit al revés.",
+     "expl": "Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.",
+     "explV": {
+      "trobar": "Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.",
+      "balanca+trobar": "Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés."
+     },
      "bona": "x = {−12|2}",
      "fitxesBona": [
       "x",
@@ -1776,6 +1802,10 @@
      "tipus": "TERMES_NO_SEMBLANTS",
      "terme": 0,
      "expl": "$−3x$ i $−8$ no són termes semblants: no es poden sumar. El $−8$ havia de passar a l'altre membre.",
+     "explV": {
+      "balanca": "$−3x$ i $−8$ no són termes semblants: no es poden sumar. El que convé fer és sumar $+8$ als dos membres de l'equació.",
+      "balanca+trobar": "$−3x$ i $−8$ no són termes semblants: no es poden sumar. El que convé fer és sumar $+8$ als dos membres de l'equació."
+     },
      "bona": "−3x + 7x = −36 + 8",
      "fitxesBona": [
       "−3x",
@@ -1904,6 +1934,10 @@
      "tipus": "TERMES_NO_SEMBLANTS",
      "terme": 0,
      "expl": "$3x$ i $−11$ no són termes semblants: no es poden sumar. El $−11$ havia de passar a l'altre membre.",
+     "explV": {
+      "balanca": "$3x$ i $−11$ no són termes semblants: no es poden sumar. El que convé fer és sumar $+11$ als dos membres de l'equació.",
+      "balanca+trobar": "$3x$ i $−11$ no són termes semblants: no es poden sumar. El que convé fer és sumar $+11$ als dos membres de l'equació."
+     },
      "bona": "3x = −26 + 11",
      "fitxesBona": [
       "3x",
@@ -2069,7 +2103,12 @@
     "5": {
      "tipus": "OPERACIO_INVERSA",
      "terme": 2,
-     "expl": "El $−12$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $−12$. Ha restat $−12$.",
+     "expl": "El $−12$ multiplica la $x$: per aïllar-la, el $−12$ passa a l'altre membre dividint. En canvi, ha restat.",
+     "explV": {
+      "balanca": "El $−12$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $−12$. En canvi, ha restat.",
+      "trobar": "El $−12$ multiplica la $x$: per trobar-ne el valor, el $−12$ passa a l'altre membre dividint. En canvi, ha restat.",
+      "balanca+trobar": "El $−12$ multiplica la $x$: per trobar-ne el valor s'han de dividir els dos membres entre $−12$. En canvi, ha restat."
+     },
      "bona": "x = {−32|−12}",
      "fitxesBona": [
       "x",
@@ -2634,7 +2673,12 @@
     "5": {
      "tipus": "OPERACIO_INVERSA",
      "terme": 2,
-     "expl": "El $−12$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $−12$. Ha restat $−12$.",
+     "expl": "El $−12$ multiplica la $x$: per aïllar-la, el $−12$ passa a l'altre membre dividint. En canvi, ha restat.",
+     "explV": {
+      "balanca": "El $−12$ multiplica la $x$: per aïllar-la s'han de dividir els dos membres entre $−12$. En canvi, ha restat.",
+      "trobar": "El $−12$ multiplica la $x$: per trobar-ne el valor, el $−12$ passa a l'altre membre dividint. En canvi, ha restat.",
+      "balanca+trobar": "El $−12$ multiplica la $x$: per trobar-ne el valor s'han de dividir els dos membres entre $−12$. En canvi, ha restat."
+     },
      "bona": "x = {−16|−12}",
      "fitxesBona": [
       "x",
@@ -3011,12 +3055,12 @@
        false
       ],
       [
-       "Ha operat com si $−3$ i $+15$ tinguessin el mateix signe.",
-       true
+       "L'errada és que els termes [del membre] de la dreta no es poden sumar.",
+       false
       ],
       [
-       "$−3$ i $+15$ tenen el **mateix signe** i per això el resultat no és correcte.",
-       false
+       "Ha operat com si $−3$ i $+15$ tinguessin el mateix signe.",
+       true
       ]
      ],
      "opcions": [
@@ -4154,7 +4198,11 @@
     "4": {
      "tipus": "QUOCIENT_INVERTIT",
      "terme": 2,
-     "expl": "Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i ha dividit al revés.",
+     "expl": "Per aïllar la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.",
+     "explV": {
+      "trobar": "Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés.",
+      "balanca+trobar": "Per trobar el valor de la $x$ s'ha de dividir el terme independent entre el coeficient de la $x$, i en canvi ha dividit a l'inrevés."
+     },
      "bona": "x = {−12|−2}",
      "fitxesBona": [
       "x",
@@ -4411,7 +4459,7 @@
        false
       ],
       [
-       "Hauria d'haver **sumat** la $x$, en lloc de restar-la.",
+       "Hauria d'haver **restat** la $x$, en lloc de sumar-la.",
        false
       ],
       [

@@ -47,7 +47,7 @@ The current truth is `docs/STATE.md` (state), `README.md` (how it works) and the
   false ones, all built from the line's numbers (David's model, 2026-11-25; it replaced the first, generic
   options). Every false sentence is false for any example of its rule (checked by hand when written); CALCUL's
   «only the sign is wrong» is offered only when it is false.
-- `package.json` exists only for `"type": "module"` (Node tests). Cloudflare Pages must have no build command.
+- `package.json` exists only for `"type": "module"` (Node tests). Cloudflare Pages must have no build command (superseded on 22/12/2026: the build command is the test suite, `node tests/run-all.js`; nothing is built).
 
 ### Corrections after David's first test (2026-11-25, ZIP 2)
 
@@ -859,3 +859,256 @@ it. These were not reviewed by David: mention them if he asks why examples chang
    «Fraccions: més endavant» https://claude.ai/artifact/LLazw44X11Ybmj6LSNg2xo and «Negatius en fraccions»
    https://claude.ai/artifact/5HwwfCSTM6BLH48KSnLchZ). Left for later: B3, a bank for the order of operations; more bank
    lots for fractions (review batches of 30, like the equations lots).
+
+## Logs moved from README and STATE on 22/12/2026 (history only)
+
+### Audit 2 (28/11/2026), stage 1
+
+Review artifact «Auditoria · Localitza l'errada» (slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`; db collections
+`respostes` = David's answers, `rep` = Claude's replies). Done in stage 1:
+- **E1** bank: no repeats within a session, shuffled sentences and options (see `data/banc.json` row).
+- **E2** a correct «No hi ha cap errada» / «No hi ha cap més errada» (`capMes`) replaces the previous message with
+  «Molt bé…», unless that message is the one naming an error that was shown (`S.ajuda`).
+- **E3** focus ring 2 px, `--focus: #3d5bd6` (`css/tokens.css`), only on `:focus-visible` (keyboard); David: focus
+  helps when used sparingly, never as decoration. Screen readers: `llegible(s)` in `llibreta-text.js` reads lines in words («partit per», «elevat a», «per»,
+  «entre», «igual a», «més», «menys») for the `aria-label`s of lines, terms and the correction; one persistent
+  live region `#anunci-llibreta` (`.vh`, `aria-live="polite"`) announces each message (`anuncia()` in `pinta`).
+- **P6** single-term lines skip the term phase (see «Term phase»).
+- **P9** final screen texts: «Amb 10 punts (n)», «Per repassar (n)», «Encara cap exercici amb 10 punts.»,
+  «Res per repassar: partida perfecta 🎉»; the instruction says «…, però ha comès una errada.» / «dues errades.».
+- **P10** URL parameter `nota` (table above).
+- **P11** 8 more first names in both generators' `NOMS`.
+- **C5** docs match the code: Patrick Hand (R2), 1-point penalty in «Per què?»/«Corregeix-la» (E2/E5), button
+  «No hi ha cap més errada»; `tests/docs.test.js` checks the button labels.
+Not done, by David's decision: P8, W3.
+
+Stage 2 (code only; nothing changes for pupils except P12 and «sense dir-ho»): C1 `js/motor/activitat.js`; C2 one
+label table in `js/motor/nivells.js`, «sense dir-ho» everywhere (David); P12 header with `noerrors`; C3 the common
+generator scaffolding in `js/motor/exemple.js`; C4 `js/motor/util.js`, dead parameters removed (`generaExemple`'s
+`TIPUS`, `ensenya`'s text), the longest template lines split; C7 security headers; C6 the browser test in CI. The
+same seeds give the same examples as before (checked with a fingerprint of 9 600 examples, both activities, all
+levels, with and without `noerrors`). 
+Stage 3a (code and statistics): **P2** no rule weights (`pes` removed): the generator picks a type first, all
+applicable types equal (`triaPerTipus` in `js/motor/exemple.js`), then the line, then the injection. Within a session
+the types come like cards from a deck shuffled with the session seed (`tipusSessio`; one card per error, counting the
+errors of the previous exercises): the first error of each exercise is forced to its card during the first half of the
+attempts (`generaExemple({ …, tipus, prefereix })`), the second one prefers the next cards. `TIPUS_PER_FORMA` in each
+generator lists the types that fit each statement form. **P1** the left-to-right correct step (order of operations,
+above) and the uniform choice of the line. **P5** misconception-based «Corregeix-la» options (above). Statistics in
+`tests/estadistica.test.js` (fails): no single line holds more than 35 % of the first errors (order of operations
+level 1: 60 %, structurally only lines 1–2; level 4: 45 %; level 5: 40 %; audit 3, U2); every listed type appears and none outside the list; at most
+10 % of sessions repeat a first-error type 3 times (30 % at levels 4–5); at most 55 % (order of operations) / 35 %
+(equations) of the shown false «Corregeix-la» options are retouched (`DIAGNOSI_CORREGEIX`). It also prints warnings
+(no failure) for P3 (true sentence the only one with digits > 30 %, the longest > 45 %) and P4 (true sentence gives a
+value only the right «Corregeix-la» option has > 10 %), until David's new sentences are in. Before → after, 200
+sessions: order of operations level 1, error on line 1: 87 % → 56 %; level-1 sessions with a type 3 times: 96 % → 0 %;
+retouched order-of-operations options: 87 % → 43 %. Taps on overlapping 44 px term zones now pick the term under the
+finger (`clic` in `llibreta.js`). Stage 3b (David's texts, review artifact «Textos de l'etapa 3b», slug `a8de492e-…`): **P3** the order-of-operations
+«Per què?» distractors are David's (B1–B8; how he writes them: HANDOUT «How David writes distractors»), each with the
+conditions that keep it false and true to the numbers (`d.principi`: the list is the whole line, from `aLlista`;
+`SIGNE_PRODUCTE` passes the next term, `seg`); **P4** F53, F63 and F67 rewritten by David without the value
+(`eines/frases-editor/dades.json`, exported, editor republished); **P7** correct-line texts (above). The bank was
+refreshed (`banc.mjs`). Statistics now: the P4 warning is gone; P3 «only one with digits» is gone for order of
+operations.
+
+Stage 4 (W1, W2; David's answers 28/11/2026): **W1** the teacher code, format v2 of `operacions`, made once when the
+session ends, saved with the session (same code after reloading) and shown by the «Codi» icon (top right; before the
+end it says how many exercises are left) and the final button «📝 Copiar codi». Fields: exercise code `LE` (equations)
+or `LP` (order of operations) (`CODIS` in `js/motor/activitat.js`; also in `operacions/js/exercise-codes.js`, so its
+analyser reads them as «errades-equacions» / «errades-prioritat»), D = level, 1 session, QQ = number of exercises, the
+mark ×10, and one digit per exercise (`xifraResultat`: 10 points → 1, 7–9 → 2, 1–6 → 3, 0 → 4), padded to 30.
+**W2** the final button «🎯 Repassa les que t'han costat», only if some exercise had fewer than 10 points: a session of
+`EXERCICIS_REPAS` = 4 examples from the generator (never the bank), whose deck only has the error types of those
+exercises (`exempleGenerat(…, nomesTipus)`; if none fits the level, the normal deck), always with errors. It is not
+saved, gives no code and offers no further review; its «Tornar a jugar» starts the link's session again (with the
+usual confirmation). Tests: `tests/codi.test.js`, browser test (code format and control letter, same code after
+reloading, the review from a saved session).
+
+### Audit 3 («Auditoria integral», 7/12/2026)
+
+Review artifact https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc (18 points; 17 «Sí», P5 «Més endavant»). Stage 1:
+**B1** levels 3 and 5 no longer give the number of errors in the header (`SENSE_NOMBRE` in `js/motor/nivells.js`);
+**B2** the chosen wrong option of an answered question is no longer struck through; **B3** documents and code comments
+brought up to date, and `tests/docs.test.js` checks every constant the documents quote as «`NAME` = value»; **B4** the
+browser test runs in CI (`.github/workflows/tests.yml` = `docs/workflows/tests.yml`); **B5** single line after a
+corrected error: no brackets, singular label; **C2** `ambDecimal` reads `ex.simplifica` ({line: divisor}, filled by
+`construeix()` of the fractions generator) instead of parsing the correct-line sentence (same seeds, same examples:
+checked with a fingerprint of 1 600 examples); **C4** code comments say *why*, decision IDs and dates go to SPEC/README
+(rule in `CLAUDE.md`; applied to each file when it is touched); **U1** index help line; **P1** right answer at the end.
+Stage 2 (code only; nothing changes on screen): **C1** the generation loop the order-of-operations and fractions
+generators had in two copies is now one, `js/motor/generacio.js` (each generator keeps its rules, texts and hooks;
+`mcd`/`mcm` moved to `js/motor/util.js`); **C3** `js/motor/llibreta.js` (738 lines) split into `llibreta.js`
+(drawing, clicks), `llibreta-text.js` (pure text helpers), `llibreta-llac.js` (lasso) and `llibreta-teclat.js`
+(keyboard). `tests/empremta.test.js` proves the same seeds still give exactly the same examples. Stage 2b: **U2** the
+first error no longer falls so often on the same line (a pupil would learn «look at line 1 first»): `evitaLinia()` in
+`js/motor/exemple.js`, used by the three generators with their table `EVITA_LINIA` ({form: {errors: {line:
+probability}}, `fixos`}): when the first error falls on a listed line, another statement is tried with that
+probability, except for the `fixos` types, which can only go on one line (removing brackets or denominators, the
+first operation of a fraction statement…), and only during the first `limitEvita` attempts. Ceiling in
+`tests/estadistica.test.js`: 35 % (was 45 %), with three exceptions that cannot go lower without changing which types
+appear: order of operations level 1 (60 %, lines 1–2 only), level 4 (45 %, was 55 %) and level 5 (40 %), where the
+first of two errors must leave room for the second. Measured on 600 sessions: one-error levels 28–35 %, level 4
+39–46 %, level 5 34–38 % (before: up to 45 % at one-error levels, 51 % at level 4). Examples change (new fingerprints);
+generation time unchanged (fractions worst case: 0.3 → 0.4 s for 6 exercises). Stage 3: **P2** «Veure la resolució
+correcta» in the report (the research behind erroneous examples: they teach more when compared with the correct
+solution; Booth et al., 2013; Durkin and Rittle-Johnson, 2012). Every example now carries `resolucio`: the lines of the
+statement solved correctly, in the format of `linies` (the generators keep the correct lines they had before injecting
+the errors; order of operations: from the first error on, the resolution continues from that error's right line,
+because the pupil sometimes does a left addition first). The two banks got theirs from `eines/resolucio-banc.mjs`
+(parses each statement and solves it with the generator; run it again after adding a batch to `data/banc.json`).
+`tests/resolucio.test.js`: every resolution starts with the statement, ends with the solution's value and matches
+the pupil's lines up to the first error, with the right line there. New fingerprints (only the new field changed:
+checked by hashing without it). The next stages are listed in
+`docs/STATE.md` («Open work», item 0). Stage 3c (end of an example; requested by David on 7/12/2026 after the
+stages above): review artifact «Final de l'exercici · Localitza l'errada»
+https://claude.ai/artifact/S4f2VpGbyEyAoSzQmYF3m1 (slug `caf721cd-c3c5-436e-bc56-79274d745e20`; same db layout).
+Approved: O1 the rule «notebook and teacher together and whole, the real student's answers in a block apart»; O2
+layout A (answers under the notebook); O3 during the exercise as before, the block appears when the last question is
+answered, without scrolling; O4 instruction and chips hidden at the end; L1 no brackets; L2 the right line only once,
+in the notebook; L3 the solution as the notebook's last line; L4 correct lines touched are listed with their cost; L5
+lasso strip blanked; R1 one section per error; R2 «Per què?» kept as «Bé» + true sentence or «No» + both; R3 no loose
+final message; R4 each «No» carries its points. N1 (lilac used for the band and the progress dots too) «En parlem»:
+David wants to improve how information is shown during the whole exercise, not only at the end (next review). N2 «No»:
+phones are not a priority (laptops and tablets first). See «End of an example».
+
+Stage N1 (information during the exercise; requested by David on 8/12/2026): review artifact «Durant l'exercici ·
+Localitza l'errada» https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa (slug `b3005343-4484-481c-af2d-9183d19336c1`;
+db `respostes/<id>`, `rep/<id>`, `general/general`). Approved: P1 the top instruction hidden in the phases (question
+only in the panel); P2 no success message in the panel during the phases; P3 (David: «what you think best») the
+answered «Per què?» folded into one line; P4 a neutral message between errors; M1 option C, the left-margin message
+column also on tablets (≥ 760 px); M2 the cost of each failed attempt said in the moment; C1 «Trobades» only when
+useful, attempts in words without a box; V1 neutral final band. General comment: margins, fonts and padding must
+keep the student on finding errors and on knowing whether they were right; no long sentences. See «Feedback».
+Pupil names (8/12/2026): David chose 32 names (16 girls, 16 boys, many origins; few traditional Catalan ones) in the
+artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG (slug
+`25d8360a-cc1a-4ceb-90b2-fe96d414de9b`). They replace `NOMS`; each generated example draws one at random. The bank
+examples got new fixed names, dealt from a seeded shuffled deck (each name about equally often; option «reparteix»).
+Fingerprints updated: verified to differ only in the `alumne` field.
+Stage 3b of audit 3 (P3, long true «Per què?» sentences in equations): review artifact «Frases certes massa llargues»
+https://claude.ai/artifact/91t6WKk39rp98gXdyAMcF8 (slug `40e898ff-4a2a-42e7-be9a-97dec9b2ebcf`). David rewrote 9
+sentences (applied in `eines/frases-editor/dades.json`, `exporta.mjs`, `banc.mjs`). True sentence the longest of the
+three, levels 1–5: 52 % → 29 %; `tests/estadistica.test.js` (levels 1–2) 57 % → 47 %, still a warning (ceiling 45 %).
+Equations fingerprint updated: verified to differ only in the `perque` field. Round 2: review artifact «Frases
+certes massa llargues · 2a ronda» https://claude.ai/artifact/B7WnxWsk1aNdAbsmWbqiyh (slug `51e4359c-5abf-4a6f-8190-b6140c25d25c`;
+groups OI1, ST1, SC1, SC2, SAP, CAL2 with a live estimate over real shown triples). David rewrote 14 sentences (F18, F20, F22,
+F26, F27, F30, F31, F32, F44, F50, F51, F52, Nmwyqnmvt9f, Nmwys8z5y74f). Levels 1–5: 29 % → 18 %; the test (levels 1–2): 47 % →
+33 %, no warning. Fingerprint again verified to differ only in `perque`.
+Round 3 (artifact «Frases certes massa llargues · 3a ronda», slug `88e9fb93-99c9-4cbe-83cd-c4ad574b0d4e`): David rewrote F22, F44
+and the new rule's sentences A9b, A9d3 (situation `DUT`, rule `DIVIDEIX_UN_TERME`, audit 3, A9). ST2 100 % → 42 %; CAL1 (shortest) 85 % → 0 %.
+Text review of N1 (artifact «Textos de durant l'exercici», https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug
+`23abe46f-f4c8-4f1c-8dc2-956933279ac4`): David removed every «(n punts menys)» from the messages of the moment (M2 is
+withdrawn: costs only in the end block), and rewrote the attempts («Queden 3 intents.»), the wrong-term messages,
+«No hi ha cap errada» when there is one, and the default correct-line sentence («En aquesta línia no hi ha cap
+errada.», also in the generators and both banks; fingerprints updated, verified to differ only in that sentence).
+
+### STATE «Open work» as it was on 21/12/2026
+
+0. **Audit 3 («Auditoria integral», 7/12/2026)**: review artifact https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc
+   (slug `1c1739a9-3152-4499-85be-95df7914db97`; db `respostes/<id>` = David `{decisio, comentari}`, `rep/<id>` = Claude,
+   `general/general`). 17 «Sí», P5 (a new activity) «Més endavant». Done in stage 1 (README «Audit 3»): B1, B2, B3, B4,
+   B5, C2, C4, U1, P1. Stage 2 done: C1 (`js/motor/generacio.js`, fingerprint test `tests/empremta.test.js`), C3
+   (`llibreta.js` split in four); 2b: U2 (`EVITA_LINIA`, ceiling 35 % with exceptions at levels 4 and 5 and order of
+   operations level 1: README «Audit 3»); 3a: P2 «Veure la resolució correcta» in the report (`ex.resolucio`); 3c: the
+   end of an example (separate review artifact https://claude.ai/artifact/S4f2VpGbyEyAoSzQmYF3m1, slug
+   `caf721cd-c3c5-436e-bc56-79274d745e20`; 13 points approved, N1 «En parlem», N2 «No»; README «End of an example»).
+   Its new texts (`TEXTOS_FINAL`, `TEXTOS_ETAPA2.solucio`) are under review: artifact «Textos del final de l'exercici»
+   https://claude.ai/artifact/HN41QjhCm8bjYvHGAxMEKM (slug `8482b0de-6bc0-41c2-ab5e-349222e533ec`; db `frases/<id>` =
+   `{original, nou, canviada}`, `grups/<g>` = `{comentari}`, `rep/<id>` = Claude); David edited none: all approved.
+   N1 done (information during the exercise): review artifact https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa
+   (slug `b3005343-4484-481c-af2d-9183d19336c1`; P1–P4, M1 «C», M2, C1, V1 approved; README «Audit 3», «Feedback»).
+   Its texts were reviewed by David (artifact «Textos de durant l'exercici»,
+   https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug `23abe46f-f4c8-4f1c-8dc2-956933279ac4`; same db layout):
+   no points in the messages of the moment, new wording applied (README «Audit 3»). «Corregeix-la» as a moment of
+   concentration (line above half faded, `.fila.mig` 0.7, readable; question in the left column, 15 % veil except the line and the options; README
+   «Feedback») done. Pupil names done: David chose 32 fictitious pupils (`NOMS` in `js/motor/exemple.js`, random per
+   example; new fixed names dealt into both banks; README «Audit 3») in the artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG
+   (slug `25d8360a-cc1a-4ceb-90b2-fe96d414de9b`; db `tria/<id>` = `{forma, triat, genere, grup, propi?}` (only names
+   he touched; the 20 current names start selected), `opcions/general` = `{banc: 'reparteix'|'fixos', comentari}`,
+   `rep/general` = Claude). Then
+   stages, each tested by David before the following one: (3b) P3 review artifact for long true sentences, done:
+   artifact «Frases certes massa llargues» https://claude.ai/artifact/91t6WKk39rp98gXdyAMcF8 (slug
+   `40e898ff-4a2a-42e7-be9a-97dec9b2ebcf`; db `frases/<id>` = `{original, nou, canviada}` (editor templates, apply in
+   `eines/frases-editor/dades.json` + `exporta.mjs`), `grups/<g>` = `{comentari}`, `rep/<id>` = Claude). Groups: the
+   situations where the true sentence is almost always the longest (OI1/OI3/OI4, ST1, ST2, CAL1, CAL2, SC1, SAP) or
+   always the shortest (CO; CU 47 %), measured over 3000 generated examples, levels 1–5. David rewrote 9 sentences
+   (C01, F16, F22, F26, F44, F53, F55, F71, Nmwyscz912w1; applied in `dades.json`, exported, bank refreshed, editor
+   `index.html` rebuilt). Result, levels 1–5: true sentence longest 52 % → 29 %; the test's measure (levels 1–2) 57 % →
+   47 % (warning, ceiling 45 %). Still high: OI1 72 %, ST1 64 %, SC1 63 %, SAP 63 %, SC2 100 % (its distractor F22
+   became shorter), CAL2 now the shortest in 58 %. Round 2 done: artifact «Frases certes massa llargues · 2a ronda» https://claude.ai/artifact/B7WnxWsk1aNdAbsmWbqiyh (slug `51e4359c-5abf-4a6f-8190-b6140c25d25c`; same db layout; groups OI1, ST1, SC1, SC2, SAP, CAL2 with a live estimate over real shown triples). David rewrote 14 sentences (README «Audit 3»). Levels 1–5: 29 % → 18 %; the test (levels 1–2) 47 % → 33 %, no warning. Side effects left as they are (a possible later round): ST2 true sentence F22 (now longer) the longest in 100 % (138 of 4200 errors), CAL1 true sentence F44 (now shorter) the shortest in 84 %, ST1 64 %, SAP 63 % (19 errors); (4) P7 rule A9 «divide only one term»: rule `DIVIDEIX_UN_TERME` implemented (op `tra`, on a line `ax + b = c`, |a| ≥ 2; `x = c/a − b` or `x + b = c/a`, half each; the division need not be exact). Such a line only exists in form 1 (levels without parentheses), so it is in `TIPUS_PER_FORMA[1]` only; the session deck has no weights (each type once per round), so «weight 3» was not applicable. Editor situation `DUT`, sentences A9b/A9d1–3 drafted by Claude. Done, with round 3 of 3b: artifact «Frases certes massa llargues · 3a ronda» https://claude.ai/artifact/HubDhF28FoH1Ao93eTmqsT (slug `88e9fb93-99c9-4cbe-83cd-c4ad574b0d4e`; same db layout as rounds 1–2). David rewrote A9b, A9d3, F22, F44. True sentence the longest / shortest: ST2 100 % → 42 %, CAL1 shortest 85 % → longest 14 %, DUT shortest 29 %; (5) P4 projector page: done (README «URL parameters», `projector`; David's choices, dialog 9/12/2026: URL parameter plus an index button, large type, no points or code, unlimited attempts, «Mostra la resposta», «Un altre»). P6 error types in the teacher code (needs `step-quiz/operacions`): **deferred** by David to some future time; do not start it unasked.
+1. David tests the published site with pupils; expect feedback rounds.
+2. UI/UX audit (artifact «Auditoria UI/UX · Localitza l'errada», slug `1aa80142-a720-405f-8115-e8a5ce6e7593`, db
+   collections `rep` = David's answers, `respostes` = mine). Stage 1 (touch and stability) and stage 2 (feedback
+   and texts, README «Feedback»; texts approved in category X, X2 with David's wording; then simplified after his
+   «too full» warning: one «Trobades» chip, two options in answered questions, plain-text steps, lighter dots) done.
+   Stage 3 done: D1 compact sticky header, D2 progress dots replacing the text, D3 centred order-of-operations lines,
+   E1 no «← Activitats» nor «Tria una altra activitat», E2 session saved in `localStorage` for 12 h (David asked to
+   save as much as possible: it also survives closing the tab), F1 Patrick Hand. E3 done too: final screen and «Informe»
+   like `operacions` (README, `sessio.js` row). The audit is complete.
+3. ~~Sentence editor: SAP, IX, DEN1, DEN2~~ — done 30/11/2026 (review artifact «Situacions SAP, IX, DEN»,
+   https://claude.ai/artifact/4azZaZBcRHcx6Mw859gKmP, points S1, S2, I1, I2, D1, D2, E1, E2, all «Sí»): F71, F74, F76, F79,
+   F85 rewritten (Claude's sentences, approved), F85 with cond `menysFraccio`, F81 with the marker
+   `[termes sense denominador]` (singular/plural), apostrophe before 1 and 11 in `render()`. The editor artifact
+   (`9bXYd1w2…`) cannot be read from Claude Code sessions: `dades.json` and `index.html` are updated in the repo, the
+   published editor still shows the old texts until it is republished from claude.ai.
+4. Survey ideas not done: a distributive case with a term before the bracket (`2x + 6(x − 3)`); check item 22's
+   comment (adding all positives, then all negatives).
+5. Open questions for David (dialog): raise the frequency of the newer rules (each ≈1 % of generated errors)?
+   Allow single-power statements for `POTENCIA_PER_EXPONENT`? Order-of-operations sentences in an editor?
+6. Research proposals left for later (David): A8 factor subtracted, C2 more arithmetic errors at levels 4–5 (A9 is
+   done: rule `DIVIDEIX_UN_TERME`, audit 3 stage 4).
+7. Stage 4 (projector) done 9/12/2026; stage 6 dropped. After that (David, 9/12/2026): the session is saved only once
+   the pupil has taken a step, a discreet «🔄» in the header gives another example, and an answered-right «Per què?» folds
+   to the true sentence alone (no «Bé Per què?»); README `sessio.js` row and «Feedback».
+   The footer of the index (author, school, CC BY-NC-SA / MIT) is also on the three activity pages, static (`.peu-flux`).
+   Teacher language for equations (replacing the «Paraula» row): review artifact «Les frases de les equacions: com parla
+   el professor» https://claude.ai/artifact/Y7EGE3ieYoqqd3gwfZ7PaT (slug `fbe9ef33-dcf3-4167-9dc4-5ebeb876525c`; db
+   `respostes/<id>` = `{decisio, comentari}`, `general/general`, `rep/<id>` = Claude). David's decisions (10/12/2026):
+   V1 yes, the chosen side word everywhere; V2 no «equacions equivalents»; V3 two forms, «aïllar la incògnita x»
+   (default) / «trobar el valor de la incògnita x»; V4 option for «coeficient» / «terme independent», default as today
+   (the concrete number); M1 option «Mètode», transposició (default) / balança; M2 one option for every step (always one
+   method, explanations too); M3 Claude drafts the balance sentences, David edits them sentence by sentence; M4 no neutral
+   method; C1 a «Frases» row that opens a pop-up window (not a dropdown); C2 live example sentences in it, «clean, easy,
+   intuitive, nice»; C3 saved with the per-activity preferences and passed in the link; C4 equations first.
+   Stages: (1) V1 **done** (`canviaMembre()` in `js/equacions/frases.js` rewrites «membre» in `expl` and the correct-line
+   texts); (2) **done 10/12/2026** (URL parameters `metode`, `aillar`, `noms`; README «Variants»): sentence-by-sentence artifact «Frases noves: balança, «trobar el valor» i coeficient»
+   https://claude.ai/artifact/JjorSjekqnNFUYipBPVo4v (slug `8fa5782c-3f72-42f2-8531-9e7a03c5b29b`; db `frases/<id>` =
+   `{original, nou, canviada}` where original is Claude's draft, `grups/<g>`, `rep/<id>`; groups B balance «Per què?», E
+   balance explanations, T transposition explanations for OI/CO, which today say «dividir els dos membres», V «trobar el valor»,
+   N coefficient names; new markers `[als dos membres]`, `[dels termes]`). David edited 26 of 29 drafts; Claude applied
+   them as written except two approved fixes (B-F24 «dividir [els dos membres]», «l'oposat [dels termes]»), composed
+   F53 «noms+balanca» from his two texts, and gave the balance version of the OI explanation his «En canvi, …». The
+   transposition explanations of OPERACIO_INVERSA and COEFICIENT_OBLIDAT changed by default (T group, M2). Round 2 (group comments):
+   balance versions of the ST1 reserve sentences F18 and F20, and the default QUOCIENT_INVERTIT explanations now match
+   the «trobar» ones («i en canvi ha dividit a l'inrevés»; the twin case only gives the division, without «Que el
+   numerador sigui més petit…»). (3) **done 10/12/2026**: the index row «Frases»
+   (summary «membre · transposició · aïllar») opens a `<dialog>` inside the form with the four selects and three live
+   example sentences; the choices are saved with the per-activity preferences and go into the link. Next (C4): the same
+   for prioritat and fraccions, if David wants it. Still open: the fraction reviews (section «Fractions») and,
+   deferred by David, P6 error types in the teacher code (needs `step-quiz/operacions`).
+8. Audit 2 (artifact «Auditoria · Localitza l'errada», slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`, db `respostes` =
+   David, `rep` = Claude; README «Audit 2»). Stage 1 done (E1, E2, E3, P6, P9, P10, P11, C5). P8 and W3: no
+   (David). Next, each delivered and tested before the following one:
+   - Stage 2 done (README «Audit 2»): C1, C2 + P12 («sense dir-ho», David 28/11/2026), C3, C4, C7, C6. The CI
+     workflow change is in `docs/workflows/tests.yml`; David pastes it into `.github/workflows/tests.yml` on GitHub.
+   - Stage 3a done (README «Audit 2»): P1, P2, P5 and `tests/estadistica.test.js`.
+   - Stage 3b done (README «Audit 2»). David chose a review artifact, not the editor: artifact «Textos de l'etapa 3b · Localitza l'errada»,
+     slug `a8de492e-a896-4038-981e-3c6ba98a562a`. Since version 5 (David asked for it) one checkbox per sentence: db
+     `frases/<point>-<n>` = `{tick, text}` (text = his rewrite, use it verbatim), `noves/<point>` = `{text}` (his own sentences,
+     one per line), `general/general`, `rep/<point>` = Claude. Points B4–B8 = P3, D1–D3 = P4, L1–L6 = P7; B1–B3 already in
+     the code (old answers in `respostes`). Unticked sentences are not used. Source: `/home/claude/revisio3c/index.html`
+     (not in the repo; the page is self-contained). On «Revisa artifact», apply only what he
+     approved, with his exact wording from the comments. Original plan: P3 (order-of-operations sentences in the editor, distractors with the line's numbers; editor warning when
+     the true sentence is much longer), P4 (mark OI, QI, DS in the editor for David to rewrite without the value), P7
+     (correct-line texts that say the operation, for David to review). All texts are David's: propose, never apply.
+   - Stage 4 done (README «Audit 2»): W1 (code `LE` / `LP`; operacions gets them in its own ZIP) and W2. Audit 2 is
+     complete (P8 and W3 not done, by David's decision).
+9. Fractions «for later» (review artifact «Fraccions: més endavant», https://claude.ai/artifact/LLazw44X11Ybmj6LSNg2xo,
+   30/11/2026, all 9 points «Sí»), in three stages: **(1) bank — done** (`data/banc-fraccions.json` = approved sample
+   M01–M30, shared `js/motor/banc.js`; B3: order-of-operations bank later); **(2) decimals — done** (D1 (a): now and then a correct
+   line like `{15|30} = {7,5|15}`, levels 3 and 5 only, at most one per example, correct-line text «Aquesta línia és
+   correcta: ${7,5|15}$ val el mateix que ${15|30}$.»; no comma key needed (D2); README «Operations with fractions»); (3) negatives — **done** (README «Operations with fractions»; review artifact «Negatius en fraccions» P1–P7 approved
+   30/11/2026, index row «Nombres negatius»): N1–N4: index option
+   «Nombres negatius» (`negatius=1`, off by default, all levels), negative fractions in statements and results, sign
+   always in front (`−{2|3}`, in brackets after an operator), denominators positive; new types E17 `RESTA_NEGATIVA`
+   (enable), sign rule in products/quotients, «menys per menys» `a − (−b) → a − b`; their «Per què?» sentences and a
+   sample go to David in a review artifact before pupils see them.

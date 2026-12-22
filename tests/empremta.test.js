@@ -11,9 +11,9 @@ import crypto from 'node:crypto';
 import { ok, informe } from './lib.js';
 
 const EMPREMTES = {
-    equacions: 'c65f86bd51e8f2f6a80ad63aff2555de74fb2ef0',
-    prioritat: 'ccf63561783b775c84587e35af0829a40a65d465',
-    fraccions: '81c3ef14fd356bfc5a70119ac94088626c74551f',
+    equacions: '8aaa73c96e893a92e92a43bf547b201a7b180928',
+    prioritat: 'c7875fe7c7448b966da4a8bde110cfcdfd14c047',
+    fraccions: '081139fa791abfe7b104adcfe56e9c45339ec292',
 };
 
 const llegeix = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));

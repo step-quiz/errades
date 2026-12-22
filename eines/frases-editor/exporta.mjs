@@ -41,6 +41,11 @@ const COND = {
     'només si és −x': 'xNegativa',
     'només si A i B no tenen el mateix valor absolut': 'AdiferentB',
     'només si hi ha una fracció amb un − davant': 'menysFraccio', // DEN2 F85 (el David, 30/11/2026)
+    // una frase falsa no pot donar un mètode o un resultat bo
+    'només si el signe del resultat és bo': 'signeBo',
+    'només si B − A no és la solució': 'BmenysAfals',
+    'només si A − B no és la solució': 'AmenysBfals',
+    'només si A no és −1': 'AnoMenys1',
     // les que depenen d'un valor que pot faltar ([altre terme], [altre càlcul]) no cal dir-les: la frase no surt
     'una per cada altra suma de la línia': null,
     'només si en aquesta línia ha passat un altre terme': null,
@@ -83,7 +88,8 @@ const js = `// GENERAT per eines/frases-editor/exporta.mjs a partir de l'editor 
 // No l'editis a mà: canvia l'editor (o dades.json) i torna a executar exporta.mjs.
 // frases: id → plantilla (llenguatge de plantilles: js/equacions/frases.js).
 // situacions: id → { bona, dolentes: [{ id, cond? }], reserva? }. cond: exp | red1 | tra (el pas),
-// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant).
+// xPositiva | xNegativa (la x sola), AdiferentB (|A| ≠ |B|), menysFraccio (una fracció amb un − davant),
+// signeBo (el signe del resultat de l'alumne és bo), BmenysAfals | AmenysBfals (la resta no dona la solució), AnoMenys1 (A ≠ −1).
 // Una frase amb un valor que falta no surt.
 // variants: id → { balanca | trobar | noms | «noms+balanca»…: plantilla } (les opcions del professor; frases.js).
 export const FRASES = ${JSON.stringify({ frases: ordenat, situacions, variants }, null, 1)};

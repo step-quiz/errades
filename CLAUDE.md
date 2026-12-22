@@ -38,7 +38,7 @@ it is wrong and what it should have been. Read first:
 2. [`docs/STATE.md`](docs/STATE.md) — what the project is today and what is open (wins over SPEC).
 3. [`README.md`](README.md) — files, URL parameters, how the generators work, template language.
 4. [`docs/SPEC.md`](docs/SPEC.md) — the original specification and every decision with its review-artifact ID
-   (`docs/HISTORY.md` is the 25–28/11 log: history only).
+   (`docs/HISTORY.md` holds the old logs: history only).
 
 Hard rules (David's, all approved in the review artifact «Localitza l'errada»):
 
@@ -83,7 +83,9 @@ Tests (from the repository root):
 node tests/run-all.js
 ```
 
-Browser smoke test (local only; needs Playwright: `npm install --no-save playwright`):
+After adding, removing or moving a module, `node eines/precarrega.mjs` (the pages list their modules).
+
+Browser test (also in CI; needs Playwright: `npm install --no-save playwright`; `--regressions` runs only the second part):
 
 ```
 node tests/navegador/prova.mjs

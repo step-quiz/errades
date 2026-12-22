@@ -43,7 +43,6 @@ const Pa = e => ({ k: 'p', e });
 const W = (b, e) => ({ k: 'w', b, e });
 const it = (o, x) => ({ o, x });
 export const T = { N, Pa, W, it };
-const copia = E => JSON.parse(JSON.stringify(E));
 
 function xTxt(x, primer) {
     if (x.k === 'n') return x.v < 0 ? (primer ? menys(x.v) : `(${menys(x.v)})`) : String(x.v);
@@ -55,6 +54,8 @@ export const text = E => E.map(fitxa).join(' ');
 /** Les fitxes d'una línia: l'enunciat (i = 0) sense «=»; les altres, començant per «=». */
 export const fitxes = (E, enunciat = false) => (enunciat ? E.map(fitxa) : ['=', ...E.map(fitxa)]);
 export const textLinia = E => '= ' + text(E);
+/** «El a és el nombre més gran»: de tots els que hi ha escrits a la línia (també dins dels parèntesis i a les potències). */
+const esElMesGran = (E, a) => (text(E).match(/\d+/g) || []).filter(n => Number(n) >= a).length === 1;
 
 /** Valor d'una operació; null si la divisió no és exacta. */
 function opera(a, o, b) {
@@ -291,7 +292,7 @@ export const REGLES = {
             return aLlista(E, r, L => {
                 if (L.length < 3 || !ADD.includes(L[1].o) || !MUL.includes(L[2].o) || L[0].x.k !== 'n' || L[1].x.k !== 'n') return null;
                 const v = opera(L[0].x.v, L[1].o, L[1].x.v);
-                return { L: [it(L[0].o, N(v)), ...L.slice(2)], dades: { a: L[0].x.v, o: L[1].o, b: L[1].x.v, m: L[2].o, c: L[2].x.v } };
+                return { L: [it(L[0].o, N(v)), ...L.slice(2)], dades: { a: L[0].x.v, o: L[1].o, b: L[1].x.v, m: L[2].o, c: L[2].x.v, gran: esElMesGran(E, L[0].x.v) } };
             });
         },
         expl: d => `Les multiplicacions i les divisions van abans que les sumes i les restes: $${opTxt(d.a, d.o, d.b)}$ no es podia fer encara.`,
@@ -303,7 +304,8 @@ export const REGLES = {
                 for (let i = 1; i + 1 < L.length; i++)
                     if (L[i].o === '−' && L[i + 1].o === '+' && L[i + 1].x.v !== 0) {
                         const v = L[i].x.v + L[i + 1].x.v;
-                        return { L: [...L.slice(0, i), it('−', N(v)), ...L.slice(i + 2)], dades: { a: L[i - 1].x.v, b: L[i].x.v, c: L[i + 1].x.v, primer: i === 1 } };
+                        const a = L[i - 1].x.v;
+                        return { L: [...L.slice(0, i), it('−', N(v)), ...L.slice(i + 2)], dades: { a, b: L[i].x.v, c: L[i + 1].x.v, gran: esElMesGran(E, a) } };
                     }
                 return null;
             });
@@ -441,8 +443,8 @@ const PERQUE = {
                 `S'ha equivocat calculant $${fet}$.`,
                 `Ha fet $${fet}$ abans que $${calia}$, i les operacions es fan de dreta a esquerra.`,
                 `Ha fet $${fet}$, i havia de fer primer $${opTxt(d.a, d.m, d.c)}$.`,
-                // només si de debò és el nombre més gran: la frase no ha de dir res fals dels nombres
-                ...(d.a > d.b && d.a > d.c ? [`Ha fet $${fet}$ abans que $${calia}$ perquè $${menys(d.a)}$ és el nombre més gran.`] : []),
+                // només si de debò és el nombre més gran de la línia: la frase no ha de dir res fals dels nombres
+                ...(d.gran ? [`Ha fet $${fet}$ abans que $${calia}$ perquè $${menys(d.a)}$ és el nombre més gran.`] : []),
             ],
         };
     },
@@ -454,9 +456,8 @@ const PERQUE = {
             dolentes: [
                 `S'ha equivocat calculant $${fet}$.`,
                 `Ha fet $${fet}$ abans que $${calia}$, i les restes sempre van abans que les sumes.`,
-                // només si el primer nombre de la resta és el primer de la línia
-                ...(d.primer ? [`Ha fet $${fet}$ abans que $${calia}$, però havia de començar per la resta perquè el $${menys(d.a)}$ va en primer lloc.`] : []),
-                `Ha fet $${fet}$, però hauria d'haver fet $${opTxt(d.b, '−', d.c)}$.`,
+                // només si de debò és el nombre més gran de la línia. «Hauria d'haver fet b − c» no hi pot ser: a − b + c = a − (b − c)
+                ...(d.gran ? [`Ha fet $${fet}$ abans que $${calia}$, però havia de començar per la resta perquè el $${menys(d.a)}$ és el nombre més gran.`] : []),
                 `Ha restat $${calia}$, però després s'ha equivocat sumant el $${menys(d.c)}$.`,
             ],
         };
@@ -554,6 +555,8 @@ const PERQUE = {
         };
     },
 };
+/** Les frases de «Per què?» d'una errada: { bona, dolentes } (també per a les proves). */
+export const frasesPerque = (id, dades) => PERQUE[id](dades);
 
 // ---------- Per què una línia bona és bona (F1) ----------
 function perQueBona(abans, despres) {
@@ -725,7 +728,7 @@ function construeix(r, llavor, nivell, e0, linies, marques, compensades, resoluc
             const abans = linies[c.j - 1];
             return {
                 bona: pas(abans).E,
-                frases: PERQUE[c.id](c.res.dades),
+                frases: frasesPerque(c.id, c.res.dades),
                 expl: REGLES[c.id].expl(c.res.dades),
                 admet: E => valor(E) !== null && valor(E) !== valor(abans),
                 // la mateixa concepció errònia amb una altra part del pas feta (P5) i les altres regles a la mateixa línia

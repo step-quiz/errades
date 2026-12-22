@@ -29,6 +29,7 @@ export function creaTeclat({ contenidor, ex, cfg, S, ui, pinta }) {
     }
 
     function tecla(ev) {
+        if (ev.ctrlKey || ev.altKey || ev.metaKey) return; // les dreceres del navegador (Ctrl+0, Ctrl+2…) són del navegador
         if (!S.fi && S.fase === 'terme') return teclaTerme(ev);
         if (S.fi || S.fase !== 'busca') return;
         const k = ev.key,

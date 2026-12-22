@@ -38,7 +38,7 @@
  * ============================================================================
  */
 import { FRASES } from './frases-dades.js';
-import { menys, llista } from '../motor/util.js';
+import { menys, llista, apostrofa } from '../motor/util.js';
 
 // ---------- La paraula «membre» (el David, 27/11/2026) ----------
 export const PARAULES = {
@@ -252,14 +252,6 @@ export function render(plantilla, valors = {}) {
     t = t.replace(/\u0003([^\u0004]*)\u0004/g, (m, a) => '**' + a.replace(/\$/g, '**$**') + '**').replace(/\*\*\*\*/g, '');
     return apostrofa(t.replace(/ {2,}/g, ' ').trim());
 }
-/** «el $1$» → «l'$1$», «del $11$» → «de l'$11$», «al $1x$» → «a l'$1x$» (u i onze comencen per vocal; situacions,
- *  30/11/2026, D1). Només davant d'un 1 o un 11 que no continuen amb una altra xifra; el text del David no canvia. */
-const apostrofa = t =>
-    t.replace(/(^|[^\p{L}])(el|El|del|Del|al|Al) (\*\*)?\$(?=(?:1|11)(?!\d))/gu, (m, ab, art, neg = '') => {
-        const nou = { el: "l'", El: "L'", del: "de l'", Del: "De l'", al: "a l'", Al: "A l'" }[art];
-        return ab + nou + neg + '$';
-    });
-
 // ---------- Les situacions de cada regla ----------
 const entreP = n => (n < 0 ? '(' + menys(n) + ')' : String(n));
 /** Les fitxes d'una línia («+ 26», «− 7x») → els termes amb el signe enganxat («+26», «−7x»). */
@@ -271,6 +263,11 @@ function posicions(nom, fitxes, v) {
     D.forEach((f, j) => (v[`${nom}.dre.${j + 1}`] = terme(f)));
 }
 const COSTAT = { L: "de l'esquerra", R: 'de la dreta' };
+/** Ax = B: «hauria d'haver restat» només és fals si la resta no dona la solució (2x = 4: 4 − 2 = 2). */
+function restesFalses({ A, B }, conds) {
+    if (A * (B - A) !== B) conds.add('BmenysAfals');
+    if (A * (A - B) !== B) conds.add('AmenysBfals');
+}
 
 /**
  * La situació i els valors d'una errada: { sid, valors, conds }, o null si la regla
@@ -372,6 +369,9 @@ export function situacio(id, d, ctx) {
         case 'CALCUL': {
             const sid = { signe: 'CAL1', suma: 'CAL2', resta: 'CAL3' }[d.tipus];
             const altre = (d.altres && d.altres[0]) || null;
+            // «s'ha de revisar el signe» només és fals si el signe que ha escrit l'alumne és el bo
+            const negatiu = t => String(t).trim().startsWith('−');
+            if (d.bo === '0' || negatiu(d.mal) === negatiu(d.bo)) conds.add('signeBo');
             return { sid, conds, valors: { suma: d.expr, a: d.a, b: d.b, càlcul: altre, 'altre càlcul': altre, operació: d.expr, escrit: d.mal, costat: COSTAT[d.costat] } };
         }
         case 'OPERACIO_INVERSA': {
@@ -391,9 +391,11 @@ export function situacio(id, d, ctx) {
             return { sid: 'DUT', conds, valors: { a: menys(d.a), b: menys(d.b), c: menys(d.c) } };
         case 'COEFICIENT_OBLIDAT':
             if (Math.abs(d.A) !== Math.abs(d.B)) conds.add('AdiferentB');
+            restesFalses(d, conds);
             return { sid: 'CO', conds, valors: { A: menys(d.A), B: menys(d.B) } };
         case 'DIVISIO_SIGNE':
             if (Math.abs(d.A) !== Math.abs(d.B)) conds.add('AdiferentB');
+            if (d.A !== -1) conds.add('AnoMenys1'); // amb −x = B, multiplicar per −1 és un mètode bo
             return { sid: 'DS', conds, valors: { A: menys(d.A), 'A sense signe': String(Math.abs(d.A)), B: menys(d.B) } };
         case 'SUMA_ABANS_PRODUCTE': {
             const t = d.t,
@@ -413,6 +415,7 @@ export function situacio(id, d, ctx) {
             return { sid: 'CSP', conds, valors: { terme: T.ambSigne(d.t) } };
         case 'QUOCIENT_INVERTIT':
             conds.add('AdiferentB');
+            restesFalses(d, conds);
             return { sid: 'QI', conds, valors: { A: menys(d.A), B: menys(d.B), 'B menys A': `${menys(d.B)} − ${entreP(d.A)}`, 'B per A': `${menys(d.B)} · ${entreP(d.A)}` } };
     }
     return null;

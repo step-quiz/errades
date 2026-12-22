@@ -21,10 +21,10 @@
  *   sent un toc. Mentre es busca, el dit no desplaça la pàgina sobre les línies; la
  *   columna de l'esquerra (trama de punts) sí que la desplaça.
  * - Res no es mou sol: els missatges de la fase de buscar
- *   van a la columna de l'esquerra (pantalles ≥ 1000 px) o a una barra fixa a baix
+ *   van a la columna de l'esquerra (pantalles ≥ 760 px) o a una barra fixa a baix
  *   (més estretes; al mòbil també «Comprova»), per sobre del contingut.
  *   Tornar a tocar la línia triada = «Comprova». Després de pintar, 300 ms
- *   sense tocs. El «hover», només amb el ratolí (html.tacte).
+ *   sense tocs, i mantenir Enter premut només compta un cop. El «hover», només amb el ratolí (html.tacte).
  * - Feedback: xip d'intents i consigna
  *   de la fase d'ara (sense canviar l'alçada), un sol bloc sota la línia amb les
  *   respostes ja contestades a la vista, rètols i la demostració del traç (un cop
@@ -48,7 +48,7 @@
  * ============================================================================
  */
 import { nouEstat, selecciona, comprova, triaTerme, triaPerque, triaCorreccio, escriuAra, escriuCorreccio, capMes, mostraResposta, errades, punts, seleccionable, arrossega, intentsQueden } from './estat.js';
-import { esc, esTactil, puntPrincipalTactil } from './util.js';
+import { esc, esTactil, puntPrincipalTactil, escala } from './util.js';
 import { fm, parts, partsTxt, TEXTOS, TEXTOS_ETAPA2, textSolucio, txt, maj, llegible, textPla } from './llibreta-text.js';
 import { respostesFinal } from './llibreta-respostes.js';
 import { creaLlac } from './llibreta-llac.js';
@@ -65,6 +65,16 @@ if (typeof document !== 'undefined' && typeof addEventListener === 'function') {
     const arrel = document.documentElement;
     addEventListener('pointerdown', e => arrel.classList.toggle('tacte', e.pointerType !== 'mouse'), true);
     addEventListener('pointermove', e => e.pointerType === 'mouse' && arrel.classList.remove('tacte'), true);
+    // Amb Enter premut, el navegador repeteix la tecla: contestaria la pregunta que surt després, i la següent
+    addEventListener(
+        'keydown',
+        e => {
+            if (!e.repeat || e.key !== 'Enter') return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        },
+        true
+    );
 }
 const mm = q => (typeof matchMedia === 'function' ? matchMedia(q) : { matches: false, addEventListener() {}, removeEventListener() {} });
 /** Portàtils i tauletes: el missatge de la fase de buscar va a la columna de l'esquerra, al costat de la línia. */
@@ -120,8 +130,9 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             b = 0;
         lin.querySelectorAll('.ex > .ma').forEach(e => (a = Math.max(a, e.getBoundingClientRect().width)));
         lin.querySelectorAll('.ex > .mb').forEach(e => (b = Math.max(b, e.getBoundingClientRect().width)));
-        lin.style.setProperty('--ma', Math.ceil(a) + 'px');
-        lin.style.setProperty('--mb', Math.ceil(b) + 'px');
+        const z = escala(lin);
+        lin.style.setProperty('--ma', Math.ceil(a / z) + 'px');
+        lin.style.setProperty('--mb', Math.ceil(b / z) + 'px');
     }
 
     /** La consigna en dues files: què ha fet l'alumne fictici i, a sota, què ha de fer l'alumne. */
@@ -161,7 +172,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     /** La línia bona, amb la lletra del professor i el «=» a la mateixa vertical que els altres. */
     function correccio(bona) {
         const [ba, igual, bb] = partsTxt(bona);
-        return `<span class="corr ex" aria-label="Seria correcte d'aquesta manera: ${esc(llegible(bona))}"><span class="ma">${fm(ba)}</span><span class="t">${igual ? '=' : ''}</span><span class="mb">${fm(bb)}</span></span>`;
+        return `<span class="corr ex" role="img" aria-label="Seria correcte d'aquesta manera: ${esc(llegible(bona))}"><span class="ma">${fm(ba)}</span><span class="t">${igual ? '=' : ''}</span><span class="mb">${fm(bb)}</span></span>`;
     }
 
     /**
@@ -188,7 +199,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
     function solucioHTML() {
         const s = cfg.activitat === 'prioritat' || cfg.activitat === 'fraccions' ? '= ' + ex.solucio : ex.solucio;
         const [a, igual, b] = partsTxt(s);
-        return `<div class="fila solucio-f"><div class="cv"></div><div class="ln fora solucio-l" aria-label="${esc(textPla(textSolucio(cfg.activitat, ex.solucio)))}"><span class="n"></span><span class="corr ex"><span class="ma">${fm(a)}</span><span class="t">${igual ? '=' : ''}</span><span class="mb">${fm(b)}</span></span><span class="tags"></span></div><span class="r-marge" aria-hidden="true">${esc(TEXTOS_ETAPA2.solucio(cfg.activitat))}</span></div>`;
+        return `<div class="fila solucio-f"><div class="cv"></div><div class="ln fora solucio-l" role="img" aria-label="${esc(textPla(textSolucio(cfg.activitat, ex.solucio)))}"><span class="n"></span><span class="corr ex"><span class="ma">${fm(a)}</span><span class="t">${igual ? '=' : ''}</span><span class="mb">${fm(b)}</span></span><span class="tags"></span></div><span class="r-marge" aria-hidden="true">${esc(TEXTOS_ETAPA2.solucio(cfg.activitat))}</span></div>`;
     }
 
     function liniaHTML(i) {
@@ -291,11 +302,12 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
             /* res */
         }
         const r = lin.getBoundingClientRect(),
+            z = escala(lin),
             q = ts.map(t => t.getBoundingClientRect()),
-            x0 = Math.min(...q.map(b => b.left)) - r.left,
-            x1 = Math.max(...q.map(b => b.right)) - r.left,
-            y0 = Math.min(...q.map(b => b.top)) - r.top,
-            y1 = Math.max(...q.map(b => b.bottom)) - r.top;
+            x0 = (Math.min(...q.map(b => b.left)) - r.left) / z,
+            x1 = (Math.max(...q.map(b => b.right)) - r.left) / z,
+            y0 = (Math.min(...q.map(b => b.top)) - r.top) / z,
+            y1 = (Math.max(...q.map(b => b.bottom)) - r.top) / z;
         const cx = (x0 + x1) / 2,
             cy = (y0 + y1) / 2,
             rx = (x1 - x0) / 2 + 22,
@@ -349,7 +361,7 @@ export function creaLlibreta(contenidor, ex, cfg, { onAcaba, onCanvi, estat } = 
 <form class="escriu-fila" data-escriu><label class="vh" for="escrit">El terme correcte</label>
 <input id="escrit" class="escrit" type="text" autocomplete="off" spellcheck="false" inputmode="${esTactil() ? 'none' : 'text'}" placeholder="per exemple, ${T.exemple}">
 <button type="submit" class="b pri">Comprova</button></form>
-<div class="teclat${T.teclat.length === 12 ? ' t12' : ''}" aria-label="Teclat">${T.teclat
+<div class="teclat${T.teclat.length === 12 ? ' t12' : ''}" role="group" aria-label="Teclat">${T.teclat
                 .map(k => `<button type="button" class="b tk" data-k="${k}">${k}</button>`)
                 .join('')}</div></div>`;
         if (S.fase === 'corregeix')

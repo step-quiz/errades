@@ -811,7 +811,7 @@ export function frasesErrada(id, dades, { op, abans, malF, bonaF, terme }) {
 export const ambVariants = (perque, variants = {}) => perque.map(([t, b]) => (variants[t] ? [t, b, variants[t]] : [t, b]));
 /** Les explicacions de les altres opcions del professor (mètode i «trobar el valor»), si n'hi ha: { explV: { clau: text } }. */
 const ESTILS = { balanca: { metode: 'balanca' }, trobar: { aillar: 'trobar' }, 'balanca+trobar': { metode: 'balanca', aillar: 'trobar' } };
-function explVariants(regla, d, bona) {
+export function explVariants(regla, d, bona) {
     const base = regla.expl(d, bona),
         v = {};
     for (const [k, e] of Object.entries(ESTILS)) {

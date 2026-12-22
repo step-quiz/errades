@@ -33,5 +33,5 @@ jobs:
 
       - name: Prova del navegador
         run: |
-          npm install --no-save --no-package-lock playwright-core
+          npm install --no-save --no-package-lock playwright-core@1.66.1
           CHROME=/usr/bin/google-chrome node tests/navegador/prova.mjs

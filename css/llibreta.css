@@ -628,14 +628,6 @@ html:not(.tacte) .tb:hover {
     flex-wrap: wrap;
     justify-content: flex-end;
 }
-.tag {
-    font: 700 13px var(--lletra-ui);
-    padding: 2px 9px;
-    border-radius: 999px;
-    border: 1.5px solid var(--vora);
-    color: var(--text-suau);
-    white-space: nowrap;
-}
 .mk {
     font: 22px/1 var(--lletra-correccio);
     white-space: nowrap;
@@ -902,19 +894,24 @@ i {
     background: var(--paper);
 }
 
-/* Mode projector (?projector=1): tot més gran, perquè es llegeixi des del fons de l'aula; sense punts */
-html.projector .pagina {
-    zoom: 1.3;
+/* Mode projector (?projector=1): tot més gran, perquè es llegeixi des del fons de l'aula; sense punts. L'ampliació
+   màxima depèn de l'amplada; si les línies d'un exercici no hi caben, js/motor/activitat.js en posa una de més petita
+   (--ampliacio) */
+html.projector {
+    --ampliacio-max: 1.3;
 }
 @media (min-width: 1400px) {
-    html.projector .pagina {
-        zoom: 1.55;
+    html.projector {
+        --ampliacio-max: 1.55;
     }
 }
 @media (min-width: 1800px) {
-    html.projector .pagina {
-        zoom: 1.9;
+    html.projector {
+        --ampliacio-max: 1.9;
     }
+}
+html.projector .pagina {
+    zoom: var(--ampliacio, var(--ampliacio-max));
 }
 html.projector .rs-punts {
     display: none;

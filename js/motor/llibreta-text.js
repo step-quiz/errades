@@ -6,7 +6,7 @@
  *      js/motor/llibreta.js, que les reexporta, i js/motor/sessio.js).
  * ARQUITECTURA:
  * - fm(s): una expressió en HTML (fraccions {a|b} apilades, x en cursiva, potències 3^2, parèntesis alts a fraccions).
- * - txt(s): un text amb fórmules entre $…$ i **negreta**.
+ * - txt(s): un text amb fórmules entre $…$ i **negreta**. Hi posa els apòstrofs de l'1 i de l'11 («l'$1$»), i textPla també.
  * - parts(L) / partsTxt(s): els dos membres d'una línia (de fitxes o de text).
  * - llegible(s) i textPla(s): el text per al lector de pantalla («{35|x} = 5» → «35 partit per x igual a 5»).
  * - TEXTOS (per activitat), TEXTOS_ETAPA2 (consignes, etiquetes, rètols) i textSolucio(activitat, solucio), el text
@@ -15,7 +15,7 @@
  * DEPENDÈNCIES: js/motor/util.js.
  * ============================================================================
  */
-import { esc } from './util.js';
+import { esc, apostrofa } from './util.js';
 
 /** Marca els parèntesis que no són dins d'una fracció (\u0001(\u0002), perquè fm els posi en un <span class="pg">. */
 const marcaParentesis = s => {
@@ -91,7 +91,7 @@ export const textSolucio = (activitat, solucio) =>
     activitat === 'prioritat' || activitat === 'fraccions' ? `El resultat correcte és $${solucio}$.` : `La solució correcta és $${solucio}$.`;
 /** Un text amb fórmules entre $…$ i **negreta** (les frases de «Per què?»). */
 export const txt = s =>
-    String(s)
+    apostrofa(s)
         .split('$')
         .map((p, k) => (k % 2 ? `<span class="fx">${fm(p)}</span>` : esc(p).replace(/\n/g, '<br>')))
         .join('')
@@ -116,7 +116,7 @@ export const llegible = s =>
         .trim();
 /** Un missatge en text pla per a la regió aria-live: les fórmules ($…$) es llegeixen amb llegible(). */
 export const textPla = s =>
-    String(s)
+    apostrofa(s)
         .replace(/\*\*/g, '')
         .split('$')
         .map((p, k) => (k % 2 ? llegible(p) : p))

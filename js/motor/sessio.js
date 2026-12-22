@@ -7,6 +7,10 @@
  * ARQUITECTURA:
  * - iniciaSessio({ llibreta, progres, final, total, exemple, cfg }) on
  *   exemple(i) torna l'exemple i-èsim (0, 1, …) del generador de l'activitat.
+ * - Cada exercici es genera un sol cop i es desa sencer amb la sessió (exs): l'informe i el repàs parlen sempre dels
+ *   exercicis que l'alumne ha fet, i un exercici a mitges continua igual encara que entretant es publiqui una versió nova.
+ * - 🔄 (refresca, altre(i)) canvia només l'exercici d'ara, i només mentre és net: s'amaga, sense moure res, quan hi ha
+ *   algun intent gastat o alguna resposta equivocada (els esborraria), amb l'exercici acabat, al repàs i al final.
  * - Cada exemple (un «exercici», auditoria C11) s'acaba amb mostraSeguent() de
  *   js/comu/seguent.js, amb el títol «Exercici finalitzat» i els punts (C4): la
  *   llibreta es queda a la vista fins que l'alumne prem «Següent» (o Enter).
@@ -14,7 +18,7 @@
  * - Progrés (auditoria D2): un punt per exercici a la capçalera (fets plens, el d'ara
  *   amb un anell) i els punts guanyats; el text «Exercici n de N» només per al lector
  *   de pantalla.
- * - Sessió desada (auditoria E2): a cada canvi, la llavor, l'exercici, els resultats i
+ * - Sessió desada (auditoria E2): a cada canvi, la llavor, els exercicis, els resultats i
  *   l'estat de l'exercici a mig fer van a localStorage (clau = la pàgina i els
  *   paràmetres de l'adreça), vàlids 12 hores. En tornar a obrir la mateixa adreça
  *   (recarregar, pestanya descartada o tancada), es continua on era; també la
@@ -44,7 +48,6 @@ export const notaTxt = v => String(v).replace('.', ',');
 
 /** Quant de temps val una sessió desada (una jornada d'escola). */
 export const VIGENCIA_MS = 12 * 3600 * 1000;
-/** La clau de la sessió desada: la pàgina (sense «.html», que Cloudflare treu) i els paràmetres de l'adreça. */
 /**
  * La xifra de cada exercici al codi per al professor (auditoria 2 W1; el David, 28/11/2026). Al codi d'operacions,
  * 1, 2 o 3 és l'intent de l'encert i 4 una fallada; aquí: 10 punts → 1, 7–9 → 2, 1–6 → 3, 0 (li han ensenyat l'errada) → 4.
@@ -53,7 +56,26 @@ export const xifraResultat = p => (p >= PUNTS_MAX ? 1 : p >= 7 ? 2 : p >= 1 ? 3 
 /** Quants exercicis té el repàs «Repassa les que t'han costat» (W2, el David). */
 export const EXERCICIS_REPAS = 4;
 
-export const clauSessio = (loc = location) => 'errades-sessio:' + loc.pathname.replace(/\.html$/, '') + loc.search;
+const PREFIX = 'errades-sessio:';
+/** La clau de la sessió desada: la pàgina (sense «.html», que Cloudflare treu) i els paràmetres de l'adreça. */
+export const clauSessio = (loc = location) => PREFIX + loc.pathname.replace(/\.html$/, '') + loc.search;
+/** Treu les sessions caducades: cada enllaç diferent en deixa una, i ningú més no les esborraria. */
+export function netejaCaducades(ara = Date.now()) {
+    try {
+        for (const k of Object.keys(localStorage)) {
+            if (!k.startsWith(PREFIX)) continue;
+            let d = null;
+            try {
+                d = JSON.parse(localStorage.getItem(k));
+            } catch (e) {
+                /* no s'entén: també sobra */
+            }
+            if (!d || !(ara - d.t < VIGENCIA_MS)) localStorage.removeItem(k);
+        }
+    } catch (e) {
+        /* sense localStorage */
+    }
+}
 /**
  * Si l'alumne ja ha fet algun pas: un exercici acabat, la sessió acabada o alguna resposta a l'exercici d'ara (triar una
  * línia sense comprovar-la no compta). Només llavors es desa la sessió: obrir l'enllaç i marxar no la guarda, i qui
@@ -89,10 +111,21 @@ function esborra(clau) {
 
 /**
  * clau: on es desa la sessió (null: no es desa); llavor(): la llavor dels exemples, que també es desa;
- * desat: la sessió desada que s'ha de continuar (llegeixDesat), o null.
+ * desat: la sessió desada que s'ha de continuar (llegeixDesat), o null; altre(i): un altre exemple per a l'exercici i (🔄).
  */
-export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, onNova, clau = null, llavor = () => null, desat = null, nomTipus = () => '', codi = null, onRepas = null, torna = null, refresca = null }) {
+export function iniciaSessio({ llibreta, progres, final, total, exemple, altre = null, cfg, onNova, clau = null, llavor = () => null, desat = null, nomTipus = () => '', codi = null, onRepas = null, torna = null, refresca = null }) {
     const resultats = desat ? desat.resultats.slice(0, total) : [];
+    // (una sessió desada abans que s'hi desessin els exercicis no en porta: es tornen a generar)
+    const exs = desat && Array.isArray(desat.exs) ? desat.exs.slice(0, total).map(ex => (ex && Array.isArray(ex.linies) && ex.errades ? ex : null)) : [];
+    const enunciat = ex => lin(ex.linies[0]);
+    /** Un exercici per al lloc i. Si l'enunciat ja ha sortit en aquesta sessió (amb 🔄 pot passar), en busca un altre. */
+    function nouExercici(i, fes) {
+        const vistos = new Set(exs.filter(Boolean).map(enunciat));
+        let ex = fes(i);
+        for (let k = 0; altre && k < 10 && vistos.has(enunciat(ex)); k++) ex = altre(i);
+        return ex;
+    }
+    const exercici = i => exs[i] || (exs[i] = nouExercici(i, exemple));
     // W1: el codi per al professor (js/motor/codi-finestra.js, el d'operacions): es fa un sol cop, en acabar, i es desa
     let codiFet = (desat && desat.codi) || null;
     if (codi) {
@@ -101,6 +134,8 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
     }
     let actual = null,
         index = 0;
+    const net = S => !!altre && !!S && !S.fi && !S.errors && !S.fallades && !S.ajuda.length;
+    const posaRefresca = S => refresca && refresca.classList.toggle('amagat', !net(S));
 
     /** Els punts de progrés (D2): un per exercici, i els punts guanyats; el text sencer, per al lector de pantalla. */
     function posaProgres(acabada = false) {
@@ -117,7 +152,7 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
         if (actual) actual.destrueix();
         final.hidden = true;
         llibreta.hidden = false;
-        const ex = exemple(i);
+        const ex = exercici(i);
         index = i;
         posaProgres();
         actual = creaLlibreta(llibreta, ex, cfg, {
@@ -137,7 +172,10 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
                     onSeguent: () => (ultima ? acaba() : obre(i + 1)),
                 });
             },
-            onCanvi: S => desa(clau, { llavor: llavor(), i, resultats, S }),
+            onCanvi(S) {
+                desa(clau, { llavor: llavor(), i, resultats, S, exs });
+                posaRefresca(S);
+            },
         });
         // A partir del segon exemple (després de «Següent»), el focus va a la llibreta per poder seguir amb el
         // teclat; al primer no, perquè el navegador no hi dibuixi el contorn de focus en obrir la pàgina.
@@ -162,12 +200,13 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
         codiFet = null;
         if (codi) avisaCodiLlest(false);
         resultats.length = 0;
+        exs.length = 0;
         esborra(clau);
         if (typeof onNova === 'function') onNova();
         obre(0);
     }
     /** Els tipus d'errada dels exercicis que no han tingut 10 punts, sense repetir (W2). */
-    const tipusCostats = () => [...new Set(resultats.flatMap((p, i) => (p < PUNTS_MAX ? Object.values(exemple(i).errades || {}).map(e => e.tipus) : [])))];
+    const tipusCostats = () => [...new Set(resultats.flatMap((p, i) => (p < PUNTS_MAX ? Object.values(exercici(i).errades || {}).map(e => e.tipus) : [])))];
     const botons = (ambInforme = true) =>
         `<div class="acc final-acc">${ambInforme ? '<button type="button" class="b pri" id="informe">📋 Informe</button>' : ''}${
             onRepas && tipusCostats().length ? '<button type="button" class="b" id="repassa">🎯 Repassa les que t\'han costat</button>' : ''
@@ -193,7 +232,7 @@ export function iniciaSessio({ llibreta, progres, final, total, exemple, cfg, on
 
     /** Un exercici a l'informe: l'enunciat i, de cada errada, el tipus, la línia equivocada i la bona. */
     function itemInforme(i) {
-        const ex = exemple(i),
+        const ex = exercici(i),
             p = resultats[i],
             ks = Object.keys(ex.errades || {})
                 .map(Number)
@@ -248,6 +287,7 @@ ${botons(false)}</div>`;
         if (actual) actual.destrueix();
         actual = null;
         amagaSeguent();
+        posaRefresca(null);
         llibreta.hidden = true;
         const fets = resultats.reduce((s, r) => s + r, 0);
         const v = nota(fets, total);
@@ -256,7 +296,7 @@ ${botons(false)}</div>`;
             codiFet = generaCodi({ ...codi, sessions: 1, questions: total, nota10: v, resultats: resultats.map(xifraResultat) });
             avisaCodiLlest(true);
         }
-        desa(clau, { llavor: llavor(), fi: true, resultats, codi: codiFet });
+        desa(clau, { llavor: llavor(), fi: true, resultats, codi: codiFet, exs });
         final.hidden = false;
         final.innerHTML = `<div class="resum-final"><h2>Resum</h2>
 <div class="final-layout"><div class="final-summary"><ol class="resum">${resultats
@@ -269,18 +309,19 @@ ${botons()}</div>`;
         final.querySelector('#informe').focus({ preventScroll: true });
     }
 
-    // 🔄: l'exemple d'ara se substitueix per un altre (una llavor nova), encara que ja s'hi hagi fet algun pas; els
-    // exercicis acabats es queden
+    // 🔄: un altre exercici en lloc del d'ara; els altres es queden
     if (refresca)
         refresca.onclick = () => {
-            if (!final.hidden || torna) return;
-            if (typeof onNova === 'function') onNova();
-            amagaSeguent();
+            if (!net(actual && actual.estat)) return;
+            exs[index] = nouExercici(index, altre);
             obre(index);
-            desa(clau, { llavor: llavor(), i: index, resultats, S: null });
         };
     if (desat && (desat.fi || resultats.length >= total)) acaba();
-    else if (desat) obre(Math.min(desat.i ?? resultats.length, total - 1), desat.i === resultats.length - 1 || desat.i === resultats.length ? desat.S || null : null);
-    else obre(0);
+    else if (desat) {
+        // l'exercici a mitges continua on era si s'ha desat sencer; si no, torna a començar (els punts ja guanyats es queden)
+        const i = Math.min(desat.i ?? resultats.length, total - 1);
+        if (desat.S && exs[i] && (i === resultats.length - 1 || i === resultats.length)) obre(i, desat.S);
+        else obre(resultats.length);
+    } else obre(0);
     return { resultats };
 }

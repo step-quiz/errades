@@ -1,9 +1,9 @@
-# HANDOUT — cold-start brief for the next AI session (updated 2026-12-07)
+# HANDOUT — cold-start brief for the next AI session (updated 2026-12-22)
 
 You are taking over `step-quiz/errades` («Localitza l'errada»). Read in this order: this file, `CLAUDE.md` (hard
 rules), `docs/STATE.md` (what the project is today and what is open), `README.md` (files, parameters, generators,
 rule tables, template language). `docs/SPEC.md` is the original specification with the IDs of David's decisions;
-`docs/HISTORY.md` is the 25–28/11 log (historical, never authoritative). If a document and the code disagree, the
+`docs/HISTORY.md` holds the logs of what was done (historical, never authoritative). If a document and the code disagree, the
 code wins: fix the document.
 
 ## Working with David
@@ -15,7 +15,7 @@ code wins: fix the document.
   `claude/…` branch, starting from the latest `origin/main` (David may still edit files or upload ZIPs himself). Run the
   tests before every commit. Never write `[skip ci]`, `[ci skip]` or `[cf-pages-skip]` anywhere (Cloudflare Pages
   publishes every commit of `main`). Deleting files is now a normal `git rm` in the commit. The ZIP workflow
-  (`_uploads/`, `unzip-upload.yml`) still works if David prefers it for a given change.
+  (`_uploads/`, `unzip-upload.yml`) still works if David prefers it for a given change: do what he says each time.
 - Give upload, commit and test steps numbered, with copy-paste blocks, and explain what each one does.
 - Decisions: **only** with the multiple-choice dialog (≤ 4 questions, 2–4 options, the recommended one first with
   «(Recomanat)»). **≥ 5 points to decide → a review artifact** (categories, IDs, «Sí, fes-ho / No / Més endavant /
@@ -66,14 +66,12 @@ what was done only where he chose to (distributive, denominators, sign change, b
 `js/equacions/frases.js` (equations) or a `PERQUE` entry (order of operations), the taxonomy JSON, README and SPEC
 rows, tests. Only rules David asked for or real pupils' errors.
 
-## Where things stand (7/12/2026)
+## Where things stand (22/12/2026)
 
-- Three activities live (equations, order of operations, fractions with banks, decimals and negatives); audits 1 and 2
-  complete; every review artifact up to 30/11 is closed. David tests the site with pupils.
-- **Audit 3 («Auditoria integral», 7/12/2026)** is the open work: review artifact
-  https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc (slug `1c1739a9-3152-4499-85be-95df7914db97`; db `respostes/<id>` =
-  David's `{decisio, comentari}`, `rep/<id>` = Claude's replies, `general/general`). Stages 1, 2 (C1, C3), 2b (U2), 3a (P2) and 3c (end of an example, its own artifact) are done (README «Audit 3»);
-  the next stages are in `docs/STATE.md` («Open work», item 0). Reply in `rep/<id>` after each stage.
+- Three activities live (equations, order of operations, fractions with banks, decimals and negatives); audits 1, 2 and 3
+  complete. David tests the site with pupils.
+- **Audit 4** (22/12/2026): 30 of its 32 points approved and applied, delivered as a ZIP because he asked for one that day.
+  What only David can do, and what is open, is in `docs/STATE.md` («Open work»); the decisions, in `docs/SPEC.md` §10.
 - The day-by-day notes of the sessions of 29 and 30/11/2026 (fractions chapter, ZIP checks, artifact rounds) moved to
   `docs/HISTORY.md` («Sessions of 29–30/11/2026»): history only.
 - Artifacts made from a claude.ai chat cannot be read from a Claude Code session (404); those made here can.
@@ -85,7 +83,7 @@ rows, tests. Only rules David asked for or real pupils' errors.
   Tests that build lines by hand must use `am` for `{5|10}`-like fractions.
 - **N1 is about values:** not simplifying, a larger common denominator, `7,5/15`, reducing a sum before a product — none
   is an error. A rule whose wrong line has the same value is silently discarded by `candidates()`.
-- **A distractor must never be true:** e.g. «havia de multiplicar 1 per 6 i 5 per 4» is the correct method when the lcm
+- **A distractor must never be true**, not even with the numbers of one example (`tests/falses.test.js`): e.g. «havia de multiplicar 1 per 6 i 5 per 4» is the correct method when the lcm
   is the product; «havia de dividir numeradors i denominadors» is a valid way to divide fractions. Use conditions
   (`...(cond ? [frase] : [])`), and test them.
 - **Markdown tables:** `{a|b}` inside a table cell breaks the table; write `{a\|b}` (already done in README/SPEC).

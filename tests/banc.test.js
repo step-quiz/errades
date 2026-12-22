@@ -7,6 +7,7 @@ import { ok, informe } from './lib.js';
 import { encaixaBanc as encaixaMotor } from '../js/motor/banc.js';
 import { DESACTIVADES as DESACT_FR } from '../js/fraccions/generador.js';
 import { exempleSessio as sessioFr } from '../js/fraccions/pagina.js';
+import { exempleSessio as sessioEq } from '../js/equacions/pagina.js';
 
 const banc = JSON.parse(fs.readFileSync(new URL('../data/banc.json', import.meta.url), 'utf8')).exemples;
 const tipus = Object.keys(JSON.parse(fs.readFileSync(new URL('../data/errors.json', import.meta.url), 'utf8')));
@@ -57,17 +58,19 @@ for (const ex of bancFr) {
     ok([1, 2, 3, 4, 5].some(n => encaixaMotor(ex, n, true, DESACT_FR)), `${id}: no encaixa amb cap nivell`);
 }
 ok(!/undefined|NaN/.test(JSON.stringify(bancFr)), 'banc de fraccions: cap text amb undefined o NaN');
-// a la pàgina: més o menys 1 de cada 3, i sense repetir cap exemple fins que no han sortit tots
-for (const nivell of [1, 2, 3, 4, 5]) {
-    const delBanc = bancFr.filter(ex => encaixaMotor(ex, nivell, false, DESACT_FR));
-    const vistos = [];
-    for (let i = 0; i < 60; i++) {
-        const ex = sessioFr(i, { base: 4242 + nivell, nivell, noerrors: false, banc: bancFr });
-        if (ex.banc) vistos.push(ex.banc);
+// a la pàgina: més o menys 1 de cada 3, i cap no es repeteix dins d'una sessió (quan s'acaben, la resta surt del generador)
+for (const [act, sessio, exemples, desactivades] of [['equacions', sessioEq, banc, DESACTIVADES], ['fraccions', sessioFr, bancFr, DESACT_FR]])
+    for (const nivell of [1, 2, 3, 4, 5]) {
+        const hiEncaixen = exemples.filter(ex => encaixaMotor(ex, nivell, false, desactivades)).length;
+        let primers = 0;
+        for (let base = 0; base < 60; base++) if (sessio(0, { base: 4242 + 31 * base, nivell, noerrors: false, banc: exemples }).banc) primers++;
+        ok(primers > 8 && primers < 32, `${act}, nivell ${nivell}: ${primers} de 60 exercicis del banc (≈ 1 de 3)`);
+        const vistos = [];
+        for (let i = 0; i < 20; i++) {
+            const ex = sessio(i, { base: 4242 + nivell, nivell, noerrors: false, banc: exemples });
+            if (ex.banc) vistos.push(ex.banc);
+        }
+        ok(new Set(vistos).size === vistos.length && vistos.length <= hiEncaixen, `${act}, nivell ${nivell}: cap exemple del banc repetit en una sessió`);
     }
-    ok(vistos.length > 8 && vistos.length < 32, `fraccions, nivell ${nivell}: ${vistos.length} de 60 exercicis del banc (≈ 1 de 3)`);
-    const primers = vistos.slice(0, delBanc.length);
-    ok(new Set(primers).size === primers.length, `fraccions, nivell ${nivell}: cap exemple del banc repetit abans d'esgotar-los`);
-}
 console.log(`  ${bancFr.length} exemples al banc de fraccions`);
 informe('banc');

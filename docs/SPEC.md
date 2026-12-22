@@ -67,7 +67,7 @@ de l'anterior, encercla-la; si no n'hi ha cap, indica-ho.» (`js/motor/llibreta.
 | C4 | One error taxonomy file (`data/errors.json`, like `cb/errors.json`) before the pilot. |
 | I1 | David prefers a **new repository `step-quiz/errades`** → R7 (agent agrees). |
 | I2 | Pilot: first-degree equations; then fractions, then order of operations. |
-| I3 | Done (audit 2, W1, README «Audit 2», stage 4): verification code v2 with exercise codes `LE` / `LP`. Original plan: a new exercise code (proposed `LE`, free in `operacions/js/exercise-codes.js`). |
+| I3 | Done (audit 2, W1, README «Teacher code, review and report»): verification code v2 with exercise codes `LE`, `LP` and `LF`. Original plan: a new exercise code (proposed `LE`, free in `operacions/js/exercise-codes.js`). |
 | I4 | Projector mode (teacher projects, class discusses, teacher taps), later (stage 4). |
 
 ## 3. Round 2 decisions (2026-11-25)
@@ -237,12 +237,12 @@ més curtes», C1–C8; audit P3).
 | 4 | two errors, announced |
 | 5 | one or two, not announced (with `noerrors=1`: zero to two); compensating pairs allowed |
 
-Parameters (`js/motor/parametres.js`, both activities; the index sets every one): `nivell`, `noerrors` (R5),
+Parameters (`js/motor/parametres.js`, the three activities; the index sets every one): `nivell`, `noerrors` (R5),
 `escriu`, `encercla` (R3; absent = circle on touch screens, tap with a mouse), `totaloperations`, `maxintents`
 (default 3), `llavor` (same examples for everyone), `membre` (equations only: membre, costat, banda or part, the
 word used in the «Per què?» sentences), `metode` (transposicio | balanca), `aillar` (aillar | trobar), `noms` (0/1)
 (equations only: the teacher's style, artifact «Les frases de les equacions: com parla el professor», M1–M4, V3, V4,
-10/12/2026; one method for every step). Not yet: `totalsessions`, `fixed`, verification code (stage 3).
+10/12/2026; one method for every step). Not implemented: `totalsessions`, `fixed`. The verification code is done (README «Teacher code, review and report»).
 
 ## 7. Interaction (as prototyped)
 
@@ -296,3 +296,30 @@ word used in the «Per què?» sentences), `metode` (transposicio | balanca), `a
 - State machine: ladder (1st/2nd/3rd miss), scoring floor, phases, two-error flow, unannounced flow.
 - Lasso geometry: enclosed term, two-line ambiguity, too-small stroke, open underline.
 - Browser smoke test (Playwright, 1366×768 and 360×740 touch): a full example by tap, by keyboard and by lasso.
+
+## 10. Audit 4 (22/12/2026)
+
+Review artifact «Auditoria tècnica d'errades» (`docs/STATE.md`, «Open work» 2). David approved every point below as
+proposed, without comments; G1 (switching GitHub Pages off) and G4 (hiding the internal files) he rejected.
+
+| ID | Decision, as built |
+|---|---|
+| B1, R2, R4 | The session keeps its examples whole (`exs`), generated once each. 🔄 changes only the current one; the report and the review use the examples the pupil did; a new version of the site does not break an example in progress; the report does not generate anything again |
+| B2, B5, J1 | 🔄 is hidden, keeping its place: in the review, on the final screen, when the example is finished, and once an attempt has been spent or an answer was wrong |
+| B3, B6 | Projector: pixels are divided by the zoom (`escala()`); the zoom also depends on the height, so every line can be seen |
+| B4, B7 | A held Enter counts once; Ctrl, Alt and ⌘ combinations belong to the browser |
+| B8 | The index remembers its whole form while the tab is open |
+| J2 | With «Iguals per a tothom», no 🔄, and «Tornar a jugar» repeats the same examples |
+| J3 | `escriu=1`: an empty box is not an answer: «Escriu el terme abans de comprovar.» |
+| M1, M4 | `SUMA_ABANS_RESTA`: «hauria d'haver fet b − c» removed (it is true); «va en primer lloc» became «és el nombre més gran», only when it is the largest number of the line (also in `ESQUERRA_DRETA`) |
+| M2 | `NUMERADORS_IGUALS` with wholes written `{n\|1}`: two other false sentences |
+| M3, M5, M9 | Conditions that keep the distractors false (`docs/STATE.md`, «Per què?» sentences) |
+| M6 | The explanations of the equations bank follow the teacher's style |
+| M7 | «l'1», «l'11» in every text; brackets around a negative second number |
+| M8 | A bank example never appears twice in a session |
+| R1 | A notice with a button when something cannot be loaded, also a bank |
+| R3 | `modulepreload` lists in the activity pages |
+| G2 | The tests are the build command of Cloudflare Pages: a commit that fails them is not published |
+| G3 | `404.html` |
+| G5 | `unzip-upload.yml` checks the whole ZIP before writing anything |
+| D1–D3 | Logs moved to `docs/HISTORY.md`; tests for the false sentences, an independent recalculation, and one browser check per bug; small clean-up |

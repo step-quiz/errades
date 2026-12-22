@@ -533,27 +533,36 @@ const PERQUE = {
             bona: `Ha sumat correctament els numeradors, però el denominador havia de continuar sent $${d.d}$.`, // C2 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè quan sumem fraccions sumem els numeradors i també els denominadors.', // E2-3
-                `S'ha equivocat perquè els denominadors s'han de multiplicar: $${Array(d.k).fill(d.d).join(' · ')} = ${d.d ** d.k}$.`, // E2-4 (el David; «perquè», 29/11)
+                // E2-4 (el David): no quan el producte és el denominador bo (1 · 1) o el que ja ha escrit l'alumne (2 · 2 = 2 + 2)
+                ...(d.d !== 1 && d.d ** d.k !== d.d * d.k ? [`S'ha equivocat perquè els denominadors s'han de multiplicar: $${Array(d.k).fill(d.d).join(' · ')} = ${d.d ** d.k}$.`] : []),
                 "S'ha equivocat perquè, quan els denominadors són iguals, s'han de multiplicar els numeradors.", // E2-6
             ],
         };
     },
     NUMERADORS_IGUALS(d) {
         const suma = llista(d.canviades.map(c => `$${c.n} + ${d.m - c.d}$`));
+        // Un enter escrit {n|1}: multiplicar el numerador pel denominador nou és justament el que calia fer. I amb {1|1},
+        // sumar-hi el mateix nombre també dona el numerador bo. En aquests casos, unes altres frases, falses sempre.
+        const sumaBona = d.canviades.every(c => c.n === c.d);
+        const multiplicaBo = d.canviades.every(c => c.d === 1);
+        const perEnters = [
+            "S'ha equivocat perquè les fraccions amb denominadors diferents no es poden sumar.",
+            'És correcte, perquè per sumar fraccions només cal que tinguin el mateix denominador.',
+        ];
         // amb una sola fracció canviada, en singular (els textos de l'artifact són en plural)
         if (d.canviades.length === 1)
             return {
                 bona: `El denominador comú és $${d.m}$, però el numerador de $${fr(d.canviades[0].n, d.canviades[0].d)}$ ha de ser $${(d.canviades[0].n * d.m) / d.canviades[0].d}$.`, // C3 (el David, 30/11)
                 dolentes: [
-                    `Ha canviat el denominador per $${d.m}$, però havia de sumar el mateix nombre al numerador: ${suma}.`, // E3-5
-                    `S'ha equivocat perquè, si el denominador canvia, el numerador s'ha de multiplicar per $${d.m}$.`, // E3-6
+                    ...(sumaBona ? [] : [`Ha canviat el denominador per $${d.m}$, però havia de sumar el mateix nombre al numerador: ${suma}.`]), // E3-5
+                    ...(multiplicaBo ? perEnters : [`S'ha equivocat perquè, si el denominador canvia, el numerador s'ha de multiplicar per $${d.m}$.`]), // E3-6
                 ],
             };
         return {
             bona: `El denominador comú és $${d.m}$, però els numeradors de ${llista(d.canviades.map(c => `$${fr(c.n, c.d)}$`))} han de ser ${llista(d.canviades.map(c => `$${(c.n * d.m) / c.d}$`))}.`, // C3 (el David, 30/11)
             dolentes: [
-                `Ha canviat els denominadors per $${d.m}$, però havia de sumar el mateix nombre als numeradors: ${suma}.`, // E3-5
-                `S'ha equivocat perquè, si els denominadors canvien, els numeradors s'han de multiplicar per $${d.m}$.`, // E3-6
+                ...(sumaBona ? [] : [`Ha canviat els denominadors per $${d.m}$, però havia de sumar el mateix nombre als numeradors: ${suma}.`]), // E3-5
+                ...(multiplicaBo ? perEnters : [`S'ha equivocat perquè, si els denominadors canvien, els numeradors s'han de multiplicar per $${d.m}$.`]), // E3-6
                 // E3-7: només amb dues fraccions i si el m.c.m. no és el producte (si ho és, seria el que cal fer)
                 ...(d.ds.length === 2 && d.m !== d.ds[0] * d.ds[1] ? [`Ha canviat els denominadors per $${d.m}$, però havia de multiplicar $${d.ns[0]}$ per $${d.ds[1]}$ i $${d.ns[1]}$ per $${d.ds[0]}$.`] : []),
             ],
@@ -575,7 +584,8 @@ const PERQUE = {
             bona: `Ha deixat el denominador $${d.d}$, però hauria d'haver escrit $${d.d * d.d}$.`, // C5 (el David, 30/11)
             dolentes: [
                 'És correcte, perquè quan els denominadors són iguals es deixa el mateix denominador.', // E8-3
-                `S'ha equivocat perquè els denominadors es sumen: $${d.d} + ${d.d} = ${2 * d.d}$.`, // E8-4 (el David)
+                // E8-4 (el David): no amb denominador 2, perquè 2 + 2 = 2 · 2 és el denominador bo
+                ...(d.d !== 2 ? [`S'ha equivocat perquè els denominadors es sumen: $${d.d} + ${d.d} = ${2 * d.d}$.`] : []),
                 "S'ha equivocat perquè les fraccions amb el mateix denominador no es poden multiplicar.", // E8-6
             ],
         };
@@ -633,12 +643,13 @@ const PERQUE = {
         };
     },
     ESQUERRA_DRETA(d) {
-        const fet = `${d.a} ${d.o} ${d.b}`;
+        const op2 = t => (String(t).startsWith('−') ? `(${t})` : t); // el segon nombre d'una operació, si és negatiu, amb parèntesis
+        const fet = `${d.a} ${d.o} ${op2(d.b)}`;
         return {
             bona: `Ha fet $${fet}$, però ${nomOp(d.m)} va abans que ${nomOp(d.o)}.`, // C8 (el David, 30/11)
             dolentes: [
                 `S'ha equivocat perquè havia de començar per ${nomOp(d.o)}.`, // E15-3 (el David)
-                `Ha fet $${fet}$, i havia de fer primer $${d.a} ${d.m} ${d.c}$.`, // E15-7
+                `Ha fet $${fet}$, i havia de fer primer $${d.a} ${d.m} ${op2(d.c)}$.`, // E15-7
             ],
         };
     },

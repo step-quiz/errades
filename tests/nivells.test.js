@@ -48,8 +48,12 @@ for (const nivell of [1, 2, 3, 4, 5])
 const delBanc = perPagina(generaExemple({ llavor: 99, nivell: 1, errades: 1 }));
 let delBancN = 0;
 const mateix = (a, b) => JSON.stringify(a.linies) === JSON.stringify(b.linies);
-for (let i = 0; i < 600; i++) if (mateix(exempleSessio(i, { base: 5, nivell: 1, noerrors: false, tipus: TIPUS, banc: [delBanc] }), delBanc)) delBancN++;
+for (let base = 0; base < 600; base++) if (mateix(exempleSessio(0, { base, nivell: 1, noerrors: false, tipus: TIPUS, banc: [delBanc] }), delBanc)) delBancN++;
 ok(delBancN > 150 && delBancN < 250, `banc: n'hauria de sortir 1 de cada 3 (${delBancN} de 600)`);
+// quan s'han acabat els del banc, la resta de la sessió surt del generador: cap no es repeteix
+let repetits = 0;
+for (let i = 0; i < 60; i++) if (mateix(exempleSessio(i, { base: 5, nivell: 1, noerrors: false, tipus: TIPUS, banc: [delBanc] }), delBanc)) repetits++;
+ok(repetits === 1, `l'únic exemple del banc surt un sol cop en una sessió (${repetits})`);
 ok(exempleSessio(0, { base: 5, nivell: 4, noerrors: false, tipus: TIPUS, banc: [delBanc] }) !== delBanc || false, 'un exemple d\'una errada no surt al nivell 4');
 let n4 = 0;
 for (let i = 0; i < 100; i++) if (mateix(exempleSessio(i, { base: 5, nivell: 4, noerrors: false, tipus: TIPUS, banc: [delBanc] }), delBanc)) n4++;

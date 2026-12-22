@@ -20,34 +20,38 @@ Status: stages 1, 2 and 5 (lasso), the order-of-operations part of stage 7 and s
 done (see [`docs/STATE.md`](docs/STATE.md)). Three activities with the same engine and the same levels 1–5 (one or two
 errors, announced or not, compensating pairs, error-free examples with `noerrors=1`, a term phase at every level):
 **first-degree equations** (`equacions.html`, plus a curated bank `data/banc.json`) and **order of operations**
-(`prioritat.html`, generated only) and **operations with fractions** (`fraccions.html`, generated only; code `LF`
-not yet known to `operacions`). The index (`index.html`) chooses the activity and every URL parameter.
+(`prioritat.html`, generated only) and **operations with fractions** (`fraccions.html`, plus the bank
+`data/banc-fraccions.json`). The three give the teacher a verification code (`LE`, `LP`, `LF`) that the analyser of
+`operacions` reads. The index (`index.html`) chooses the activity and every URL parameter.
 
 ## Files
 
 | Path | Role |
 |---|---|
-| `index.html`, `js/index.js`, `css/index.css` | Index and link generator for teachers: one narrow panel of «label | select» rows (like `operacions`). Activity (`pagina()`; the other rows stay hidden until one is chosen), level (short labels, `NIVELLS`; only level 2 depends on the activity), examples (1–10), attempts (1–5), «Repartiment» (different per pupil / same for everyone → `llavorNova()` seed), gesture, `noerrors`, `escriu`, «Frases» (equations only: a pop-up window with «Paraula» `membre`, «Mètode» `metode`, «Incògnita» `aillar`, «Nombres» `noms` and live example sentences), «Nombres negatius» (`negatius`, fractions only, P7). Next to «Obre», «Projecta» opens the same link with `projector=1`. The teacher's preferences of the second block, «Marcar la línia», «Sense errada», «Correcció», «Nota final», the four «Frases» options and «Nombres negatius» (`PREFERENCIES`: `encercla`, `noerrors`, `escriu`, `nota`, `membre`, `metode`, `aillar`, `noms`, `negatius`), are saved **per activity** in `localStorage` (`errades-preferencies` = `{equacions: {…}, prioritat: {…}, fraccions: {…}}`) on each change, and restored when that activity is chosen (an activity never saved gets the defaults), with no expiry; activity, level, examples, attempts and «Repartiment» are not (David, 10/12/2026). Header: the icon left of the title on one row (`.cap`). Everything fits without vertical scrolling down to 650 px of viewport height (`@media (max-height: 760px)` compacts it; browser test). The help line `#act-ajuda` is empty by default and shows a field's `data-ajuda` only while the pointer is over its row or it has the focus (cleared on `pointerout` / `focusout`); its two lines stay reserved, so nothing moves (David, 10/12/2026). Hidden rows need `.fila-sel[hidden] { display: none }` (`display: grid` would win). `enllac()` is pure (tested; the test also reads the link back with `llegeixParametres`). |
+| `index.html`, `js/index.js`, `css/index.css` | Index and link generator for teachers: one narrow panel of «label | select» rows (like `operacions`). Activity (`pagina()`; the other rows stay hidden until one is chosen), level (short labels, `NIVELLS`; only level 2 depends on the activity), examples (1–10), attempts (1–5), «Repartiment» (different per pupil / same for everyone → `llavorNova()` seed), gesture, `noerrors`, `escriu`, «Frases» (equations only: a pop-up window with «Paraula» `membre`, «Mètode» `metode`, «Incògnita» `aillar`, «Nombres» `noms` and live example sentences), «Nombres negatius» (`negatius`, fractions only, P7). Next to «Obre», «Projecta» opens the same link with `projector=1`. The teacher's preferences of the second block, «Marcar la línia», «Sense errada», «Correcció», «Nota final», the four «Frases» options and «Nombres negatius» (`PREFERENCIES`: `encercla`, `noerrors`, `escriu`, `nota`, `membre`, `metode`, `aillar`, `noms`, `negatius`), are saved **per activity** in `localStorage` (`errades-preferencies` = `{equacions: {…}, prioritat: {…}, fraccions: {…}}`) on each change, and restored when that activity is chosen (an activity never saved gets the defaults), with no expiry; activity, level, examples, attempts and «Repartiment» are not (David, 10/12/2026). While the tab is open, the whole form, seed included, is also kept in `sessionStorage` (`CLAU_FORMULARI`) and put back on load: going back from an activity or reloading, the browser alone restored only part of it. Header: the icon left of the title on one row (`.cap`). Everything fits without vertical scrolling down to 650 px of viewport height (`@media (max-height: 760px)` compacts it; browser test). The help line `#act-ajuda` is empty by default and shows a field's `data-ajuda` only while the pointer is over its row or it has the focus (cleared on `pointerout` / `focusout`); its two lines stay reserved, so nothing moves (David, 10/12/2026). Hidden rows need `.fila-sel[hidden] { display: none }` (`display: grid` would win). `enllac()` is pure (tested; the test also reads the link back with `llegeixParametres`). |
 | `css/peu.css`, `vendor/img/cc-by-nc-sa.svg`, `icon.png` | Footer (author, school, licences; same look as `operacions`) on every page: on the index a floating pill; on the three activity pages the same markup with `.peu-flux`, static at the end of the content, so it never covers the notebook or the «Següent» band (David, 9/12/2026; `banc-errors.html` is the frozen survey record and stays as it is); self-hosted CC badge (a redraw: no third-party requests), and the sneaker logo that links to `https://step-quiz.net/`. |
 | `js/motor/parametres.js` | URL parameters shared by the three activities (`llegeixParametres`, `encerclaDe`, `llavorNova`; re-exports `esTactil`). |
-| `js/motor/activitat.js` | What every activity page does (audit 2, C1): `engega({ activitat, taxonomia, dades, exemple })` reads the URL, loads the JSON files (all awaited; a missing one is `null`, the page still runs), restores the saved session, writes the header (`capcalera`) and starts the session; `llavorExercici(base, i)` = base + i·7919; `exempleGenerat(generador, nivell, noerrors, llavor)` (falls back to non-compensating errors). Each page is then only «what is example i». |
+| `js/motor/activitat.js` | What every activity page does (audit 2, C1): `engega({ activitat, taxonomia, dades, exemple })` reads the URL, loads the JSON files (all awaited, two tries of at most 10 s; without the taxonomy the page still runs; without a bank it stops with the load notice, because it would give other exercises than the rest of the class), deletes the expired sessions, restores the saved session, writes the header (`capcalera`) and starts the session; `llavorExercici(base, i)` = base + i·7919; `exempleGenerat(generador, nivell, noerrors, llavor)` (falls back to non-compensating errors). Each page is then only «what is example i». |
 | `js/motor/util.js` | Small shared helpers (C4): `esc`, `menys`, `llista`, `mcd`, `mcm` («a, b i c»), `esTactil` (`any-pointer: coarse`: lasso and on-page keypad) and `puntPrincipalTactil` (`pointer: coarse`: only to avoid focusing the typing field, which would open the system keyboard). |
 | `fraccions.html`, `js/fraccions/pagina.js` | The operations-with-fractions activity (bank `data/banc-fraccions.json` since 30/11/2026, B1/B2), same shape as `prioritat.html`. The notebook gets the classes `.prioritat` (centred «= expression» lines) and `.fraccions` (taller lines, A10). |
 | `prioritat.html`, `js/prioritat/pagina.js` | The order-of-operations activity (no bank): only `exempleSessio()` (pure, tested) and the `engega` call. Levels: `js/motor/nivells.js` (`forma` 1 = level 1, 2 = levels 2–5). |
 | `js/prioritat/generador.js` | **Pure, seeded generator** of order-of-operations examples (expression lists, the pupil's procedure, mal-rules, all texts including the «Per què?» sentences in `PERQUE`, `valida()`). |
 | `js/motor/generacio.js` | The generation loop shared by the order-of-operations and fractions generators (C1 of audit 3): `creaGenerador(A)` (statement, candidate errors with `candidates()`, retries, compensating pairs, `valida`) with per-activity hooks, `construeixExemple()` (the `perPagina()` example from the lines and marks), `validaCalcul()` and `notaCalcul()`; helpers `ADD`, `MUL`, `cadenes`, `nomOp`, `injecta`. Each generator ends with its `ACTIVITAT` object and `generaExemple = creaGenerador(ACTIVITAT)`. Same random-call order as before: same seeds, same examples (`tests/empremta.test.js`). Equations keep their own loop (different shape: two members, the sentence editor). |
 | `data/errors-prioritat.json` | Order-of-operations taxonomy. Keys = its `REGLES`. |
-| `js/fraccions/generador.js` | **Pure, seeded generator** of operations-with-fractions examples (chapter 3, stage 1 of 3, 29/11/2026; no page yet): exact rationals, the pupil's procedure, the mal-rules David approved, all texts (`PERQUE`, `expl`, correct-line texts), `valida()`. See «Operations with fractions». |
+| `js/fraccions/generador.js` | **Pure, seeded generator** of operations-with-fractions examples (chapter 3): exact rationals, the pupil's procedure, the mal-rules David approved, all texts (`PERQUE`, `expl`, correct-line texts), `valida()`. See «Operations with fractions». |
 | `data/errors-fraccions.json` | Fractions taxonomy. Keys = its `REGLES`. |
 | `eines/resolucio-banc.mjs` | Adds `resolucio` (the correct resolution shown in the report) to `data/banc.json` and `data/banc-fraccions.json`: parses each statement, solves it with the activity's generator (fractions: with or without writing wholes as {n|1}, whichever matches the pupil's lines). `--prova` writes nothing. |
+| `js/avis-carrega.js` | Load notice: «No s'ha pogut carregar l'activitat.» and the button «Torna-ho a provar», when a module or a bank does not load or nothing has started after 20 s. A classic script on purpose (if one module fails, none runs), placed just before the module; `window.avisCarrega.mostra()` / `.treu()`. |
+| `404.html` | What Cloudflare Pages serves, with status 404, for an unknown address (without it, the teachers' index). Root-relative links. |
+| `eines/precarrega.mjs` | Writes in the three activity pages the list of modules they load (`<link rel="modulepreload">`), so the browser asks for all of them at once instead of in five rounds. Run it after adding, removing or moving a module; `tests/precarrega.test.js` fails otherwise. |
 | `eines/fraccions-mostra.mjs` | Writes the self-contained review page of 30 generated fraction examples (`node eines/fraccions-mostra.mjs out.html`), published as a claude.ai review artifact (never on the public site). |
 | `js/motor/llac.js` | Pure lasso geometry (R3): `avalua(points, lines)` → `{ linia, termes }` or `{ torna }`. |
 | `equacions.html`, `js/equacions/pagina.js` | The first-degree equations activity: `exempleSessio()` (pure, tested: bank or generator, see the `data/banc.json` row) and the `engega` call (`data/errors.json`, `data/banc.json`). |
 | `js/motor/nivells.js` | What each level means in the three activities (`parametres`: statement form, number of errors, compensating pairs, announced or not) and the only table of level labels (`NIVELLS[activitat][n]` = `{ index, errades, detall }`, C2), used by the index and by `capcalera(activitat, nivell, noerrors)`: «Nivell 1 · una errada, sense parèntesis»; with `noerrors=1` the count is not said (P12): «Nivell 1 · sense parèntesis · pot ser que no hi hagi cap errada». Pure. |
 | `js/motor/atzar.js`, `js/motor/exemple.js` | Shared by both generators: the seeded randomness (`creaAtzar`, `enter`, `tria`, `barreja`, `signe`) and the common scaffolding (C3): «Per què?» options (`DISTRACTORS_PERQUE` = 2, `opcionsPerque`), «Corregeix-la» options (`opcionsCorregeix`: other rules first, then retouched lines, same random-call order as before), `termesEquivocats`, `NOMS` (the 32 fictitious pupils David chose, many origins; `tria(r, NOMS)` per example), `triaPonderada`, `frasaCorrecta`, `notaCompensades`, `problemesErrada` (the checks of `valida()` common to both), `perPagina`. Pure. |
-| `js/motor/banc.js` | Shared by equations and fractions (30/11/2026): `encaixaBanc(ex, nivell, noerrors, desactivades)` (number of errors, statement form, no deactivated rule), `PROPORCIO_BANC` = 1/3, `exempleDelBanc(i, …)` (the seeded no-repeat deck, below; `null` when exercise i comes from the generator). Pure. |
+| `js/motor/banc.js` | Shared by equations and fractions (30/11/2026): `encaixaBanc(ex, nivell, noerrors, desactivades)` (number of errors, statement form, no deactivated rule), `PROPORCIO_BANC` = 1/3, `exempleDelBanc(i, …)` (the seeded no-repeat deck, below; `null` when exercise i comes from the generator, also once the deck has run out). Pure. |
 | `js/equacions/nivells.js` | Equations only: `encaixaBanc` bound to the equations' `DESACTIVADES` (logic in `js/motor/banc.js`), `PROPORCIO_BANC`. Pure. |
-| `data/banc.json` | Curated examples approved by David (R6), in `perPagina()` format, each with `banc: "lot1-B05"` (batch and card id of the review artifact); about 1 example in 3 comes from here when one fits the level. Within a session the bank examples are dealt from a seeded shuffled deck (`exempleDelBanc` in `js/motor/banc.js`: no repeats until the deck runs out), and the «Per què?» sentences and «Corregeix-la» options of each bank example are shuffled with the example's own seed (audit 2, E1). `tests/banc.test.js` checks their structure. |
+| `data/banc.json` | Curated examples approved by David (R6), in `perPagina()` format, each with `banc: "lot1-B05"` (batch and card id of the review artifact); about 1 example in 3 comes from here when one fits the level. Within a session the bank examples are dealt from a seeded shuffled deck (`exempleDelBanc` in `js/motor/banc.js`: never repeated; when the deck runs out, the rest of the session comes from the generator), and the «Per què?» sentences and «Corregeix-la» options of each bank example are shuffled with the example's own seed (audit 2, E1). `tests/banc.test.js` checks their structure. |
 | `data/banc-fraccions.json` | Fractions bank (David, B1/B2, 30/11/2026): lot 1 = the 30-example sample M01–M30 he approved on 30/11/2026 (`banc: "mostra-M01"`…), written by `node eines/fraccions-mostra.mjs out.html --banc`. Same dealing as the equations bank (1 in 3, no repeats in a session). Checked in `tests/banc.test.js`. |
 | `js/equacions/generador.js` | **Pure, seeded generator** of erroneous examples (exact rationals, the pupil's procedure, mal-rules, explanations and correct-line texts, `valida()`). The «Per què?» sentences come from `frases.js` (`frasesErrada`). |
 | `js/equacions/frases.js` | Pure: the «Per què?» sentences of David's sentence editor. Template renderer (`render`: markers, `$…$`, fractions, `\bold`, `\oposite`, `\signe`, `\nosign`, position references, `[mal]`/`[bo]`, a negative value after an operator in brackets), the situation and marker values of each rule (`situacio`), sentence choice with conditions and reserves (`perque`), and the «membre» word (`posaParaula`, `exempleAmbParaula`). |
@@ -60,15 +64,15 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 | `js/motor/llibreta-text.js` | Pure text helpers of the notebook: texts per activity (`cfg.activitat`, `TEXTOS`, `TEXTOS_ETAPA2`, `textSolucio`); `parts()` splits a line («A = B», «= expr» or a statement without «=»); `^n` is drawn as an exponent; `fm()` wraps brackets outside fractions in `span.pg` (in the fractions activity `css/llibreta.css` makes them as tall as a stacked fraction, sample M11); `txt()` (`$…$`, `**bold**`), `llegible()` (lines in words for screen readers), `textPla()`. |
 | `js/motor/llibreta-llac.js`, `js/motor/llibreta-teclat.js` | The notebook's lasso strokes (`creaLlac`: pointer events → `avalua()` of `llac.js` → `marcaLlac`) and keyboard (`creaTeclat`: arrows, Enter, Escape, the term cursor). Both get `{ contenidor, ex, cfg, S, ui, pinta }` from `creaLlibreta`; `ui` holds the little state they share with it (`tsel`, `ignoraClic`). |
 | `js/motor/codi-verificacio.js`, `js/motor/codi-finestra.js`, `css/codi.css` | Identical copies of `operacions` (audit 2, W1): the v2 verification code (`construeixCodiV2`, control letter) and the fixed «Codi» icon with its window (`posaIconaCodi`, `generaCodi`, `obreFinestraCodi`). Keep them identical to operacions (and cb); `tests/codi.test.js` checks the fixed vectors. The variables `css/codi.css` needs (`--panel-bg`, `--text-main`…) are aliases in `css/tokens.css`; the header leaves room for the icon (`css/pagina.css`). |
-| `js/motor/sessio.js` | A session of N examples: progress dots in the header (one per example; the text «Exercici n de N · p punts» only for screen readers), «Següent» band, final screen like the one of `operacions` (audit E3): «Resum», one line per example with its points, «La nota és: 7,5 / 10», a trophy, «📋 Informe» (correct examples = 10 points, and the rest; each with its statement and, for each error, its type — `nomTipus`, from `data/errors.json` / `data/errors-prioritat.json` — the wrong line struck and the right one in the teacher's pen, and a folded «Veure la resolució correcta» (`<details>`, no JS: two columns, «Com ho ha fet …» = the pupil's lines with the wrong ones struck, and «La resolució correcta» = `ex.resolucio`; stacked under 560 px; audit 3, P2); R1 colours, no green or red) and «🔄 Tornar a jugar» (with a confirmation, as in `operacions`; no «Copiar codi» until the verification code, project stage 3). Saves the session in `localStorage` (`clauSessio()`: page + URL parameters; valid 12 h, `VIGENCIA_MS`): seed, example, results and the state of the example in progress (`onCanvi` of `creaLlibreta`, which restores it with `estat`); reopening the same address continues, also the final screen; «Torna a començar» deletes it. Saved **only once the pupil has taken a step** (`ambPassos`: a finished example, the finished session or an entry in the current example's `S.registre`; selecting a line without «Comprova» does not count): a visit without steps saves nothing, and an old save without steps is ignored and deleted, so a new visit gets a new example. A discreet «🔄» in the header (`#refresca`, built by `botoRefresca()` in `activitat.js`, `aria-label` «Un altre exemple») replaces the current example with another one (new seed, `onNova`), even after some steps; finished examples stay; inactive on the final screen and in the review session; in projector mode it opens the next example. No personal data. |
+| `js/motor/sessio.js` | A session of N examples: progress dots in the header (one per example; the text «Exercici n de N · p punts» only for screen readers), «Següent» band, final screen like the one of `operacions` (audit E3): «Resum», one line per example with its points, «La nota és: 7,5 / 10», a trophy, «📋 Informe» (correct examples = 10 points, and the rest; each with its statement and, for each error, its type — `nomTipus`, from `data/errors.json` / `data/errors-prioritat.json` — the wrong line struck and the right one in the teacher's pen, and a folded «Veure la resolució correcta» (`<details>`, no JS: two columns, «Com ho ha fet …» = the pupil's lines with the wrong ones struck, and «La resolució correcta» = `ex.resolucio`; stacked under 560 px; audit 3, P2); R1 colours, no green or red), «🎯 Repassa les que t'han costat», «📝 Copiar codi» and «🔄 Tornar a jugar» (with a confirmation, as in `operacions`). Saves the session in `localStorage` (`clauSessio()`: page + URL parameters; valid 12 h, `VIGENCIA_MS`; `netejaCaducades()` deletes the expired ones of every link): seed, results, the state of the example in progress (`onCanvi` of `creaLlibreta`, which restores it with `estat`) and **the examples themselves** (`exs`, generated once each: the report and the review talk about what the pupil did, and an example in progress survives a new version of the generator; a save without `exs`, older, restarts the current example and keeps the points); reopening the same address continues, also the final screen; «Torna a començar» deletes it. Saved **only once the pupil has taken a step** (`ambPassos`: a finished example, the finished session or an entry in the current example's `S.registre`; selecting a line without «Comprova» does not count): a visit without steps saves nothing, and an old save without steps is ignored and deleted, so a new visit gets a new example. A discreet «🔄» in the header (`#refresca`, built by `botoRefresca()` in `activitat.js`, `aria-label` «Un altre exemple») replaces only the current example (`altre(i)`: a new seed for it, never a statement already seen in the session). It is there only while the example is clean: hidden (`.amagat`, keeping its place) once an attempt has been spent or an answer was wrong, when the example is finished, in the review and on the final screen; with a shared seed it is not created. In projector mode it opens the next example. No personal data. |
 | `css/tokens.css` | Colours with meaning (two layers, R1) and the self-hosted fonts. |
 | `css/pagina.css`, `css/llibreta.css` | Page structure and buttons; the notebook. |
 | `js/comu/punts.js`, `js/comu/seguent.js`, `css/seguent.css`, `LICENSE`, `LLICENCIA.md` | **Shared files** from `step-quiz/step-quiz-commons` (`comuns.json`, web `errades`). Never edit here. |
 | `HANDOUT.md` | Cold-start brief for the next AI session: how to work with David and the recurring procedures (sentence editor rounds, deletions). |
-| `eines/frases-editor/` | Sources of the sentence editor, artifact «Frases de «Per què és una errada?» · Equacions (editor nou)», https://claude.ai/artifact/9bXYd1w2wk9GsL1mGZj8ys (slug `459b38ba-e06d-4ebd-a5c6-0564025c1fce`, capabilities `{db:{}, user:{}}`). `dades.json`: the catalogue (v2; situations with their markers, sample and sentences; `desactivada: true` hides one; `reserva` lists reserve sentences). `plantilla.html` + `dades.json` → `index.html` (replace `/*DADES*/`, escape `</`). `prova.mjs`, `prova-focus.mjs`: Playwright tests with a mocked `window.claude`. `exporta.mjs`: `dades.json` + `editor-db.json` (what David wrote, read from the artifact's db by Claude) → `js/equacions/frases-dades.js`. `banc.mjs`: rewrites the «Per què?» sentences of `data/banc.json`. Not part of the site. |
+| `eines/frases-editor/` | Sources of the sentence editor, artifact «Frases de «Per què és una errada?» · Equacions (editor nou)», https://claude.ai/artifact/9bXYd1w2wk9GsL1mGZj8ys (slug `459b38ba-e06d-4ebd-a5c6-0564025c1fce`, capabilities `{db:{}, user:{}}`). `dades.json`: the catalogue (v2; situations with their markers, sample and sentences; `desactivada: true` hides one; `reserva` lists reserve sentences). `plantilla.html` + `dades.json` → `index.html` (replace `/*DADES*/`, escape `</`). `prova.mjs`, `prova-focus.mjs`: Playwright tests with a mocked `window.claude`. `exporta.mjs`: `dades.json` + `editor-db.json` (what David wrote, read from the artifact's db by Claude) → `js/equacions/frases-dades.js`. `banc.mjs`: rewrites the texts of `data/banc.json` (the «Per què?» sentences, the explanations with their style variants `explV`, and the correct-line texts). Not part of the site. |
 | `banc-errors.html`, `eines/banc-errors.mjs`, `eines/banc-errors.plantilla.html` | **Teachers' review page** (the department survey, closed on 28/11; keep v3 unchanged as its record): one example per error type of both activities, numbered 1…28 (equations first, in `data/errors.json` order, then order of operations), each with the error circled, the correct line and the explanation; buttons «M'agrada molt / M'agrada / No m'agrada» and an optional comment, kept in `localStorage` (`banc-errors-v3`). «Copia codi amb les preferències» copies a plain-text code (`BANC-ERRORS v3`, a legend line, one line per example `n MM\|M\|N\|- [ \| comment]`, `FI`). `banc-errors.html#resultats` reads the codes back (pasted text or the .docx of the e-mails) and computes the tally with David's weights (MM +3, M +2, not rated 0, N −4), ranking, quartiles and comments, all in the browser. Self-contained (data, CSS, JS and the two fonts in base64). **Generated, never edit by hand:** `node eines/banc-errors.mjs`; bump `VERSIO` in the script whenever the set of examples changes. |
 | `vendor/fonts/` | Patrick Hand (OFL 1.1, the pupil's handwriting since 28/11/2026, `size-adjust: 115%`), Kalam (OFL 1.1, now only embedded by `eines/banc-errors.mjs`) and Permanent Marker (Apache 2.0), latin subsets, with their licences. |
-| `tests/` | Node tests (`run-all.js`; `motor.test.js` covers `util`, `nivells` labels and the shared scaffolding; `empremta.test.js` keeps a SHA-1 fingerprint of thousands of generated examples of the three activities, so a code reorganisation that changes any example fails: when a change *must* change them, run `node tests/empremta.test.js --mostra` and copy the new fingerprints, saying so in the commit) and a Playwright smoke test (`navegador/prova.mjs`, served with the CSP of `_headers`; any CSP violation fails it). Both run in CI (`.github/workflows/tests.yml`, copy in `docs/workflows/`). |
+| `tests/` | Node tests (`run-all.js`; `motor.test.js` covers `util`, `nivells` labels and the shared scaffolding; `empremta.test.js` keeps a SHA-1 fingerprint of thousands of generated examples of the three activities, so a code reorganisation that changes any example fails: when a change *must* change them, run `node tests/empremta.test.js --mostra` and copy the new fingerprints, saying so in the commit; `recalcul.test.js` recalculates every line, option and resolution from the visible text with an independent exact reader, `lector.js`; `falses.test.js` checks with each example's numbers that no false «Per què?» option proposes something right; `precarrega.test.js` checks the module lists of the pages) and a Playwright test (`navegador/prova.mjs`, served with the CSP of `_headers`; any CSP violation fails it), which also runs `navegador/regressions.mjs`: one check for each bug that had reached the site (`--regressions` runs only that part). Both run in CI (`.github/workflows/tests.yml`, copy in `docs/workflows/`). |
 | `docs/STATE.md`, `docs/SPEC.md`, `docs/HISTORY.md`, `docs/enquesta-banc-errors.md` | Current state (authoritative after the code), original specification with David's decision IDs, the 25–28/11 log (historical only), the department survey (tally, comments, decision). `docs/workflows/` holds copies of the GitHub workflows. |
 | `_headers` | Cloudflare Pages headers: cache, and (C7) `Content-Security-Policy: default-src 'self'` (no inline scripts, styles or `style="…"` attributes: positions are set with CSSOM), `Referrer-Policy: no-referrer`, `nosniff`, `Permissions-Policy` closing camera, microphone and location. `banc-errors.html` (inline script, style and fonts) has its own CSP; `eines/` has none. `tests/docs.test.js` checks it. |
 | `package.json` | Only `"type": "module"` so that Node reads `js/` as ES modules in the tests. No dependencies. |
@@ -79,17 +83,17 @@ not yet known to `operacions`). The index (`index.html`) chooses the activity an
 |---|---|---|---|
 | `nivell` | 1–5 | 1 | 1: one error, no brackets (4–6 lines). 2: one error, brackets (6–8 lines). 3: one error, count not announced. 4: two errors, announced, ≈30 % compensating. 5: one or two, not announced, ≈30 % of the two-error ones compensating. Every level asks for the wrong term after the line. |
 | `escriu` | 0, 1 | 0 | 1: in «Corregeix-la» the student types the circled term, corrected (on-page keypad: digits, x, +, −, /), instead of choosing the line. Any writing with the same value is accepted (10/2 = 5). Errors that change the line's structure (`TERMES_NO_SEMBLANTS`) still use the 3 options. |
-| `encercla` | 0, 1 | (absent = auto) | R3. 1: the student circles the line with the finger or by dragging the mouse (a short tap still selects); 0: tap only; absent: circle on touch screens (`pointer: coarse`), tap with a mouse. |
+| `encercla` | 0, 1 | (absent = auto) | R3. 1: the student circles the line with the finger or by dragging the mouse (a short tap still selects); 0: tap only; absent: circle on any device with a touch screen (`any-pointer: coarse`), tap otherwise. |
 | `noerrors` | 0, 1 | 0 | 1: at every level ≈1 example in 5 has no error, and the count is never announced (button «No hi ha cap errada» / «No hi ha cap més errada»). |
 | `totaloperations` | 1–20 | 6 | Examples per session. |
 | `maxintents` | 1–5 | 3 | Attempts per example: 1st miss explains the tapped line, 2nd adds the direction, the last one shows the error (0 points). |
-| `llavor` | integer ≥ 0 | random | Seed: the same seed gives the same examples (the index offers it as the select «Repartiment: Iguals per a tothom»; it generates the seed, there is no free seed field). |
+| `llavor` | integer ≥ 0 | random | Seed: the same seed gives the same examples (the index offers it as the select «Repartiment: Iguals per a tothom»; it generates the seed, there is no free seed field). With a seed there is no 🔄, and «Tornar a jugar» gives the same examples again, so nobody leaves the class's set. |
 | `metode` | `transposicio`, `balanca` | `transposicio` | Equations only (index row «Frases», a pop-up `<dialog>` with Paraula, Mètode, Incògnita, Nombres and three live example sentences rendered from the real templates, `exemplesFrases()` in `js/index.js`; saved in the per-activity preferences). The method the «Per què?» sentences and the error explanations speak of: transposition («passa a l'altre membre dividint») or the balance («cal dividir els dos membres de l'equació entre 3»). Always one method for every step. |
 | `aillar` | `aillar`, `trobar` | `aillar` | Equations only. «Per aïllar la incògnita…» or «Per trobar el valor de la incògnita…» in the sentences and explanations that say it. |
 | `noms` | `0`, `1` | `0` | Equations only. With `noms=1` the sentences about the last division name the numbers: «el coeficient, $3$», «el terme independent» (with false sentences named the same way, so that the word does not give the true one away). |
 | `membre` | `membre`, `costat`, `banda`, `part` | `membre` | Equations only (row «Paraula» of the index window «Frases»). The word for the two sides of the equation in the «Per què?» sentences, the error explanations and the correct-line texts (`canviaMembre()` rewrites the plain «membre» of texts without markers), with gender and plural handled (`membre`, `costat` masculine; `banda`, `part` feminine): «a la banda de la dreta», «l'altra banda», «les dues bandes». |
 | `nota` | 0, 1 | 1 | Index row «Nota final». 0: the final screen and the «Informe» show only the points, no mark out of 10 and no 🏆 (`cfg.nota === false`; audit 2, P10). |
-| `projector` | 0, 1 | 0 | Projector mode (index button «Projecta», next to «Obre»: the same link plus `projector=1`). The teacher projects, the class discusses, the teacher taps. `html.projector`: the page is zoomed (`zoom` 1.3 / 1.55 from 1400 px / 1.9 from 1800 px, `css/llibreta.css`); no session, no progress, no points (`.rs-punts` hidden), no teacher code, nothing saved (`projecta()` in `js/motor/activitat.js`, instead of `iniciaSessio`); `cfg.maxIntents = Infinity` (no attempts chip) and `cfg.escriu = false`; a button «Mostra la resposta» in the search and term phases (`mostraResposta()` in `estat.js`: does what the last failed attempt would do; «Per què?» and «Corregeix-la» already show the answer at the first miss); at the end, «Un altre» opens the next example of the same seed and level. Audit 3, stage 5 (P4). |
+| `projector` | 0, 1 | 0 | Projector mode (index button «Projecta», next to «Obre»: the same link plus `projector=1`). The teacher projects, the class discusses, the teacher taps. `html.projector`: the page is zoomed (`zoom`; at most 1.3 / 1.55 from 1400 px / 1.9 from 1800 px, `--ampliacio-max` in `css/llibreta.css`; `ajustaAmpliacio()` in `js/motor/activitat.js` lowers it, never under 1, until every line of the example fits the window: worked out when the example opens, not while a question is open). Pixels read from the screen are divided by `escala()` (`js/motor/util.js`) before they become CSS or SVG sizes; no session, no progress, no points (`.rs-punts` hidden), no teacher code, nothing saved (`projecta()` in `js/motor/activitat.js`, instead of `iniciaSessio`); `cfg.maxIntents = Infinity` (no attempts chip) and `cfg.escriu = false`; a button «Mostra la resposta» in the search and term phases (`mostraResposta()` in `estat.js`: does what the last failed attempt would do; «Per què?» and «Corregeix-la» already show the answer at the first miss); at the end, «Un altre» opens the next example of the same seed and level. Audit 3, stage 5 (P4). |
 
 ## Header and layout (audit, stage 3)
 
@@ -133,7 +137,7 @@ only the true sentence; answered wrong, «No Per què?» + the true sentence; th
 message and the current question (`.fase`). While a phase is open, a right answer gives no message in the panel (the
 notebook says it: the box, the ✗, the circle; the live region still announces it), nor does «Per què?» (the folded
 line says it); a «No», a shown term and warnings stay. Messages during the exercise carry no points: the costs are
-only in the end block (David's text review, see «Audit 3», stage N1). «Corregeix-la» is a moment of concentration
+only in the end block (David's text review). «Corregeix-la» is a moment of concentration
 (David, 8/12/2026): the line above is half faded (`.fila.mig`, opacity 0.7 instead of the 0.25 of `.atenua`, and above
 the veil: the pupil copies from it to correct; David, 9/12/2026), at ≥ 760 px the folded «Per què?» and the question go
 to the left column at the panel's height (`.q-marge`, absolutely positioned: no layout shift; `alMarge()`), so the
@@ -206,144 +210,42 @@ least 44 × 44 px (`.tb::after`, audit T6); the student taps the wrong term (key
 counter with wrong lines (`S.errors`, `maxintents`); when the attempts run out, the wrong term is circled, the
 example is worth 0 and the example goes on to «Per què?». If the line has only one candidate term (tokens other than «=» and «x», `termeUnic(ex, i)` in `estat.js`), the term phase is skipped: the message is «Molt bé, en aquesta línia hi ha una errada.» and «Per què?» follows (audit 2, P6).
 
-## Audit 3 («Auditoria integral», 7/12/2026)
+## How the type and the line of an error are chosen
 
-Review artifact https://claude.ai/artifact/4UBv9kpm7wbh9DwgDkxwsc (18 points; 17 «Sí», P5 «Més endavant»). Stage 1:
-**B1** levels 3 and 5 no longer give the number of errors in the header (`SENSE_NOMBRE` in `js/motor/nivells.js`);
-**B2** the chosen wrong option of an answered question is no longer struck through; **B3** documents and code comments
-brought up to date, and `tests/docs.test.js` checks every constant the documents quote as «`NAME` = value»; **B4** the
-browser test runs in CI (`.github/workflows/tests.yml` = `docs/workflows/tests.yml`); **B5** single line after a
-corrected error: no brackets, singular label; **C2** `ambDecimal` reads `ex.simplifica` ({line: divisor}, filled by
-`construeix()` of the fractions generator) instead of parsing the correct-line sentence (same seeds, same examples:
-checked with a fingerprint of 1 600 examples); **C4** code comments say *why*, decision IDs and dates go to SPEC/README
-(rule in `CLAUDE.md`; applied to each file when it is touched); **U1** index help line; **P1** right answer at the end.
-Stage 2 (code only; nothing changes on screen): **C1** the generation loop the order-of-operations and fractions
-generators had in two copies is now one, `js/motor/generacio.js` (each generator keeps its rules, texts and hooks;
-`mcd`/`mcm` moved to `js/motor/util.js`); **C3** `js/motor/llibreta.js` (738 lines) split into `llibreta.js`
-(drawing, clicks), `llibreta-text.js` (pure text helpers), `llibreta-llac.js` (lasso) and `llibreta-teclat.js`
-(keyboard). `tests/empremta.test.js` proves the same seeds still give exactly the same examples. Stage 2b: **U2** the
-first error no longer falls so often on the same line (a pupil would learn «look at line 1 first»): `evitaLinia()` in
-`js/motor/exemple.js`, used by the three generators with their table `EVITA_LINIA` ({form: {errors: {line:
-probability}}, `fixos`}): when the first error falls on a listed line, another statement is tried with that
-probability, except for the `fixos` types, which can only go on one line (removing brackets or denominators, the
-first operation of a fraction statement…), and only during the first `limitEvita` attempts. Ceiling in
-`tests/estadistica.test.js`: 35 % (was 45 %), with three exceptions that cannot go lower without changing which types
-appear: order of operations level 1 (60 %, lines 1–2 only), level 4 (45 %, was 55 %) and level 5 (40 %), where the
-first of two errors must leave room for the second. Measured on 600 sessions: one-error levels 28–35 %, level 4
-39–46 %, level 5 34–38 % (before: up to 45 % at one-error levels, 51 % at level 4). Examples change (new fingerprints);
-generation time unchanged (fractions worst case: 0.3 → 0.4 s for 6 exercises). Stage 3: **P2** «Veure la resolució
-correcta» in the report (the research behind erroneous examples: they teach more when compared with the correct
-solution; Booth et al., 2013; Durkin and Rittle-Johnson, 2012). Every example now carries `resolucio`: the lines of the
-statement solved correctly, in the format of `linies` (the generators keep the correct lines they had before injecting
-the errors; order of operations: from the first error on, the resolution continues from that error's right line,
-because the pupil sometimes does a left addition first). The two banks got theirs from `eines/resolucio-banc.mjs`
-(parses each statement and solves it with the generator; run it again after adding a batch to `data/banc.json`).
-`tests/resolucio.test.js`: every resolution starts with the statement, ends with the solution's value and matches
-the pupil's lines up to the first error, with the right line there. New fingerprints (only the new field changed:
-checked by hashing without it). The next stages are listed in
-`docs/STATE.md` («Open work», item 0). Stage 3c (end of an example; requested by David on 7/12/2026 after the
-stages above): review artifact «Final de l'exercici · Localitza l'errada»
-https://claude.ai/artifact/S4f2VpGbyEyAoSzQmYF3m1 (slug `caf721cd-c3c5-436e-bc56-79274d745e20`; same db layout).
-Approved: O1 the rule «notebook and teacher together and whole, the real student's answers in a block apart»; O2
-layout A (answers under the notebook); O3 during the exercise as before, the block appears when the last question is
-answered, without scrolling; O4 instruction and chips hidden at the end; L1 no brackets; L2 the right line only once,
-in the notebook; L3 the solution as the notebook's last line; L4 correct lines touched are listed with their cost; L5
-lasso strip blanked; R1 one section per error; R2 «Per què?» kept as «Bé» + true sentence or «No» + both; R3 no loose
-final message; R4 each «No» carries its points. N1 (lilac used for the band and the progress dots too) «En parlem»:
-David wants to improve how information is shown during the whole exercise, not only at the end (next review). N2 «No»:
-phones are not a priority (laptops and tablets first). See «End of an example».
+No rule has a weight. The generator picks a type first (all the applicable types equal, `triaPerTipus` in
+`js/motor/exemple.js`), then the line, then the injection. `TIPUS_PER_FORMA` in each generator lists the types that fit
+each statement form. Within a session the types come like cards from a deck shuffled with the session seed
+(`tipusSessio`; one card per error, counting the errors of the previous exercises): the first error of each exercise is
+forced to its card during the first half of the attempts (`generaExemple({ …, tipus, prefereix })`), the second one
+prefers the next cards.
 
-Stage N1 (information during the exercise; requested by David on 8/12/2026): review artifact «Durant l'exercici ·
-Localitza l'errada» https://claude.ai/artifact/P72KRyzWqDeVQunJQ6twHa (slug `b3005343-4484-481c-af2d-9183d19336c1`;
-db `respostes/<id>`, `rep/<id>`, `general/general`). Approved: P1 the top instruction hidden in the phases (question
-only in the panel); P2 no success message in the panel during the phases; P3 (David: «what you think best») the
-answered «Per què?» folded into one line; P4 a neutral message between errors; M1 option C, the left-margin message
-column also on tablets (≥ 760 px); M2 the cost of each failed attempt said in the moment; C1 «Trobades» only when
-useful, attempts in words without a box; V1 neutral final band. General comment: margins, fonts and padding must
-keep the student on finding errors and on knowing whether they were right; no long sentences. See «Feedback».
-Pupil names (8/12/2026): David chose 32 names (16 girls, 16 boys, many origins; few traditional Catalan ones) in the
-artifact «Noms de l'alumnat» https://claude.ai/artifact/5g3gEe7oYtvtZYxz4nR9wG (slug
-`25d8360a-cc1a-4ceb-90b2-fe96d414de9b`). They replace `NOMS`; each generated example draws one at random. The bank
-examples got new fixed names, dealt from a seeded shuffled deck (each name about equally often; option «reparteix»).
-Fingerprints updated: verified to differ only in the `alumne` field.
-Stage 3b of audit 3 (P3, long true «Per què?» sentences in equations): review artifact «Frases certes massa llargues»
-https://claude.ai/artifact/91t6WKk39rp98gXdyAMcF8 (slug `40e898ff-4a2a-42e7-be9a-97dec9b2ebcf`). David rewrote 9
-sentences (applied in `eines/frases-editor/dades.json`, `exporta.mjs`, `banc.mjs`). True sentence the longest of the
-three, levels 1–5: 52 % → 29 %; `tests/estadistica.test.js` (levels 1–2) 57 % → 47 %, still a warning (ceiling 45 %).
-Equations fingerprint updated: verified to differ only in the `perque` field. Round 2: review artifact «Frases
-certes massa llargues · 2a ronda» https://claude.ai/artifact/B7WnxWsk1aNdAbsmWbqiyh (slug `51e4359c-5abf-4a6f-8190-b6140c25d25c`;
-groups OI1, ST1, SC1, SC2, SAP, CAL2 with a live estimate over real shown triples). David rewrote 14 sentences (F18, F20, F22,
-F26, F27, F30, F31, F32, F44, F50, F51, F52, Nmwyqnmvt9f, Nmwys8z5y74f). Levels 1–5: 29 % → 18 %; the test (levels 1–2): 47 % →
-33 %, no warning. Fingerprint again verified to differ only in `perque`.
-Round 3 (artifact «Frases certes massa llargues · 3a ronda», slug `88e9fb93-99c9-4cbe-83cd-c4ad574b0d4e`): David rewrote F22, F44
-and the new rule's sentences A9b, A9d3 (situation `DUT`, rule `DIVIDEIX_UN_TERME`, audit 3, A9). ST2 100 % → 42 %; CAL1 (shortest) 85 % → 0 %.
-Text review of N1 (artifact «Textos de durant l'exercici», https://claude.ai/artifact/5QUxgZDGhiC8dnDsBeNBXy, slug
-`23abe46f-f4c8-4f1c-8dc2-956933279ac4`): David removed every «(n punts menys)» from the messages of the moment (M2 is
-withdrawn: costs only in the end block), and rewrote the attempts («Queden 3 intents.»), the wrong-term messages,
-«No hi ha cap errada» when there is one, and the default correct-line sentence («En aquesta línia no hi ha cap
-errada.», also in the generators and both banks; fingerprints updated, verified to differ only in that sentence).
+A pupil must not learn «look at line 1 first»: when the first error falls on a line listed in the generator's
+`EVITA_LINIA` ({form: {errors: {line: probability}}, `fixos`}), `evitaLinia()` tries another statement with that
+probability, except for the `fixos` types, which only fit one line, and only during the first `limitEvita` attempts.
 
-## Audit 2 (28/11/2026), stage 1
+`tests/estadistica.test.js` fails if a single line holds more than 35 % of the first errors (exceptions that cannot go
+lower without changing which types appear: order of operations level 1, 60 %, only lines 1–2; level 4, 45 %; level 5,
+40 %), if a listed type never appears or another one does, if more than 10 % of the sessions repeat a first-error type 3
+times (30 % at levels 4–5), or if more than 55 % (order of operations) / 35 % (equations) of the false «Corregeix-la»
+options shown are retouched (`DIAGNOSI_CORREGEIX`). It warns, without failing, when the true «Per què?» sentence is the
+only one with digits (> 30 %) or the longest of the three (> 45 %), or gives a value only the right «Corregeix-la» option
+has (> 10 %).
 
-Review artifact «Auditoria · Localitza l'errada» (slug `01cf84b6-1c0f-4a64-bb8a-f2eeb8e7bd24`; db collections
-`respostes` = David's answers, `rep` = Claude's replies). Done in stage 1:
-- **E1** bank: no repeats within a session, shuffled sentences and options (see `data/banc.json` row).
-- **E2** a correct «No hi ha cap errada» / «No hi ha cap més errada» (`capMes`) replaces the previous message with
-  «Molt bé…», unless that message is the one naming an error that was shown (`S.ajuda`).
-- **E3** focus ring 2 px, `--focus: #3d5bd6` (`css/tokens.css`), only on `:focus-visible` (keyboard); David: focus
-  helps when used sparingly, never as decoration. Screen readers: `llegible(s)` in `llibreta-text.js` reads lines in words («partit per», «elevat a», «per»,
-  «entre», «igual a», «més», «menys») for the `aria-label`s of lines, terms and the correction; one persistent
-  live region `#anunci-llibreta` (`.vh`, `aria-live="polite"`) announces each message (`anuncia()` in `pinta`).
-- **P6** single-term lines skip the term phase (see «Term phase»).
-- **P9** final screen texts: «Amb 10 punts (n)», «Per repassar (n)», «Encara cap exercici amb 10 punts.»,
-  «Res per repassar: partida perfecta 🎉»; the instruction says «…, però ha comès una errada.» / «dues errades.».
-- **P10** URL parameter `nota` (table above).
-- **P11** 8 more first names in both generators' `NOMS`.
-- **C5** docs match the code: Patrick Hand (R2), 1-point penalty in «Per què?»/«Corregeix-la» (E2/E5), button
-  «No hi ha cap més errada»; `tests/docs.test.js` checks the button labels.
-Not done, by David's decision: P8, W3.
+## Teacher code, review and report
 
-Stage 2 (code only; nothing changes for pupils except P12 and «sense dir-ho»): C1 `js/motor/activitat.js`; C2 one
-label table in `js/motor/nivells.js`, «sense dir-ho» everywhere (David); P12 header with `noerrors`; C3 the common
-generator scaffolding in `js/motor/exemple.js`; C4 `js/motor/util.js`, dead parameters removed (`generaExemple`'s
-`TIPUS`, `ensenya`'s text), the longest template lines split; C7 security headers; C6 the browser test in CI. The
-same seeds give the same examples as before (checked with a fingerprint of 9 600 examples, both activities, all
-levels, with and without `noerrors`). 
-Stage 3a (code and statistics): **P2** no rule weights (`pes` removed): the generator picks a type first, all
-applicable types equal (`triaPerTipus` in `js/motor/exemple.js`), then the line, then the injection. Within a session
-the types come like cards from a deck shuffled with the session seed (`tipusSessio`; one card per error, counting the
-errors of the previous exercises): the first error of each exercise is forced to its card during the first half of the
-attempts (`generaExemple({ …, tipus, prefereix })`), the second one prefers the next cards. `TIPUS_PER_FORMA` in each
-generator lists the types that fit each statement form. **P1** the left-to-right correct step (order of operations,
-above) and the uniform choice of the line. **P5** misconception-based «Corregeix-la» options (above). Statistics in
-`tests/estadistica.test.js` (fails): no single line holds more than 35 % of the first errors (order of operations
-level 1: 60 %, structurally only lines 1–2; level 4: 45 %; level 5: 40 %; audit 3, U2); every listed type appears and none outside the list; at most
-10 % of sessions repeat a first-error type 3 times (30 % at levels 4–5); at most 55 % (order of operations) / 35 %
-(equations) of the shown false «Corregeix-la» options are retouched (`DIAGNOSI_CORREGEIX`). It also prints warnings
-(no failure) for P3 (true sentence the only one with digits > 30 %, the longest > 45 %) and P4 (true sentence gives a
-value only the right «Corregeix-la» option has > 10 %), until David's new sentences are in. Before → after, 200
-sessions: order of operations level 1, error on line 1: 87 % → 56 %; level-1 sessions with a type 3 times: 96 % → 0 %;
-retouched order-of-operations options: 87 % → 43 %. Taps on overlapping 44 px term zones now pick the term under the
-finger (`clic` in `llibreta.js`). Stage 3b (David's texts, review artifact «Textos de l'etapa 3b», slug `a8de492e-…`): **P3** the order-of-operations
-«Per què?» distractors are David's (B1–B8; how he writes them: HANDOUT «How David writes distractors»), each with the
-conditions that keep it false and true to the numbers (`d.principi`: the list is the whole line, from `aLlista`;
-`SIGNE_PRODUCTE` passes the next term, `seg`); **P4** F53, F63 and F67 rewritten by David without the value
-(`eines/frases-editor/dades.json`, exported, editor republished); **P7** correct-line texts (above). The bank was
-refreshed (`banc.mjs`). Statistics now: the P4 warning is gone; P3 «only one with digits» is gone for order of
-operations.
-
-Stage 4 (W1, W2; David's answers 28/11/2026): **W1** the teacher code, format v2 of `operacions`, made once when the
-session ends, saved with the session (same code after reloading) and shown by the «Codi» icon (top right; before the
-end it says how many exercises are left) and the final button «📝 Copiar codi». Fields: exercise code `LE` (equations)
-or `LP` (order of operations) (`CODIS` in `js/motor/activitat.js`; also in `operacions/js/exercise-codes.js`, so its
-analyser reads them as «errades-equacions» / «errades-prioritat»), D = level, 1 session, QQ = number of exercises, the
-mark ×10, and one digit per exercise (`xifraResultat`: 10 points → 1, 7–9 → 2, 1–6 → 3, 0 → 4), padded to 30.
-**W2** the final button «🎯 Repassa les que t'han costat», only if some exercise had fewer than 10 points: a session of
-`EXERCICIS_REPAS` = 4 examples from the generator (never the bank), whose deck only has the error types of those
-exercises (`exempleGenerat(…, nomesTipus)`; if none fits the level, the normal deck), always with errors. It is not
-saved, gives no code and offers no further review; its «Tornar a jugar» starts the link's session again (with the
-usual confirmation). Tests: `tests/codi.test.js`, browser test (code format and control letter, same code after
-reloading, the review from a saved session).
+- **Teacher code** (format v2 of `operacions`): made once, when the session ends, saved with the session (the same code
+  after reloading) and shown by the «Codi» icon (top right; before the end it says how many exercises are left) and the
+  final button «📝 Copiar codi». Fields: exercise code `LE`, `LP` or `LF` (`CODIS` in `js/motor/activitat.js`; also in
+  `operacions/js/exercise-codes.js`, so its analyser reads them), D = level, 1 session, QQ = number of exercises, the mark
+  ×10, and one digit per exercise (`xifraResultat`: 10 points → 1, 7–9 → 2, 1–6 → 3, 0 → 4), padded to 30.
+- **Review** («🎯 Repassa les que t'han costat», only if some exercise had fewer than 10 points): a session of
+  `EXERCICIS_REPAS` = 4 examples from the generator (never the bank), whose deck only has the error types of those
+  exercises (`exempleGenerat(…, nomesTipus)`; if none fits the level, the normal deck), always with errors. Not saved, no
+  code, no 🔄, no further review; its «Tornar a jugar» starts the link's session again.
+- **Report** («📋 Informe»): the exercises the pupil really did (`exs` in `js/motor/sessio.js`), each with «Veure la
+  resolució correcta»: `ex.resolucio`, the lines of the statement solved correctly, in the format of `linies` (the
+  generators keep the correct lines they had before injecting the errors; the banks got theirs from
+  `eines/resolucio-banc.mjs`; `tests/resolucio.test.js`).
 
 ## Order of operations (`js/prioritat/generador.js`)
 
@@ -367,7 +269,7 @@ differs from the line above. Level 1: naturals, `+ − · :`, ≤ 5 numbers, no 
 | `RESTA_GIRADA` | `3 − 8 · 5 → 40 − 3` (product done right, moved to the front, subtraction reversed; only when the product is larger than the first number and is the only product of the step) | David's pupil, 27/11/2026 |
 | `SIGNE_PRODUCTE` | `(−8) · 8 → 64` | parallels the sign errors in Gasa and Erbaş et al. |
 
-No weights (audit 2, P2): see «Audit 2», stage 3. «Corregeix-la» distractors (P5): first the wrong line with only one
+No weights: see «How the type and the line of an error are chosen». «Corregeix-la» distractors (P5): first the wrong line with only one
 operation of its step done right (`passosSolts`: `21 · 2 − 25 : 5 → 21 · 2 − 5` or `42 − 25 : 5`; for a one-operation
 step, the pupil's next line if it still has an operation) and other rules' lines for the same step, then `retoca()` (one
 result of the correct step computed with another operation, never 0 or invented negatives). The fictitious pupil
@@ -380,7 +282,6 @@ Points per example (all three activities, `punts()` in `js/motor/estat.js`): 10,
 line marked as wrong, a correct term chosen, «No hi ha cap més errada» too early; `puntsAmbErrors` of the shared
 `punts.js`), minus 1 per wrong answer in «Per què?» or «Corregeix-la», typed attempts included (`S.fallades`,
 `PUNTS_PER_FALLADA`; audit C5-A, David 28/11/2026), floor 0; 0 if the error had to be shown. Final mark out of 10.
-No verification code yet (stage 3).
 
 ## Operations with fractions (`js/fraccions/generador.js`)
 
@@ -433,7 +334,7 @@ forms, plus `ENTER_DALT_I_BAIX` and `ENTER_AL_NUMERADOR` at form 2; `candidates(
 form (a whole can appear in a level-1 result, but level 1 stays free of whole-number errors). P1 (first error not
 always on the same line): many types can only happen at the statement's first operation, so `generaExemple` looks for
 another statement 95 % of the times the first error falls on line 1 (`EVITA_LINIA`; not for `DIVISIO_DENOMINADOR_IGUAL`,
-`ESQUERRA_DRETA` and `ENTER_DALT_I_BAIX`, which only fit there); ceilings: README «Audit 3», U2. Compensating pairs are almost always `DIVISIO_SENSE_INVERSA` + `PRODUCTE_EN_CREU` (not inverting, then
+`ESQUERRA_DRETA` and `ENTER_DALT_I_BAIX`, which only fit there); ceilings: «How the type and the line of an error are chosen». Compensating pairs are almost always `DIVISIO_SENSE_INVERSA` + `PRODUCTE_EN_CREU` (not inverting, then
 multiplying crosswise, gives the right value): when the session's deck card has no pair after 600 statements, the
 example gets two errors that do not compensate (P2).
 
@@ -489,11 +390,11 @@ anything else «En aquesta línia no hi ha cap errada.». L1-9 is unused: the pu
    (`js/equacions/frases.js`, data in `frases-dades.js`): each rule maps to a *situation* (e.g. `DIST_SIGNE` with
    `−(x + b)` → `DSIG1`, otherwise `DSIG2`; `CALCUL` → `CAL1`/`CAL2`/`CAL3` by type; `OPERACIO_INVERSA` → `OI1`
    (resta and inversa), `OI3`, `OI4`) with its marker values; a distractor whose `cond` does not hold (`exp`,
-   `red1`, `tra`, `xPositiva`, `xNegativa`, `AdiferentB`, `menysFraccio` = some fraction has a − in front) or whose
+   `red1`, `tra`, `xPositiva`, `xNegativa`, `AdiferentB`, `menysFraccio` = some fraction has a − in front, `signeBo` = the sign of the pupil's result is right, `BmenysAfals` / `AmenysBfals` = that subtraction does not give the solution, `AnoMenys1` = the coefficient is not −1) or whose
    marker has no value in this example (`[altre terme]`, `[altre càlcul]`, `[terme d'abans]`, `[termes sense denominador]`
    when no term lacks a denominator) is skipped; with fewer than 2 left, the situation's
    `reserva` fills in (an example that still has fewer is discarded by `valida()`). Bold is written `**…**` and
-   drawn by `txt()` in `llibreta-text.js`. `render()` writes the article before 1 and 11 with an apostrophe («el $1$» →
+   drawn by `txt()` in `llibreta-text.js`. `apostrofa()` (`js/motor/util.js`, called by `txt()` and `textPla()` for every text of the three activities) writes the article before 1 and 11 with an apostrophe («el $1$» →
    «l'$1$», «del $11$» → «de l'$11$», «al» → «a l'»; review artifact «Situacions SAP, IX, DEN», D1, 30/11/2026).
    `[termes sense denominador]` (DEN1, DEN2) is text: «el terme que no té denominador» or «els termes que no tenen
    denominador». The «membre» markers stay in the example and the page resolves them

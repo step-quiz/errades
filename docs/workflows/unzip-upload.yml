@@ -63,9 +63,14 @@ jobs:
             if unzip -Z1 "$z" 2>/dev/null | grep -q '^\.github/'; then
               echo "::warning::$z porta fitxers de .github/: s'ignoren (els workflows es canvien des de la web de GitHub)."
             fi
+            # Primer es comprova sencer, sense escriure res: si un sol fitxer és malmès, no se'n descomprimeix cap.
+            # 0 = correcte; 1 = avisos, però el contingut és bo.
             rc=0
-            unzip -o "$z" -d . -x '.github/*' '__MACOSX/*' '*.DS_Store' || rc=$?
-            # 0 = correcte; 1 = avisos, però s'ha descomprimit tot.
+            unzip -tq "$z" || rc=$?
+            if [ "$rc" -le 1 ]; then
+              rc=0
+              unzip -o "$z" -d . -x '.github/*' '__MACOSX/*' '*.DS_Store' || rc=$?
+            fi
             if [ "$rc" -gt 1 ]; then
               echo "::error::No s'ha pogut descomprimir $z (codi $rc): es treu de _uploads/ sense desar-ne res. Torna a generar el ZIP i puja'l."
               echo "$z" >> "$RUNNER_TEMP/zips-trencats.txt"

@@ -19,11 +19,10 @@
  * - NOMS, notaCompensades(…),
  *   problemesErrada(j, e) (les comprovacions de valida() que són iguals a tot arreu),
  *   perPagina(ex) (l'exemple sense les dades internes).
- * DEPENDÈNCIES: js/motor/atzar.js, js/motor/util.js.
+ * DEPENDÈNCIES: js/motor/atzar.js.
  * ============================================================================
  */
 import { barreja, tria, creaAtzar } from './atzar.js';
-import { llista } from './util.js';
 
 export const DISTRACTORS_PERQUE = 2;
 

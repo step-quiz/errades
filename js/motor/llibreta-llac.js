@@ -10,27 +10,30 @@
  *   línia no es veu marcada: es marca quan s'aixeca el dit. Després d'un traç, ui.ignoraClic fa que el clic que el
  *   navegador hi afegeix no compti.
  * - El traç només comença sobre una línia: la columna de l'esquerra és per desplaçar la pàgina amb el dit.
- * DEPENDÈNCIES: js/motor/estat.js, js/motor/llac.js.
+ * - Els punts i les caixes van en píxels CSS (dividits per escala()): al mode projector la pàgina és ampliada.
+ * DEPENDÈNCIES: js/motor/estat.js, js/motor/llac.js, js/motor/util.js.
  * ============================================================================
  */
 import { marcaLlac, llacDubtos, seleccionable } from './estat.js';
 import { avalua, llargada } from './llac.js';
+import { escala } from './util.js';
 
 export function creaLlac({ contenidor, ex, cfg, S, ui, pinta }) {
     const actiu = () => !!cfg.encercla && !S.fi && S.fase === 'busca';
     const cami = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
-    let dib = null; // { lin, r, id, pts, actiu }
+    let dib = null; // { lin, r, z, id, pts, actiu }; z: l'ampliació de la pàgina
     function inici(ev) {
         if (!actiu() || ev.button > 0) return;
         const lin = ev.target.closest('.linies');
         // el traç comença sobre una línia; la columna de l'esquerra és per desplaçar la pàgina amb el dit (T3)
         if (!lin || !contenidor.contains(lin) || ev.target.closest('[data-a]') || !ev.target.closest('.ln')) return;
-        const r = lin.getBoundingClientRect();
-        dib = { lin, r, id: ev.pointerId, pts: [[ev.clientX - r.left, ev.clientY - r.top]], actiu: false };
+        const r = lin.getBoundingClientRect(),
+            z = escala(lin);
+        dib = { lin, r, z, id: ev.pointerId, pts: [[(ev.clientX - r.left) / z, (ev.clientY - r.top) / z]], actiu: false };
     }
     function mou(ev) {
         if (!dib || ev.pointerId !== dib.id) return;
-        const p = [ev.clientX - dib.r.left, ev.clientY - dib.r.top],
+        const p = [(ev.clientX - dib.r.left) / dib.z, (ev.clientY - dib.r.top) / dib.z],
             ult = dib.pts[dib.pts.length - 1];
         if (Math.hypot(p[0] - ult[0], p[1] - ult[1]) < 2) return;
         dib.pts.push(p);
@@ -62,7 +65,7 @@ export function creaLlac({ contenidor, ex, cfg, S, ui, pinta }) {
         // les caixes de les línies i dels termes, en les coordenades del traç
         const rel = el => {
             const r = el.getBoundingClientRect();
-            return { l: r.left - d.r.left, t: r.top - d.r.top, r: r.right - d.r.left, b: r.bottom - d.r.top };
+            return { l: (r.left - d.r.left) / d.z, t: (r.top - d.r.top) / d.z, r: (r.right - d.r.left) / d.z, b: (r.bottom - d.r.top) / d.z };
         };
         const linies = [...d.lin.querySelectorAll('.fila')].map(f => {
             const ln = f.querySelector('.ln'),

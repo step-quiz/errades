@@ -1,13 +1,14 @@
-// Refà les frases de «Per què?» dels exemples de data/banc.json amb les frases de l'editor
-// (js/equacions/frases-dades.js), i els textos de les línies correctes (perQueBona, P7). Les línies, les explicacions i
-// la resta no canvien.
+// Refà els textos dels exemples de data/banc.json: les frases de «Per què?», amb les de l'editor
+// (js/equacions/frases-dades.js); les explicacions de cada errada, amb les del generador i les seves variants (el mètode
+// i «trobar el valor»), perquè el banc també segueixi l'estil que tria el professor; i els textos de les línies
+// correctes (perQueBona). Les línies i la resta no canvien.
 //
 //   node eines/frases-editor/banc.mjs
 //
 // Per a cada errada, busca les dades de la regla tornant a aplicar-la a la línia de sobre
-// fins que dona la línia de l'alumne; si no les troba, l'errada es queda amb les frases d'abans.
+// fins que dona la línia de l'alumne; si no les troba, l'errada es queda amb els textos d'abans.
 import fs from 'node:fs';
-import { REGLES, Q, T, text, aplica, frasesErrada, OPS, perQueBona, ambVariants } from '../../js/equacions/generador.js';
+import { REGLES, Q, T, text, aplica, frasesErrada, OPS, perQueBona, ambVariants, explVariants } from '../../js/equacions/generador.js';
 import { creaAtzar, barreja } from '../../js/motor/atzar.js';
 import { DISTRACTORS_PERQUE, opcionsPerque } from '../../js/motor/exemple.js';
 const FITXER = new URL('../../data/banc.json', import.meta.url);
@@ -67,7 +68,17 @@ for (const ex of banc.exemples) {
             continue;
         }
         const fr = frasesErrada(e.tipus, trobat.dades, { op: trobat.op, abans, malF: ex.linies[j], bonaF: e.fitxesBona, terme: e.terme });
-        e.perque = ambVariants(opcionsPerque(r, fr.bona, fr.dolentes), fr.variants);
+        const { tipus, terme: k, termes, expl: _abans, explV: _abansV, ...resta } = e;
+        const bona = aplica(trobat.op, abans);
+        ex.errades[j] = {
+            tipus,
+            terme: k,
+            ...(termes ? { termes } : {}),
+            expl: regla.expl(trobat.dades, bona),
+            ...explVariants(regla, trobat.dades, bona),
+            ...resta,
+            perque: ambVariants(opcionsPerque(r, fr.bona, fr.dolentes), fr.variants),
+        };
         fets++;
     }
 }

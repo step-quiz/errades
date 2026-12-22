@@ -1,4 +1,4 @@
-// tests/navegador/prova.mjs — prova de fum al navegador (local; no és a la CI).
+// tests/navegador/prova.mjs — prova de fum al navegador (també a la CI: .github/workflows/tests.yml).
 //
 // Ús:  npm install --no-save playwright   (només la primera vegada; o fes servir un Chrome
 //      instal·lat: CHROME=/usr/bin/google-chrome node tests/navegador/prova.mjs)
@@ -14,10 +14,12 @@
 //   · l'auditoria del 28/11/2026 (etapa 1): «hover» només amb el ratolí, doble toc bloquejat, res no es mou
 //     (missatge a la columna de l'esquerra o a la barra de baix, termes), tornar a tocar = «Comprova»,
 //     línies d'abans de l'errada trobada, franja de punts per desplaçar la pàgina, cap barra lateral a la llibreta.
+// Després, tests/navegador/regressions.mjs: una prova per a cada errada que havia arribat al web (--regressions: només aquesta).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { regressions } from './regressions.mjs';
 
 let chromium;
 try {
@@ -51,6 +53,7 @@ const BASE = `http://127.0.0.1:${servidor.address().port}/`;
 // Els exemples que la pàgina farà sortir (generador o banc), calculats igual que pagina.js
 const PAG = await import('../../js/equacions/pagina.js');
 const { termeUnic } = await import('../../js/motor/estat.js');
+const { escrivible } = await import('../../js/motor/escriure.js');
 const CV = await import('../../js/motor/codi-verificacio.js');
 const ERRORS = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'errors.json'), 'utf8'));
 const BANC = JSON.parse(fs.readFileSync(path.join(ARREL, 'data', 'banc.json'), 'utf8')).exemples;
@@ -73,7 +76,8 @@ let errors = 0,
 const ok = (c, m) => (c ? oks++ : (errors++, console.log('  ✗ ' + m)));
 const navegador = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
 
-for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, false], ['mòbil', { width: 360, height: 740 }, true]]) {
+const NOMES_REGRESSIONS = process.argv.includes('--regressions');
+for (const [nom, mida, tactil] of NOMES_REGRESSIONS ? [] : [['ordinador', { width: 1366, height: 768 }, false], ['mòbil', { width: 360, height: 740 }, true]]) {
     console.log('· ' + nom);
     const ctx = await navegador.newContext({ viewport: mida, hasTouch: tactil, isMobile: tactil });
     const pg = await ctx.newPage();
@@ -127,6 +131,8 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     await pg.selectOption('#act-activitat', 'fraccions');
     ok((await pg.inputValue('#act-noerrors')) === '0', 'índex: una altra activitat té les seves preferències');
     await pg.selectOption('#act-negatius', '1');
+    // (com en una pestanya nova: dins de la mateixa, l'índex recorda tota la configuració)
+    await pg.evaluate(() => sessionStorage.clear());
     await pg.reload();
     ok((await pg.inputValue('#act-activitat')) === '', "índex: l'activitat no es recorda");
     await pg.selectOption('#act-activitat', 'equacions');
@@ -674,13 +680,17 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
         await pg.reload();
         await pg.waitForSelector('#llibreta .ln');
         ok((await enunciat()) === e2, 'amb un pas fet, la sessió es continua');
+        await pg.evaluate(() => localStorage.clear());
+        await pg.reload();
+        await pg.waitForSelector('#llibreta .ln');
+        const e2b = await enunciat();
         await clica('#refresca');
         await pg.waitForSelector('#llibreta .ln');
         const e3 = await enunciat();
-        ok(e3 !== e2 && (await pg.locator('#llibreta .chip.intents').textContent()).includes('3'), `🔄: un altre exemple, de zero (${e3})`);
+        ok(e3 !== e2b && (await pg.locator('#llibreta .chip.intents').textContent()).includes('3'), `🔄: un altre exemple, de zero (${e3})`);
         await pg.reload();
         await pg.waitForSelector('#llibreta .ln');
-        ok((await enunciat()) !== e2, '🔄: la sessió desada ja no torna a l\'exemple d\'abans');
+        ok((await enunciat()) !== e2b, '🔄: la sessió desada ja no torna a l\'exemple d\'abans');
         await pg.evaluate(() => localStorage.clear());
         await pg.goto(BASE + 'equacions.html?projector=1&llavor=5');
         await pg.waitForSelector('#llibreta .ln');
@@ -724,6 +734,16 @@ for (const [nom, mida, tactil] of [['ordinador', { width: 1366, height: 768 }, f
     ok(fallades.length === 0, 'errors o peticions externes: ' + fallades.join(' | '));
     await ctx.close();
 }
+// un exemple amb l'errada en un terme que s'escriu, i amb la fase del terme
+const ESCRIU = (() => {
+    for (let s = 1; ; s++) {
+        const ex = sessio(s),
+            linia = primera(ex),
+            e = ex.errades[linia];
+        if (!termeUnic(ex, linia) && escrivible(e, ex.linies[linia])) return { llavor: s, linia, terme: e.terme };
+    }
+})();
+await regressions({ navegador, BASE, ok, errada: ESCRIU, valors: { dolent: '987' } });
 await navegador.close();
 servidor.close();
 console.log(errors ? `✗ navegador: ${errors} errors (${oks} correctes)` : `✓ navegador: ${oks} comprovacions`);
