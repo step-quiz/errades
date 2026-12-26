@@ -234,6 +234,22 @@ export async function regressions({ navegador, BASE, ok, errada, valors }) {
         await tanca();
     }
 
+    // ---------- Un script de fora que no es carrega no és cap avaria ----------
+    {
+        const { pg, tanca } = await pagina();
+        await pg.route('**/equacions.html*', async r => {
+            const resp = await r.fetch();
+            const html = (await resp.text()).replace('</body>', '<script defer src="https://static.cloudflareinsights.com/beacon.min.js"></script></body>');
+            await r.fulfill({ response: resp, body: html });
+        });
+        await pg.route('https://static.cloudflareinsights.com/**', r => r.abort());
+        await pg.goto(BASE + 'equacions.html?llavor=3');
+        await pg.waitForSelector('#llibreta .ln', { timeout: 5000 }).catch(() => {});
+        await pg.waitForTimeout(300);
+        ok((await hiEs(pg, '#llibreta .ln')) > 0 && !(await hiEs(pg, '.avis-carrega')), "si es bloqueja l'script d'estadístiques de Cloudflare, no surt cap avís");
+        await tanca();
+    }
+
     // ---------- Si un fitxer no es pot carregar ----------
     for (const [que, patro] of [['un mòdul', '**/js/motor/estat.js'], ['el banc', '**/data/banc.json']]) {
         const { pg, tanca } = await pagina();
